@@ -511,7 +511,7 @@ If [IsoformSwitchAnalyzeR](https://www.bioconductor.org/packages/release/bioc/ht
 
 rMATS writes the per-sample values of its results as comma separated lists, and never names the samples. For example, a line of `treated_vs_control/SE.MATS.JC.txt` (columns trimmed, values illustrative):
 
-```
+```text
 GeneID           geneSymbol  IJC_SAMPLE_1  SJC_SAMPLE_1  IJC_SAMPLE_2  SJC_SAMPLE_2  IncLevel1          IncLevel2          IncLevelDifference
 ENSG00000147140  NONO        45,38,51      5,7,4         20,18,25      22,19,21      0.818,0.731,0.864  0.312,0.321,0.373  0.469
 ```
@@ -523,7 +523,7 @@ Two things tell you whose values these are:
 
 `{contrast}{_paired}.samples.tsv` spells this out, one row per sample:
 
-```
+```text
 contrast            rmats_group  position  sample          condition  role       bam
 treated_vs_control  SAMPLE_1     1         TREATMENT_REP1  treatment  target     TREATMENT_REP1_sorted.bam
 treated_vs_control  SAMPLE_1     2         TREATMENT_REP2  treatment  target     TREATMENT_REP2_sorted.bam

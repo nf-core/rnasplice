@@ -29,18 +29,19 @@ process CREATEBAMLIST {
     // rMATS never names its samples: the n-th value of a `_SAMPLE_1` or `_SAMPLE_2` column
     // is the n-th BAM file of the first or second bam list, so the same order is tabulated
     def rows1 = [ids1, bams1].transpose().withIndex().collect { pair, idx ->
-        [contrast, 'SAMPLE_1', idx + 1, pair[0], cond1, cond2 ? 'target' : 'profiling', pair[1]].join('\\t')
+        [contrast, 'SAMPLE_1', idx + 1, pair[0], cond1, cond2 ? 'target' : 'profiling', pair[1]].join('\t')
     }
     def rows2 = !cond2 ? [] : [ids2, bams2].transpose().withIndex().collect { pair, idx ->
-        [contrast, 'SAMPLE_2', idx + 1, pair[0], cond2, 'reference', pair[1]].join('\\t')
+        [contrast, 'SAMPLE_2', idx + 1, pair[0], cond2, 'reference', pair[1]].join('\t')
     }
-    def sample_rows = rows1 + rows2
+    def header = ['contrast', 'rmats_group', 'position', 'sample', 'condition', 'role', 'bam'].join('\t')
+    // A quoted heredoc passes contrast, sample and BAM names through verbatim
+    def samples_cmd = "cat > ${prefix}.samples.tsv <<'SAMPLES_TSV_EOF'\n${([header] + rows1 + rows2).join('\n')}\nSAMPLES_TSV_EOF"
     """
     echo ${bams1.join(' ')} | sed 's: :,:g' > ${cond1}_bamlist.txt
     ${bam2_cmd}
 
-    printf 'contrast\\trmats_group\\tposition\\tsample\\tcondition\\trole\\tbam\\n' > ${prefix}.samples.tsv
-    ${sample_rows.collect { row -> "printf '${row}\\n' >> ${prefix}.samples.tsv" }.join('\n    ')}
+    ${samples_cmd}
     """
 
     stub:
