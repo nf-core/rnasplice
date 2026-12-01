@@ -89,7 +89,19 @@
                 [
                     [
                         {
-                            "id": "GBR-YRI"
+                            "id": "GBR-YRI",
+                            "count_col_suffix": ".Aligned.out.bam"
+                        },
+                        "GBR-YRI.edger.diffsplice.expression.tsv",
+                        "Geneid\tStart\tChr\tEnd\tStrand\tLength\tlogFC\tlogCPM\tF\tPValue\tFDR",
+                        272
+                    ]
+                ],
+                [
+                    [
+                        {
+                            "id": "GBR-YRI",
+                            "count_col_suffix": ".Aligned.out.bam"
                         },
                         "GBR-YRI.edger.diffsplice.results.tsv",
                         "Geneid\tStart\tChr\tEnd\tStrand\tLength\tlogFC\texon.F\tP.Value\tFDR",
@@ -99,7 +111,8 @@
                 [
                     [
                         {
-                            "id": "GBR-YRI"
+                            "id": "GBR-YRI",
+                            "count_col_suffix": ".Aligned.out.bam"
                         },
                         "GBR-YRI.edger.diffsplice.simes.tsv",
                         "Geneid\tChr\tStrand\tNExons\tP.Value\tFDR",
@@ -109,7 +122,8 @@
                 [
                     [
                         {
-                            "id": "GBR-YRI"
+                            "id": "GBR-YRI",
+                            "count_col_suffix": ".Aligned.out.bam"
                         },
                         "GBR-YRI.edger.diffsplice.gene.tsv",
                         "Geneid\tChr\tStrand\tNExons\tgene.F\tP.Value\tFDR",
@@ -119,17 +133,23 @@
             ],
             [
                 [
+                    {
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
+                    },
                     [
-                        {
-                            "id": "GBR-YRI"
-                        },
-                        "GBR-YRI.edger.diffsplice.pdf"
+                        "GBR-YRI.edger.diffsplice.gene.pdf",
+                        "GBR-YRI.edger.diffsplice.results.pdf",
+                        "GBR-YRI.edger.diffsplice.simes.pdf"
                     ]
-                ],
+                ]
+            ],
+            [
                 [
                     [
                         {
-                            "id": "GBR-YRI"
+                            "id": "GBR-YRI",
+                            "count_col_suffix": ".Aligned.out.bam"
                         },
                         "GBR-YRI.edger.bcv.png"
                     ]
@@ -137,7 +157,8 @@
                 [
                     [
                         {
-                            "id": "GBR-YRI"
+                            "id": "GBR-YRI",
+                            "count_col_suffix": ".Aligned.out.bam"
                         },
                         "GBR-YRI.DGEGLM.edger.rds"
                     ]
@@ -145,7 +166,8 @@
                 [
                     [
                         {
-                            "id": "GBR-YRI"
+                            "id": "GBR-YRI",
+                            "count_col_suffix": ".Aligned.out.bam"
                         },
                         "GBR-YRI.DGELRT.edger.rds"
                     ]
@@ -154,7 +176,17 @@
             [
                 [
                     {
-                        "id": "GBR-YRI"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
+                    },
+                    "GBR-YRI.edger.diffsplice.expression.annotated.tsv",
+                    "Geneid\tgene_name\tgene_biotype\tStart\tChr\tEnd\tStrand\tLength\tlogFC\tlogCPM\tF\tPValue\tFDR",
+                    272
+                ],
+                [
+                    {
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
                     "GBR-YRI.edger.diffsplice.gene.annotated.tsv",
                     "Geneid\tgene_name\tgene_biotype\tChr\tStrand\tNExons\tgene.F\tP.Value\tFDR",
@@ -162,7 +194,8 @@
                 ],
                 [
                     {
-                        "id": "GBR-YRI"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
                     "GBR-YRI.edger.diffsplice.results.annotated.tsv",
                     "Geneid\tgene_name\tgene_biotype\tStart\tChr\tEnd\tStrand\tLength\tlogFC\texon.F\tP.Value\tFDR",
@@ -170,7 +203,8 @@
                 ],
                 [
                     {
-                        "id": "GBR-YRI"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
                     "GBR-YRI.edger.diffsplice.simes.annotated.tsv",
                     "Geneid\tgene_name\tgene_biotype\tChr\tStrand\tNExons\tP.Value\tFDR",
@@ -178,7 +212,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-25T23:40:48.635213643",
+        "timestamp": "2026-12-01T21:10:15.093243564",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"
@@ -237,7 +271,17 @@
             [
                 [
                     {
-                        "id": "GBR-YRI"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
+                    },
+                    "GBR-YRI.edger.diffsplice.expression.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
                     "GBR-YRI.edger.diffsplice.results.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
                 ]
@@ -245,7 +289,8 @@
             [
                 [
                     {
-                        "id": "GBR-YRI"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
                     "GBR-YRI.edger.diffsplice.simes.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
                 ]
@@ -253,7 +298,8 @@
             [
                 [
                     {
-                        "id": "GBR-YRI"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
                     "GBR-YRI.edger.diffsplice.gene.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
                 ]
@@ -261,15 +307,21 @@
             [
                 [
                     {
-                        "id": "GBR-YRI"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
-                    "GBR-YRI.edger.diffsplice.pdf:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    [
+                        "GBR-YRI.edger.diffsplice.gene.pdf:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        "GBR-YRI.edger.diffsplice.results.pdf:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        "GBR-YRI.edger.diffsplice.simes.pdf:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
                 ]
             ],
             [
                 [
                     {
-                        "id": "GBR-YRI"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
                     "GBR-YRI.edger.bcv.png:md5,d41d8cd98f00b204e9800998ecf8427e"
                 ]
@@ -277,7 +329,8 @@
             [
                 [
                     {
-                        "id": "GBR-YRI"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
                     "GBR-YRI.DGEGLM.edger.rds:md5,d41d8cd98f00b204e9800998ecf8427e"
                 ]
@@ -285,7 +338,8 @@
             [
                 [
                     {
-                        "id": "GBR-YRI"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
                     "GBR-YRI.DGELRT.edger.rds:md5,d41d8cd98f00b204e9800998ecf8427e"
                 ]
@@ -293,25 +347,35 @@
             [
                 [
                     {
-                        "id": "GBR-YRI"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
+                    },
+                    "GBR-YRI.edger.diffsplice.expression.annotated.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                [
+                    {
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
                     "GBR-YRI.edger.diffsplice.gene.annotated.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
                 ],
                 [
                     {
-                        "id": "GBR-YRI"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
                     "GBR-YRI.edger.diffsplice.results.annotated.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
                 ],
                 [
                     {
-                        "id": "GBR-YRI"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
                     "GBR-YRI.edger.diffsplice.simes.annotated.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
                 ]
             ]
         ],
-        "timestamp": "2026-11-25T23:40:59.473414322",
+        "timestamp": "2026-12-01T21:10:26.423668908",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"

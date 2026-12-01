@@ -10,10 +10,12 @@ include { GENEANNOTATION_ANNOTATE as GENEANNOTATION_ANNOTATE_STAGER } from '../.
 
 workflow DRIMSEQ_DEXSEQ_DTU {
     take:
-    counts // path: tximport transcript counts, transcript_counts_dtu_scaled.tsv or transcript_counts_scaled.tsv
+    se // path: tximport transcript SummarizedExperiment
+    tx2gene // path: transcript to gene table the counts were made with
     samplesheet // path: /path/to/samplesheet.csv
     ch_contrastsheet // channel: [ contrast:, treatment:, control:, blocking: (when set) ]
     ch_gene_annotation // channel: [ val(meta), path(tsv) ], the gene annotation table, as a value channel
+    stager_alpha // float: target overall false discovery rate of stageR
 
     main:
 
@@ -22,8 +24,8 @@ workflow DRIMSEQ_DEXSEQ_DTU {
     //
 
     DRIMSEQ_DMFILTER(
-        counts,
-        samplesheet,
+        se,
+        tx2gene,
     )
 
     //
@@ -59,6 +61,7 @@ workflow DRIMSEQ_DEXSEQ_DTU {
     STAGER(
         ch_dexseq_feature_gene_tsv,
         analysis_type,
+        stager_alpha,
     )
 
     //

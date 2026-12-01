@@ -112,4 +112,29 @@ nextflow_function {
 
     }
 
+    test("empty index - passes") {
+
+        when {
+            function {
+                """
+                def sequences = file('${outputDir}/sample_sequences.txt')
+                sequences.text = '@SQ\\tSN:chr1\\tLN:10000\\n'
+                def fai = file('${outputDir}/genome.fa.fai')
+                fai.text = ''
+                input[0] = [ id: 'sample' ]
+                input[1] = sequences
+                input[2] = fai
+                input[3] = 'the genome FASTA'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success }
+            )
+        }
+
+    }
+
 }

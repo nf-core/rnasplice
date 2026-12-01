@@ -27,7 +27,7 @@
                     },
                     "custom/tx2gene": {
                         "branch": "master",
-                        "git_sha": "3553e8966a3a0575481e215ca21765f68b940cf3",
+                        "git_sha": "e50d1344ef15a129d152ea6bf26b732d2e64d0e4",
                         "installed_by": ["modules", "quant_tximport_summarizedexperiment"]
                     },
                     "dexseq/count": {
@@ -37,12 +37,12 @@
                     },
                     "dexseq/dtu": {
                         "branch": "master",
-                        "git_sha": "7871e1ccb9829c62f790d8c9984939859d75f69b",
+                        "git_sha": "32515e5bb705b8e0f5afff690bb5be72a36ce0c8",
                         "installed_by": ["modules"]
                     },
                     "dexseq/exon": {
                         "branch": "master",
-                        "git_sha": "7871e1ccb9829c62f790d8c9984939859d75f69b",
+                        "git_sha": "32515e5bb705b8e0f5afff690bb5be72a36ce0c8",
                         "installed_by": ["modules"]
                     },
                     "dexseq/prepareannotation": {
@@ -52,7 +52,7 @@
                     },
                     "edger/diffsplice": {
                         "branch": "master",
-                        "git_sha": "99b282295c775f06644a38d828deb6bd23d6da8a",
+                        "git_sha": "ce310b8e6247292cf2b46e69846dbe68e446633a",
                         "installed_by": ["modules"]
                     },
                     "fastqc": {
@@ -113,6 +113,11 @@
                     "rseqc/inferexperiment": {
                         "branch": "master",
                         "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
+                        "installed_by": ["modules"]
+                    },
+                    "rseqc/junctionsaturation": {
+                        "branch": "master",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "salmon/index": {
