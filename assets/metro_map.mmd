@@ -8,10 +8,11 @@
 %%metro stroke_scale: 1.5
 %%metro x_spacing: 120
 %%metro section_x_padding: 75
+%%metro section_x_gap: 60
 %%metro file: fastq_in | FASTQ | Reads
 %%metro file: genome_bam_in | BAM | Genome
 %%metro file: transcriptome_bam_in | BAM | Transcriptome
-%%metro dir: salmon_in | Salmon | Quant
+%%metro file: salmon_in | TAR | Salmon
 %%metro file: deu_out | TSV | DEU
 %%metro file: event_exon_out | TSV | Events
 %%metro file: dtu_out | TSV | DTU
@@ -19,8 +20,8 @@
 %%metro file: bigwig_out | BW | Coverage
 %%metro file: sashimi_out | PDF | Sashimi
 %%metro file: report_out | HTML | MultiQC
-%%metro line: event | Event-based splicing | #f39c12
 %%metro line: deu | Differential exon usage (DEU) | #e63946
+%%metro line: event | Event-based splicing | #f39c12
 %%metro line: qc | QC & visualisation | #2db572
 %%metro line: dtu | Differential transcript usage (DTU) | #4361ee
 %%metro file: gtf_qc | GTF | Annotation
@@ -43,8 +44,13 @@
 %%metro process: trimgalore      | FASTQ_FASTQC_UMITOOLS_TRIMGALORE:TRIMGALORE
 %%metro process: infer_strand    | INFER_STRANDEDNESS:FASTQ_SUBSAMPLE_FQ_SALMON:FQ_SUBSAMPLE
 %%metro process: infer_strand    | INFER_STRANDEDNESS:FASTQ_SUBSAMPLE_FQ_SALMON:SALMON_QUANT
-%%metro process: star            | ALIGN_STAR:STAR_ALIGN
+%%metro process: star            | FASTQ_ALIGN_STAR:STAR_ALIGN
 %%metro process: samtools        | SAMTOOLS_SPLITHEADER_GENOME
+%%metro process: samtools        | FASTQ_ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS_GENOME:SAMTOOLS_SORT
+%%metro process: samtools        | FASTQ_ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS_GENOME:SAMTOOLS_INDEX
+%%metro process: samtools        | FASTQ_ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS_GENOME:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS
+%%metro process: samtools        | FASTQ_ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS_GENOME:BAM_STATS_SAMTOOLS:SAMTOOLS_FLAGSTAT
+%%metro process: samtools        | FASTQ_ALIGN_STAR:BAM_SORT_STATS_SAMTOOLS_GENOME:BAM_STATS_SAMTOOLS:SAMTOOLS_IDXSTATS
 %%metro process: samtools        | BAM_SORT_STATS_SAMTOOLS:SAMTOOLS_SORT
 %%metro process: samtools        | BAM_SORT_STATS_SAMTOOLS:SAMTOOLS_INDEX
 %%metro process: samtools        | BAM_SORT_STATS_SAMTOOLS:BAM_STATS_SAMTOOLS:SAMTOOLS_STATS
@@ -54,6 +60,7 @@
 %% QC, visualisation and reporting
 %%metro process: rseqc           | RSEQC_INFEREXPERIMENT
 %%metro process: rseqc           | INFER_STRANDEDNESS_BAM:RSEQC_INFEREXPERIMENT
+%%metro process: rseqc           | RSEQC_JUNCTIONSATURATION
 %%metro process: bedtools        | BEDTOOLS_GENOMECOV_FORWARD
 %%metro process: bedtools        | BEDTOOLS_GENOMECOV_REVERSE
 %%metro process: bigwig          | BEDGRAPH_TO_BIGWIG_FORWARD:UCSC_BEDCLIP
@@ -65,7 +72,8 @@
 %%metro process: miso            | VISUALISE_MISO:MISOPY_INDEX
 %%metro process: miso            | VISUALISE_MISO:MISOPY_RUN
 %%metro process: miso            | VISUALISE_MISO:MISOPY_SASHIMIPLOT
-%%metro process: multiqc         | MULTIQC
+%%metro process: multiqc         | MULTIQC_RNASPLICE:CUSTOM_SPLICINGSUMMARY
+%%metro process: multiqc         | MULTIQC_RNASPLICE:MULTIQC
 
 %% Exon and junction based analysis
 %%metro process: aspli           | ASPLI:ASPLI_COUNTS
@@ -73,9 +81,12 @@
 %%metro process: dexseq_count    | DEXSEQ_DEU:DEXSEQ_PREPAREANNOTATION
 %%metro process: dexseq_count    | DEXSEQ_DEU:DEXSEQ_COUNT
 %%metro process: dexseq_exon     | DEXSEQ_DEU:DEXSEQ_EXON
+%%metro process: dexseq_exon     | DEXSEQ_DEU:GENEANNOTATION_ANNOTATE
 %%metro process: featurecounts   | EDGER_DEU:SUBREAD_FLATTENGTF
 %%metro process: featurecounts   | EDGER_DEU:SUBREAD_FEATURECOUNTS
-%%metro process: edger           | EDGER_DEU:EDGER_EXON
+%%metro process: featurecounts   | EDGER_DEU:CSVTK_JOIN
+%%metro process: edger           | EDGER_DEU:EDGER_DIFFSPLICE
+%%metro process: edger           | EDGER_DEU:GENEANNOTATION_ANNOTATE
 %%metro process: rmats           | RMATS:CREATEBAMLIST
 %%metro process: rmats           | RMATS:RMATS_PREP
 %%metro process: rmats           | RMATS:RMATS_POST
@@ -87,7 +98,7 @@
 %%metro process: leafcutter      | LEAFCUTTER:LEAFCUTTER_GTFTOEXONS
 %%metro process: leafcutter      | LEAFCUTTER:LEAFCUTTER_DIFFERENTIALSPLICING
 
-%% Transcript based analysis
+%% Transcript quantification
 %%metro process: salmon          | SAMTOOLS_SPLITHEADER_TRANSCRIPTOME
 %%metro process: salmon          | BAM_SORT_STATS_SAMTOOLS_TRANSCRIPTOME:SAMTOOLS_SORT
 %%metro process: salmon          | BAM_SORT_STATS_SAMTOOLS_TRANSCRIPTOME:SAMTOOLS_INDEX
@@ -97,10 +108,19 @@
 %%metro process: salmon          | SALMON_QUANT_STAR
 %%metro process: salmon          | SALMON_QUANT_STAR_AUTO
 %%metro process: salmon          | SALMON_QUANT_SALMON
-%%metro process: tximport        | TX2GENE_TXIMPORT_STAR_SALMON:TXIMPORT
-%%metro process: tximport        | TX2GENE_TXIMPORT_SALMON:TXIMPORT
-%%metro process: tximport        | TX2GENE_TXIMPORT_SALMON:UNTAR
-%%metro process: tximport        | TX2GENE_TXIMPORT_STAR_SALMON:UNTAR
+%%metro process: tximport        | UNTAR_SALMON_RESULTS
+%%metro process: tximport        | QUANT_TXIMPORT_STAR_SALMON:CUSTOM_TX2GENE
+%%metro process: tximport        | QUANT_TXIMPORT_STAR_SALMON:TXIMETA_TXIMPORT
+%%metro process: tximport        | QUANT_TXIMPORT_STAR_SALMON:SE_GENE_UNIFIED
+%%metro process: tximport        | QUANT_TXIMPORT_STAR_SALMON:SE_TRANSCRIPT_UNIFIED
+%%metro process: tximport        | QUANT_TXIMPORT_SALMON:CUSTOM_TX2GENE
+%%metro process: tximport        | QUANT_TXIMPORT_SALMON:TXIMETA_TXIMPORT
+%%metro process: tximport        | QUANT_TXIMPORT_SALMON:SE_GENE_UNIFIED
+%%metro process: tximport        | QUANT_TXIMPORT_SALMON:SE_TRANSCRIPT_UNIFIED
+
+%% Transcript based analysis
+%%metro process: suppa_events    | SUPPATPM_STAR_SALMON
+%%metro process: suppa_events    | SUPPATPM_SALMON
 %%metro process: suppa_events    | SUPPA_STAR_SALMON:SUPPA_GENERATEEVENTS_IOE
 %%metro process: suppa_events    | SUPPA_STAR_SALMON:SUPPA_GENERATEEVENTS_IOI
 %%metro process: suppa_events    | SUPPA_SALMON:SUPPA_GENERATEEVENTS_IOE
@@ -116,7 +136,9 @@
 %%metro process: suppa_psi       | SUPPA_SALMON:SPLITFILES_TPM
 %%metro process: suppa_psi       | SUPPA_SALMON:SPLITFILES_PSI
 %%metro process: suppa_diff      | SUPPA_STAR_SALMON:SUPPA_DIFFSPLICE
+%%metro process: suppa_diff      | SUPPA_STAR_SALMON:GENEANNOTATION_ANNOTATE
 %%metro process: suppa_diff      | SUPPA_SALMON:SUPPA_DIFFSPLICE
+%%metro process: suppa_diff      | SUPPA_SALMON:GENEANNOTATION_ANNOTATE
 %%metro process: suppa_cluster   | SUPPA_STAR_SALMON:SUPPA_CLUSTEREVENTS
 %%metro process: suppa_cluster   | SUPPA_STAR_SALMON:CLUSTERGROUPS
 %%metro process: suppa_cluster   | SUPPA_SALMON:SUPPA_CLUSTEREVENTS
@@ -125,9 +147,13 @@
 %%metro process: drimseq         | DRIMSEQ_DEXSEQ_DTU_STAR_SALMON:DRIMSEQ_DMFILTER
 %%metro process: drimseq         | DRIMSEQ_DEXSEQ_DTU_SALMON:DRIMSEQ_DMFILTER
 %%metro process: dexseq_dtu      | DRIMSEQ_DEXSEQ_DTU_STAR_SALMON:DEXSEQ_DTU
+%%metro process: dexseq_dtu      | DRIMSEQ_DEXSEQ_DTU_STAR_SALMON:GENEANNOTATION_ANNOTATE_DEXSEQ
 %%metro process: dexseq_dtu      | DRIMSEQ_DEXSEQ_DTU_SALMON:DEXSEQ_DTU
+%%metro process: dexseq_dtu      | DRIMSEQ_DEXSEQ_DTU_SALMON:GENEANNOTATION_ANNOTATE_DEXSEQ
 %%metro process: stager          | DRIMSEQ_DEXSEQ_DTU_STAR_SALMON:STAGER
+%%metro process: stager          | DRIMSEQ_DEXSEQ_DTU_STAR_SALMON:GENEANNOTATION_ANNOTATE_STAGER
 %%metro process: stager          | DRIMSEQ_DEXSEQ_DTU_SALMON:STAGER
+%%metro process: stager          | DRIMSEQ_DEXSEQ_DTU_SALMON:GENEANNOTATION_ANNOTATE_STAGER
 
 graph LR
     subgraph preprocessing [Pre-processing & alignment]
