@@ -88,12 +88,6 @@
                 "STRANDJUNCTIONS": {
                     "python": "3.14.6"
                 },
-                "SUPPATPM_SALMON": {
-                    "coreutils": "9.5"
-                },
-                "SUPPATPM_STAR_SALMON": {
-                    "coreutils": "9.5"
-                },
                 "TRIMGALORE": {
                     "trimgalore": "2.3.0"
                 },
@@ -432,7 +426,6 @@
                 "salmon/tximport/salmon.merged.transcript_lengths.tsv",
                 "salmon/tximport/salmon.merged.transcript_tpm.tsv",
                 "salmon/tximport/salmon.merged.tx2gene_augmented.tsv",
-                "salmon/tximport/suppa_tpm.txt",
                 "salmon/tximport/tximport.tx2gene.tsv",
                 "star_salmon",
                 "star_salmon/ERR188383_sorted.bam",
@@ -582,7 +575,6 @@
                 "star_salmon/tximport/salmon.merged.transcript_lengths.tsv",
                 "star_salmon/tximport/salmon.merged.transcript_tpm.tsv",
                 "star_salmon/tximport/salmon.merged.tx2gene_augmented.tsv",
-                "star_salmon/tximport/suppa_tpm.txt",
                 "star_salmon/tximport/tximport.tx2gene.tsv",
                 "star_salmon/unmapped",
                 "trimgalore",
@@ -666,7 +658,7 @@
                 "ERR204916_sorted.bam": "1f2abfcbb9697c56744ffb5fcfeb9f17"
             }
         ],
-        "timestamp": "2026-11-26T21:26:50.56837477",
+        "timestamp": "2026-12-01T14:13:23.849083713",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"
