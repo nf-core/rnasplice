@@ -171,11 +171,10 @@ workflow PIPELINE_INITIALISATION {
             return kept ? resolved + [blocking: kept.join(';')] : resolved
         }
 
-        // The values of the variables the contrasts use, by sample, with commas and
-        // whitespace replaced so that the methods can write them to delimited files
+        // The values of the variables the contrasts use, by sample
         def kept_columns = contrast_rows.collectMany { row -> row.blocking ? row.blocking.tokenize(';') : [] }.unique()
         blocking_lookup = rows_by_sample.collectEntries { sample, sample_row ->
-            [sample, kept_columns.collectEntries { column -> [column, sample_row[column] ? sample_row[column].replaceAll(/[\s,]+/, '_') : '']}]
+            [sample, kept_columns.collectEntries { column -> [column, sample_row[column]] }]
         }
     }
 
@@ -499,6 +498,15 @@ def normaliseContrastRow(meta) {
 }
 
 //
+// A blocking value as the methods read it from the delimited files they are given:
+// commas, whitespace and quotes are replaced, and NA, which R reads as missing, is
+// missing. The checks are made on these values, so levels that become equal are one level
+//
+def normaliseBlockingValue(value) {
+    return !value || value == 'NA' ? '' : value.replaceAll(/[\s,"]+/, '_')
+}
+
+//
 // The samplesheet row of each sample, by sample id, with the condition and the given
 // columns, read from the file as the parsed samplesheet keeps only the columns of its
 // schema. The runs of a sample must agree on these values
@@ -507,7 +515,10 @@ def readSampleRows(input, columns) {
     def rows_by_sample = [:]
     file(input).splitCsv(header: true, quote: '"').each { row ->
         def values = ['condition'] + columns
-        def sample_row = values.collectEntries { column -> [column, row[column]?.toString()?.trim()] } + [sample: row.sample]
+        def sample_row = values.collectEntries { column ->
+            def value = row[column]?.toString()?.trim()
+            [column, column == 'condition' ? value : normaliseBlockingValue(value)]
+        } + [sample: row.sample]
         if (rows_by_sample.containsKey(row.sample) && rows_by_sample[row.sample] != sample_row) {
             error("Sample '${row.sample}' has different values of ${values.join(', ')} in its rows")
         }
@@ -527,7 +538,12 @@ def readSampleRows(input, columns) {
 def resolveBlockingVariables(contrast_id, blocking, sample_rows) {
     def kept = []
     def conditions = sample_rows.collect { row -> row.condition }.unique()
-    blocking.tokenize(';').each { column ->
+    def columns = blocking.tokenize(';').unique()
+    def reserved = columns.intersect(['sample', 'condition'])
+    if (reserved) {
+        error("Contrast '${contrast_id}': the blocking columns cannot include ${reserved.join(', ')}, which the methods use for the sample and the condition")
+    }
+    columns.each { column ->
         def values = sample_rows.collect { row -> row[column] }
         if (values.any { value -> !value }) {
             error("Contrast '${contrast_id}': blocking column '${column}' has no value for every sample")
