@@ -105,7 +105,7 @@
                     "untar": "1.34"
                 },
                 "Workflow": {
-                    "nf-core/rnasplice": "v2.0.1dev"
+                    "nf-core/rnasplice": "v2.1.0dev"
                 }
             },
             {
@@ -113,7 +113,7 @@
                 "tximport.tx2gene.tsv": "3119539c2d1e8c9db5f7686cea5a1321"
             }
         ],
-        "timestamp": "2026-12-01T16:43:18.709175913",
+        "timestamp": "2026-12-01T19:11:26.207686509",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"
