@@ -14,13 +14,14 @@ components:
   - dexseq/dtu
   - stager
 input:
-  - counts:
+  - se:
       type: file
       description: |
-        The input channel containing the tximport transcript counts, either scaled TPM
-        (`transcript_counts_scaled.tsv`) or DTU scaled TPM (`transcript_counts_dtu_scaled.tsv`)
-        Structure: [ path(tsv) ]
-      pattern: "*transcript_counts*scaled.tsv"
+        The input channel containing the tximport transcript SummarizedExperiment, whose
+        `counts_dtu_scaled` or `counts_scaled` assay is filtered, chosen by the `--assay`
+        option of `ext.args` of `DRIMSEQ_DMFILTER`
+        Structure: [ path(rds) ]
+      pattern: "*.transcript.SummarizedExperiment.rds"
   - tx2gene:
       type: file
       description: |

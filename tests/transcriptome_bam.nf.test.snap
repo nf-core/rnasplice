@@ -37,8 +37,9 @@
                     "htseq": "2.1.2"
                 },
                 "DRIMSEQ_DMFILTER": {
-                    "bioconductor-drimseq": "1.18.0",
-                    "r-base": "4.0.3"
+                    "bioconductor-drimseq": "1.38.0",
+                    "bioconductor-summarizedexperiment": "1.40.0",
+                    "r-base": "4.5.3"
                 },
                 "EDGER_DIFFSPLICE": {
                     "bioconductor-edger": "4.10.5",
@@ -1066,7 +1067,7 @@
                 "ERR204916_sorted.bam": "46024b92c7c6c2a2883ad998f41b46b9"
             }
         ],
-        "timestamp": "2026-11-26T21:39:01.776993962",
+        "timestamp": "2026-12-01T16:57:21.775385177",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"

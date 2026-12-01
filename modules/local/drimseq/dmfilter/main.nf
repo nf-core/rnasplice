@@ -2,14 +2,13 @@ process DRIMSEQ_DMFILTER {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/bioconductor-drimseq:1.18.0--r40_0':
-        'biocontainers/bioconductor-drimseq:1.18.0--r40_0' }"
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/92/92a0d42403ded2d14edd301928e47242c19727adb5082ef4215c0708961b1f2d/data'
+        : 'community.wave.seqera.io/library/bioconductor-drimseq_bioconductor-summarizedexperiment:8c8cb2ba335cb007'}"
 
     input:
-    path counts            // path: transcript counts from tximeta/tximport (transcript_counts_dtu_scaled.tsv or transcript_counts_scaled.tsv)
+    path se                // path: tximport transcript SummarizedExperiment (*.transcript.SummarizedExperiment.rds)
     path tx2gene           // path: transcript to gene table the counts were made with, transcript IDs in the first column
-    path samplesheet       // path: /path/to/samplesheet.csv
 
     output:
     path "dmDSdata.rds", emit: drimseq_dataset_rds

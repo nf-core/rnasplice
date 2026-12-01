@@ -46,7 +46,8 @@ opt <- list(
     min_samps_feature_prop = 2,
     min_feature_expr       = 10,
     min_feature_prop       = 0.1,
-    min_gene_expr          = 10
+    min_gene_expr          = 10,
+    assay                  = "counts_dtu_scaled"
 )
 
 args_opt <- parse_args('$task.ext.args')
@@ -66,51 +67,57 @@ for (ao in names(args_opt)) {
 
 # Read the inputs staged by Nextflow
 
-counts_file <- '$counts'
+se_file <- '$se'
 
 tx2gene_file <- '$tx2gene'
-
-samplesheet <- '$samplesheet'
 
 
 # Attach required packages
 
 library(DRIMSeq)
 
+library(SummarizedExperiment)
 
-# Read in sample sheet
 
-samps <- read.csv(samplesheet, sep = ",", header = TRUE, check.names = FALSE)
+# Read the tximport transcript SummarizedExperiment: one row per transcript, with its gene ID
+# in the row data, and the samples and their conditions in the column data
 
-if (!"sample" %in% colnames(samps) || !"condition" %in% colnames(samps)) {
+se <- readRDS(se_file)
 
-    stop("Samplesheet must contain 'sample' and 'condition' column headers.", call. = FALSE)
+if (!opt[["assay"]] %in% assayNames(se)) {
+
+    stop(paste0("Assay '", opt[["assay"]], "' is not in the SummarizedExperiment, which has: ", paste(assayNames(se), collapse = ", ")), call. = FALSE)
 
 }
 
-# Take only sample and condition columns
+if (!"gene_id" %in% colnames(rowData(se))) {
 
-samps <- samps[, c("sample", "condition")]
+    stop("The SummarizedExperiment row data must contain a 'gene_id' column.", call. = FALSE)
 
-# Filter for unique rows based on sample name
+}
 
-samps <- samps[!duplicated(samps[, "sample"]), ]
+samps <- as.data.frame(colData(se))
+
+if (!"sample" %in% colnames(samps) || !"condition" %in% colnames(samps)) {
+
+    stop("The SummarizedExperiment column data must contain 'sample' and 'condition' columns.", call. = FALSE)
+
+}
 
 # Change name of cols for DRIMSeq
 
+samps <- samps[, c("sample", "condition")]
+
 colnames(samps) <- c("sample_id", "condition")
 
-
-# Read the tximport transcript counts (scaledTPM or dtuScaledTPM): transcript ID, gene ID
-# and one column per sample
-
-cts <- read.csv(counts_file, sep = "\\t", header = TRUE, check.names = FALSE)
+rownames(samps) <- NULL
 
 counts <- data.frame(
-    gene_id    = cts[[2]],
-    feature_id = cts[[1]],
-    cts[, -(1:2), drop = FALSE],
-    check.names = FALSE
+    gene_id    = rowData(se)[["gene_id"]],
+    feature_id = rownames(se),
+    assay(se, opt[["assay"]]),
+    check.names = FALSE,
+    row.names   = NULL
 )
 
 # tximport keeps transcripts missing from the tx2gene as genes of their own, which are
@@ -183,7 +190,8 @@ writeLines(
     c(
         '"${task.process}":',
         paste0("    r-base: ", paste(R.version[["major"]], R.version[["minor"]], sep = ".")),
-        paste0("    bioconductor-drimseq: ", as.character(packageVersion("DRIMSeq")))
+        paste0("    bioconductor-drimseq: ", as.character(packageVersion("DRIMSeq"))),
+        paste0("    bioconductor-summarizedexperiment: ", as.character(packageVersion("SummarizedExperiment")))
     ),
     "versions.yml"
 )

@@ -19,8 +19,9 @@
                     "r-base": "4.5.3"
                 },
                 "DRIMSEQ_DMFILTER": {
-                    "bioconductor-drimseq": "1.18.0",
-                    "r-base": "4.0.3"
+                    "bioconductor-drimseq": "1.38.0",
+                    "bioconductor-summarizedexperiment": "1.40.0",
+                    "r-base": "4.5.3"
                 },
                 "GENEANNOTATION_ANNOTATE": {
                     "python": "3.14.6"
@@ -112,7 +113,7 @@
                 "tximport.tx2gene.tsv": "3119539c2d1e8c9db5f7686cea5a1321"
             }
         ],
-        "timestamp": "2026-12-01T11:39:56.073839595",
+        "timestamp": "2026-12-01T16:43:18.709175913",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"

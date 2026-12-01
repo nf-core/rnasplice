@@ -9,6 +9,8 @@ nextflow_workflow {
     tag "subworkflows/drimseq_dexseq_dtu"
     tag "drimseq"
     tag "drimseq/dmfilter"
+    tag "summarizedexperiment"
+    tag "summarizedexperiment/summarizedexperiment"
     tag "dexseq"
     tag "dexseq/dtu"
     tag "stager"
@@ -34,6 +36,27 @@ nextflow_workflow {
             """
             }
         }
+
+        // The tximport transcript SummarizedExperiment, made with the nf-core module from the counts
+        // of the test data, which serve as both scaled assays
+        run("SUMMARIZEDEXPERIMENT_SUMMARIZEDEXPERIMENT") {
+            script '../../../../modules/nf-core/summarizedexperiment/summarizedexperiment/main.nf'
+            process {
+            """
+            def lines = file('https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true).readLines()
+            def matrix = lines.collect { line -> def fields = line.split('\\t'); fields[0] + '\\t' + fields[2..-1].join('\\t') }.join('\\n') + '\\n'
+            def counts_scaled = file("${outputDir}/counts_scaled.tsv")
+            counts_scaled.text = matrix
+            def counts_dtu_scaled = file("${outputDir}/counts_dtu_scaled.tsv")
+            counts_dtu_scaled.text = matrix
+            def rowdata = file("${outputDir}/rowdata.tsv")
+            rowdata.text = lines.collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n').replace('tx\\tgene_id', 'transcript_id\\tgene_id') + '\\n'
+            input[0] = [ [ id:'test' ], [ counts_scaled, counts_dtu_scaled ] ]
+            input[1] = [ [ id:'test' ], rowdata ]
+            input[2] = [ [ id:'test' ], file('https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true) ]
+            """
+            }
+        }
     }
 
     test("human chrX - tximport transcript counts") {
@@ -44,7 +67,7 @@ nextflow_workflow {
                 def counts = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
                 def tx2gene = file("${outputDir}/tx2gene.tsv")
                 tx2gene.text = counts.readLines().collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n') + '\\n'
-                input[0] = channel.value(counts)
+                input[0] = SUMMARIZEDEXPERIMENT_SUMMARIZEDEXPERIMENT.out.rds.map { _meta, rds -> rds }.first()
                 input[1] = channel.value(tx2gene)
                 input[2] = channel.value(file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true))
                 input[3] = channel.of(
@@ -109,7 +132,7 @@ nextflow_workflow {
                 def counts = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
                 def tx2gene = file("${outputDir}/tx2gene.tsv")
                 tx2gene.text = counts.readLines().collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n') + '\\n'
-                input[0] = channel.value(counts)
+                input[0] = SUMMARIZEDEXPERIMENT_SUMMARIZEDEXPERIMENT.out.rds.map { _meta, rds -> rds }.first()
                 input[1] = channel.value(tx2gene)
                 input[2] = channel.value(file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true))
                 input[3] = channel.of(

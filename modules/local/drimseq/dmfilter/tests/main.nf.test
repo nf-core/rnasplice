@@ -9,18 +9,44 @@ nextflow_process {
     tag "modules_"
     tag "drimseq"
     tag "drimseq/dmfilter"
+    tag "summarizedexperiment"
+    tag "summarizedexperiment/summarizedexperiment"
+
+    // The tximport transcript SummarizedExperiment is made with the nf-core module from the counts of the test data
 
     test("tximport transcript counts") {
+
+        setup {
+            run("SUMMARIZEDEXPERIMENT_SUMMARIZEDEXPERIMENT") {
+                script "../../../../nf-core/summarizedexperiment/summarizedexperiment/main.nf"
+                process {
+                    """
+                    // The SummarizedExperiment of the pipeline is made of the matrix of each assay, the row
+                    // data and the column data. The counts of the test data serve as both scaled assays
+                    def original = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
+                    def lines = original.readLines()
+                    def matrix = lines.collect { line -> def fields = line.split('\\t'); fields[0] + '\\t' + fields[2..-1].join('\\t') }.join('\\n') + '\\n'
+                    def counts_scaled = file("${outputDir}/counts_scaled.tsv")
+                    counts_scaled.text = matrix
+                    def counts_dtu_scaled = file("${outputDir}/counts_dtu_scaled.tsv")
+                    counts_dtu_scaled.text = matrix
+                    def rowdata = file("${outputDir}/rowdata.tsv")
+                    rowdata.text = lines.collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n').replace('tx\\tgene_id', 'transcript_id\\tgene_id') + '\\n'
+                    def tx2gene = file("${outputDir}/tx2gene.tsv")
+                    tx2gene.text = lines.collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n') + '\\n'
+                    input[0] = [ [ id:'test' ], [ counts_scaled, counts_dtu_scaled ] ]
+                    input[1] = [ [ id:'test' ], rowdata ]
+                    input[2] = [ [ id:'test' ], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true) ]
+                    """
+                }
+            }
+        }
 
         when {
             process {
                 """
-                def counts = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
-                def tx2gene = file("${outputDir}/tx2gene.tsv")
-                tx2gene.text = counts.readLines().collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n') + '\\n'
-                input[0] = counts
-                input[1] = tx2gene
-                input[2] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true)
+                input[0] = SUMMARIZEDEXPERIMENT_SUMMARIZEDEXPERIMENT.out.rds.map { meta, rds -> rds }
+                input[1] = file("${outputDir}/tx2gene.tsv")
                 """
             }
         }
@@ -38,20 +64,93 @@ nextflow_process {
         }
 
     }
+    test("tximport transcript counts - scaledTPM assay") {
 
+        config "./scaled_assay.config"
+
+        setup {
+            run("SUMMARIZEDEXPERIMENT_SUMMARIZEDEXPERIMENT") {
+                script "../../../../nf-core/summarizedexperiment/summarizedexperiment/main.nf"
+                process {
+                    """
+                    // The SummarizedExperiment of the pipeline is made of the matrix of each assay, the row
+                    // data and the column data. The counts of the test data serve as both scaled assays
+                    def original = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
+                    def lines = original.readLines()
+                    def matrix = lines.collect { line -> def fields = line.split('\\t'); fields[0] + '\\t' + fields[2..-1].join('\\t') }.join('\\n') + '\\n'
+                    def counts_scaled = file("${outputDir}/counts_scaled.tsv")
+                    counts_scaled.text = matrix
+                    def counts_dtu_scaled = file("${outputDir}/counts_dtu_scaled.tsv")
+                    counts_dtu_scaled.text = matrix
+                    def rowdata = file("${outputDir}/rowdata.tsv")
+                    rowdata.text = lines.collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n').replace('tx\\tgene_id', 'transcript_id\\tgene_id') + '\\n'
+                    def tx2gene = file("${outputDir}/tx2gene.tsv")
+                    tx2gene.text = lines.collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n') + '\\n'
+                    input[0] = [ [ id:'test' ], [ counts_scaled, counts_dtu_scaled ] ]
+                    input[1] = [ [ id:'test' ], rowdata ]
+                    input[2] = [ [ id:'test' ], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true) ]
+                    """
+                }
+            }
+        }
+
+        when {
+            process {
+                """
+                input[0] = SUMMARIZEDEXPERIMENT_SUMMARIZEDEXPERIMENT.out.rds.map { meta, rds -> rds }
+                input[1] = file("${outputDir}/tx2gene.tsv")
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(
+                    process.out.drimseq_samples_tsv,
+                    process.out.drimseq_counts_tsv,
+                    process.out.drimseq_dataset_rds.collect { rds -> file(rds).name },
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+
+    }
     test("tximport transcript counts - no filtering") {
 
         config "./no_filter.config"
 
+        setup {
+            run("SUMMARIZEDEXPERIMENT_SUMMARIZEDEXPERIMENT") {
+                script "../../../../nf-core/summarizedexperiment/summarizedexperiment/main.nf"
+                process {
+                    """
+                    // The SummarizedExperiment of the pipeline is made of the matrix of each assay, the row
+                    // data and the column data. The counts of the test data serve as both scaled assays
+                    def original = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
+                    def lines = original.readLines()
+                    def matrix = lines.collect { line -> def fields = line.split('\\t'); fields[0] + '\\t' + fields[2..-1].join('\\t') }.join('\\n') + '\\n'
+                    def counts_scaled = file("${outputDir}/counts_scaled.tsv")
+                    counts_scaled.text = matrix
+                    def counts_dtu_scaled = file("${outputDir}/counts_dtu_scaled.tsv")
+                    counts_dtu_scaled.text = matrix
+                    def rowdata = file("${outputDir}/rowdata.tsv")
+                    rowdata.text = lines.collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n').replace('tx\\tgene_id', 'transcript_id\\tgene_id') + '\\n'
+                    def tx2gene = file("${outputDir}/tx2gene.tsv")
+                    tx2gene.text = lines.collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n') + '\\n'
+                    input[0] = [ [ id:'test' ], [ counts_scaled, counts_dtu_scaled ] ]
+                    input[1] = [ [ id:'test' ], rowdata ]
+                    input[2] = [ [ id:'test' ], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true) ]
+                    """
+                }
+            }
+        }
+
         when {
             process {
                 """
-                def counts = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
-                def tx2gene = file("${outputDir}/tx2gene.tsv")
-                tx2gene.text = counts.readLines().collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n') + '\\n'
-                input[0] = counts
-                input[1] = tx2gene
-                input[2] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true)
+                input[0] = SUMMARIZEDEXPERIMENT_SUMMARIZEDEXPERIMENT.out.rds.map { meta, rds -> rds }
+                input[1] = file("${outputDir}/tx2gene.tsv")
                 """
             }
         }
@@ -69,27 +168,42 @@ nextflow_process {
         }
 
     }
-
     test("tximport transcript counts - transcripts missing from the tx2gene are left out") {
 
         config "./no_filter.config"
 
-        // ENST00000317881 is left out of the tx2gene, and the gene of ENST00000218089 and its
-        // other transcripts is named like that transcript, as in a GTF with such gene IDs
+        setup {
+            run("SUMMARIZEDEXPERIMENT_SUMMARIZEDEXPERIMENT") {
+                script "../../../../nf-core/summarizedexperiment/summarizedexperiment/main.nf"
+                process {
+                    """
+                    // The SummarizedExperiment of the pipeline is made of the matrix of each assay, the row
+                    // data and the column data. The counts of the test data serve as both scaled assays
+                    def original = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
+                    def lines = original.readLines().collect { line -> line.replace('\\tENSG00000101972', '\\tENST00000218089') }
+                    def matrix = lines.collect { line -> def fields = line.split('\\t'); fields[0] + '\\t' + fields[2..-1].join('\\t') }.join('\\n') + '\\n'
+                    def counts_scaled = file("${outputDir}/counts_scaled.tsv")
+                    counts_scaled.text = matrix
+                    def counts_dtu_scaled = file("${outputDir}/counts_dtu_scaled.tsv")
+                    counts_dtu_scaled.text = matrix
+                    def rowdata = file("${outputDir}/rowdata.tsv")
+                    rowdata.text = lines.collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n').replace('tx\\tgene_id', 'transcript_id\\tgene_id') + '\\n'
+                    def tx2gene = file("${outputDir}/tx2gene.tsv")
+                    tx2gene.text = lines
+                        .findAll { line -> !line.startsWith('ENST00000317881\\t') }.collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n') + '\\n'
+                    input[0] = [ [ id:'test' ], [ counts_scaled, counts_dtu_scaled ] ]
+                    input[1] = [ [ id:'test' ], rowdata ]
+                    input[2] = [ [ id:'test' ], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true) ]
+                    """
+                }
+            }
+        }
+
         when {
             process {
                 """
-                def original = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
-                def counts = file("${outputDir}/counts.tsv")
-                counts.text = original.readLines().collect { line -> line.replace('\\tENSG00000101972\\t', '\\tENST00000218089\\t') }.join('\\n') + '\\n'
-                def tx2gene = file("${outputDir}/tx2gene.tsv")
-                tx2gene.text = counts.readLines()
-                    .findAll { line -> !line.startsWith('ENST00000317881\\t') }
-                    .collect { line -> line.split('\\t').take(2).join('\\t') }
-                    .join('\\n') + '\\n'
-                input[0] = counts
-                input[1] = tx2gene
-                input[2] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true)
+                input[0] = SUMMARIZEDEXPERIMENT_SUMMARIZEDEXPERIMENT.out.rds.map { meta, rds -> rds }
+                input[1] = file("${outputDir}/tx2gene.tsv")
                 """
             }
         }
@@ -105,20 +219,41 @@ nextflow_process {
         }
 
     }
-
     test("tximport transcript counts - stub") {
 
         options "-stub"
 
+        setup {
+            run("SUMMARIZEDEXPERIMENT_SUMMARIZEDEXPERIMENT") {
+                script "../../../../nf-core/summarizedexperiment/summarizedexperiment/main.nf"
+                process {
+                    """
+                    // The SummarizedExperiment of the pipeline is made of the matrix of each assay, the row
+                    // data and the column data. The counts of the test data serve as both scaled assays
+                    def original = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
+                    def lines = original.readLines()
+                    def matrix = lines.collect { line -> def fields = line.split('\\t'); fields[0] + '\\t' + fields[2..-1].join('\\t') }.join('\\n') + '\\n'
+                    def counts_scaled = file("${outputDir}/counts_scaled.tsv")
+                    counts_scaled.text = matrix
+                    def counts_dtu_scaled = file("${outputDir}/counts_dtu_scaled.tsv")
+                    counts_dtu_scaled.text = matrix
+                    def rowdata = file("${outputDir}/rowdata.tsv")
+                    rowdata.text = lines.collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n').replace('tx\\tgene_id', 'transcript_id\\tgene_id') + '\\n'
+                    def tx2gene = file("${outputDir}/tx2gene.tsv")
+                    tx2gene.text = lines.collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n') + '\\n'
+                    input[0] = [ [ id:'test' ], [ counts_scaled, counts_dtu_scaled ] ]
+                    input[1] = [ [ id:'test' ], rowdata ]
+                    input[2] = [ [ id:'test' ], file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true) ]
+                    """
+                }
+            }
+        }
+
         when {
             process {
                 """
-                def counts = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
-                def tx2gene = file("${outputDir}/tx2gene.tsv")
-                tx2gene.text = counts.readLines().collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n') + '\\n'
-                input[0] = counts
-                input[1] = tx2gene
-                input[2] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true)
+                input[0] = SUMMARIZEDEXPERIMENT_SUMMARIZEDEXPERIMENT.out.rds.map { meta, rds -> rds }
+                input[1] = file("${outputDir}/tx2gene.tsv")
                 """
             }
         }
