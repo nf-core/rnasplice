@@ -134,4 +134,55 @@ nextflow_function {
 
     }
 
+    test("repeated variable counts once") {
+
+        when {
+            function {
+                """
+                input[0] = 'GBR-YRI'
+                input[1] = 'batch;batch'
+                input[2] = [
+                    [ sample:'a', condition:'GBR', batch:'1' ],
+                    [ sample:'b', condition:'GBR', batch:'2' ],
+                    [ sample:'c', condition:'YRI', batch:'1' ],
+                    [ sample:'d', condition:'YRI', batch:'2' ],
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == ['batch'] }
+            )
+        }
+
+    }
+
+    test("sample and condition cannot be blocking variables") {
+
+        when {
+            function {
+                """
+                input[0] = 'GBR-YRI'
+                input[1] = 'condition'
+                input[2] = [
+                    [ sample:'a', condition:'GBR' ],
+                    [ sample:'b', condition:'GBR' ],
+                    [ sample:'c', condition:'YRI' ],
+                    [ sample:'d', condition:'YRI' ],
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.failed }
+            )
+        }
+
+    }
+
 }
