@@ -194,10 +194,16 @@
                 "annotation/genes_chrX.transcript_annotation.tsv",
                 "genome",
                 "isoformswitchanalyzer",
-                "isoformswitchanalyzer/isoformswitchanalyzer_isoformfeatures.csv",
-                "isoformswitchanalyzer/isoformswitchanalyzer_summary.csv",
-                "isoformswitchanalyzer/results",
-                "isoformswitchanalyzer/switchlist.rds",
+                "isoformswitchanalyzer/GBR-YRI",
+                "isoformswitchanalyzer/GBR-YRI/isoformswitchanalyzer_isoformfeatures.csv",
+                "isoformswitchanalyzer/GBR-YRI/isoformswitchanalyzer_summary.csv",
+                "isoformswitchanalyzer/GBR-YRI/results",
+                "isoformswitchanalyzer/GBR-YRI/switchlist.rds",
+                "isoformswitchanalyzer/YRI-GBR",
+                "isoformswitchanalyzer/YRI-GBR/isoformswitchanalyzer_isoformfeatures.csv",
+                "isoformswitchanalyzer/YRI-GBR/isoformswitchanalyzer_summary.csv",
+                "isoformswitchanalyzer/YRI-GBR/results",
+                "isoformswitchanalyzer/YRI-GBR/switchlist.rds",
                 "misopy",
                 "misopy/genes_chrX_genes.gff3",
                 "misopy/index",
@@ -956,6 +962,7 @@
             ],
             [
                 "isoformswitchanalyzer_summary.csv:md5,4b2ab1b387ded8f479d7cfa96893e93b",
+                "isoformswitchanalyzer_summary.csv:md5,4b2ab1b387ded8f479d7cfa96893e93b",
                 "genes_chrX_genes.gff3:md5,c10571e49275f25f0a51f664a161f811",
                 "genes.gff:md5,96be13c1360e34dd9e565d9ac9a5a7bf",
                 "miso_settings.txt:md5,c092cc3e878a299674a99c508b6b2e72",
@@ -1071,7 +1078,7 @@
                 "ERR204916_sorted.bam": "d04f778c726310a919eb676fe3432716"
             }
         ],
-        "timestamp": "2026-12-01T16:50:45.115512961",
+        "timestamp": "2026-12-01T23:10:15.617888431",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"
