@@ -135,8 +135,8 @@ workflow RMATS {
 
     ch_bamlist_input = ch_run_samples
         .join(ch_run_bams, by: 0)
-        .map { contrast, cond1, _ids1, cond2, _ids2, _paired, ids1, bam1, ids2, bam2 ->
-            [contrast, cond1, ids1, bam1, cond2, ids2, bam2]
+        .map { contrast, cond1, _ids1, cond2, _ids2, paired, ids1, bam1, ids2, bam2 ->
+            [contrast, paired, cond1, ids1, bam1, cond2, ids2, bam2]
         }
 
     CREATEBAMLIST(
