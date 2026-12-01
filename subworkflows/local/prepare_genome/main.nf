@@ -19,8 +19,8 @@ include { STAR_GENOMEGENERATE } from '../../../modules/nf-core/star/genomegenera
 include { SALMON_INDEX } from '../../../modules/nf-core/salmon/index'
 include { RSEM_PREPAREREFERENCE as MAKE_TRANSCRIPTS_FASTA } from '../../../modules/nf-core/rsem/preparereference'
 
-include { GTFGENEFILTER } from '../../../modules/local/gtfgenefilter'
-include { PREPROCESS_TRANSCRIPTS_FASTA_GENCODE } from '../../../modules/local/preprocess_transcripts_fasta_gencode'
+include { checkGtfSequences } from '../utils_nfcore_rnasplice_pipeline'
+include { SEQKIT_REPLACE } from '../../../modules/nf-core/seqkit/replace'
 include { GENOMEPARAMSUPGRADE } from '../../../modules/local/genomeparamsupgrade'
 
 workflow PREPARE_GENOME {
@@ -74,7 +74,13 @@ workflow PREPARE_GENOME {
     }
 
     //
-    // MODULE: GUNZIP_TRANSCRIPT_FASTA, PREPROCESS_TRANSCRIPTS_FASTA_GENCODE, GTFGENEFILTER and MAKE_TRANSCRIPTS_FASTA
+    // MODULE: SAMTOOLS_FAIDX
+    //
+
+    SAMTOOLS_FAIDX(ch_fasta.map { meta, fa -> [meta, fa, []] }, true)
+
+    //
+    // MODULE: GUNZIP_TRANSCRIPT_FASTA, SEQKIT_REPLACE and MAKE_TRANSCRIPTS_FASTA
     //
 
     // Without a transcript FASTA, one is built from the genome and the annotation, keeping
@@ -90,23 +96,26 @@ workflow PREPARE_GENOME {
                 ch_transcript_fasta = channel.value([[:], file(transcript_fasta, checkIfExists: true)])
             }
             if (gencode) {
-                ch_transcript_fasta = PREPROCESS_TRANSCRIPTS_FASTA_GENCODE(ch_transcript_fasta).fasta
+                ch_transcript_fasta = SEQKIT_REPLACE(
+                    ch_transcript_fasta.map { _meta, fa -> [[id: fa.baseName], fa] },
+                    '',
+                ).fastx
             }
         }
         else {
-            ch_filter_gtf = GTFGENEFILTER(ch_fasta, ch_gtf).gtf
+            ch_checked_gtf = ch_gtf
+                .combine(SAMTOOLS_FAIDX.out.fai.map { _meta, fai -> fai })
+                .map { _meta, gtf_file, fai ->
+                    checkGtfSequences(gtf_file, fai)
+                    return gtf_file
+                }
+                .first()
             ch_transcript_fasta = MAKE_TRANSCRIPTS_FASTA(
                 ch_fasta.map { _meta, fa -> fa },
-                ch_filter_gtf.map { _meta, filter_gtf -> filter_gtf },
+                ch_checked_gtf,
             ).transcript_fasta.map { fa -> [[:], fa] }
         }
     }
-
-    //
-    // MODULE: SAMTOOLS_FAIDX
-    //
-
-    SAMTOOLS_FAIDX(ch_fasta.map { meta, fa -> [meta, fa, []] }, true)
 
     // Transcriptome BAM files from the samplesheet are checked against this index
     ch_transcript_fai = channel.empty()

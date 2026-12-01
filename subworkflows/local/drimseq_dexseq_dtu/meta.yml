@@ -14,19 +14,20 @@ components:
   - dexseq/dtu
   - stager
 input:
-  - txi:
+  - se:
       type: file
       description: |
-        The input channel containing the tximport object holding the transcript level
-        counts, either scaled TPM (`txi.s.rds`) or DTU scaled TPM (`txi.dtu.rds`)
-        Structure: [ path(txi) ]
-      pattern: "*.txi*.rds"
-  - tximport_tx2gene:
+        The input channel containing the tximport transcript SummarizedExperiment, whose
+        `counts_dtu_scaled` or `counts_scaled` assay is filtered, chosen by the `--assay`
+        option of `ext.args` of `DRIMSEQ_DMFILTER`
+        Structure: [ path(rds) ]
+      pattern: "*.transcript.SummarizedExperiment.rds"
+  - tx2gene:
       type: file
       description: |
-        The input channel containing the transcript to gene mapping written by tximport
-        Structure: [ path(tx2gene) ]
-      pattern: "*.tximport.tx2gene.tsv"
+        The transcript to gene table the counts were made with, with transcript IDs in the first
+        column. Transcripts missing from it are left out before filtering
+      pattern: "*.tx2gene.tsv"
   - samplesheet:
       type: file
       description: |
@@ -47,6 +48,10 @@ input:
         as a value channel, that the annotated copies of the results tables are made from
         Structure: [ val(meta), path(tsv) ]
       pattern: "*.gene_annotation.tsv"
+  - stager_alpha:
+      type: float
+      description: |
+        Target overall false discovery rate of the stageR stage-wise adjustment
 output:
   - drimseq_dataset_rds:
       type: file

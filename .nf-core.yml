@@ -12,4 +12,4 @@ template:
   name: rnasplice
   org: nf-core
   outdir: .
-  version: 2.0.1dev
+  version: 2.1.0dev
