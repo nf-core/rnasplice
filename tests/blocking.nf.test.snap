@@ -117,7 +117,7 @@
                     "bioconductor-tximport": "1.30.0"
                 },
                 "Workflow": {
-                    "nf-core/rnasplice": "v2.0.1dev"
+                    "nf-core/rnasplice": "v2.1.0dev"
                 }
             },
             [
