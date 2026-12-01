@@ -762,9 +762,15 @@ def checkBamReferenceSequences(meta, sequences_file, fai_file, reference_name) {
 //
 // Fail when no sequence name in the GTF annotation is in the index of the genome FASTA,
 // the usual sign of annotation and genome from different sources (chr1 and 1). Sequences
-// in only one of them are fine, as RSEM leaves out the genes on sequences the genome lacks
+// in only one of them are fine, as RSEM leaves out the genes on sequences the genome lacks.
+// Stub runs are not checked
 //
 def checkGtfSequences(gtf_file, fai_file) {
+    // The FASTA index of a stub run is empty
+    if (workflow.stubRun) {
+        return
+    }
+
     def genome_sequences = fai_file.readLines().collect { line -> line.split('\t')[0] }.toSet()
 
     // Streamed so that the search stops at the first sequence in the genome
