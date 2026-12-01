@@ -766,31 +766,17 @@ def checkBamReferenceSequences(meta, sequences_file, fai_file, reference_name) {
 //
 def checkGtfSequences(gtf_file, fai_file) {
     def genome_sequences = fai_file.readLines().collect { line -> line.split('\t')[0] }.toSet()
-    if (!genome_sequences) {
-        return
+    def gtf_sequences = [].toSet()
+    gtf_file.eachLine { line ->
+        if (!line.startsWith('#') && line.trim()) {
+            gtf_sequences.add(line.split('\t')[0])
+        }
     }
 
-    // Streamed so that the search stops at the first sequence in the genome
-    def matched = gtf_file.withReader { reader ->
-        reader.lines()
-            .filter { line -> !line.startsWith('#') && line.trim() }
-            .map { line -> line.split('\t')[0] }
-            .anyMatch { sequence -> genome_sequences.contains(sequence) }
-    }
-    def examples = matched ? [] : gtf_file.withReader { reader ->
-        reader.lines()
-            .filter { line -> !line.startsWith('#') && line.trim() }
-            .map { line -> line.split('\t')[0] }
-            .distinct()
-            .limit(5)
-            .toArray()
-            .toList()
-    }
-
-    if (examples) {
+    if (genome_sequences && gtf_sequences && gtf_sequences.disjoint(genome_sequences)) {
         error(
             "No sequence in the GTF file ${gtf_file.name} is in the genome FASTA index ${fai_file.name}, so no transcripts can be made. " +
-            "The GTF sequences are named like ${examples.join(', ')} and the genome ones like ${genome_sequences.take(5).join(', ')}. " +
+            "The GTF sequences are named like ${gtf_sequences.sort().take(5).join(', ')} and the genome ones like ${genome_sequences.sort().take(5).join(', ')}. " +
             "Give the pipeline an annotation and a genome with the same sequence names."
         )
     }

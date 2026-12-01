@@ -130,12 +130,6 @@
                 "SUBREAD_FLATTENGTF": {
                     "subread": "flattenGTF Version 2.0.1"
                 },
-                "SUPPATPM_SALMON": {
-                    "coreutils": "9.5"
-                },
-                "SUPPATPM_STAR_SALMON": {
-                    "coreutils": "9.5"
-                },
                 "TRIMGALORE": {
                     "trimgalore": "2.3.0"
                 },
@@ -492,7 +486,6 @@
                 "salmon/tximport/salmon.merged.transcript_lengths.tsv",
                 "salmon/tximport/salmon.merged.transcript_tpm.tsv",
                 "salmon/tximport/salmon.merged.tx2gene_augmented.tsv",
-                "salmon/tximport/suppa_tpm.txt",
                 "salmon/tximport/tximport.tx2gene.tsv",
                 "star_salmon",
                 "star_salmon/ERR188383_sorted.bam",
@@ -803,7 +796,6 @@
                 "star_salmon/tximport/salmon.merged.transcript_lengths.tsv",
                 "star_salmon/tximport/salmon.merged.transcript_tpm.tsv",
                 "star_salmon/tximport/salmon.merged.tx2gene_augmented.tsv",
-                "star_salmon/tximport/suppa_tpm.txt",
                 "star_salmon/tximport/tximport.tx2gene.tsv",
                 "star_salmon/unmapped",
                 "trimgalore",
@@ -963,7 +955,7 @@
                 "ERR204916_sorted.bam": "484dbb84bd68ceb9ed24ecdb8f7a613a"
             }
         ],
-        "timestamp": "2026-11-26T21:35:48.518627044",
+        "timestamp": "2026-12-01T13:12:24.815592182",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"

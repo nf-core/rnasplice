@@ -577,7 +577,9 @@ workflow RNASPLICE {
             'salmon',
             false,
         )
-        SUPPATPM_STAR_SALMON(QUANT_TXIMPORT_STAR_SALMON.out.tpm_transcript.map { _meta, tpm -> [[id: 'suppa_tpm'], tpm] })
+        if (params.suppa && !params.suppa_tpm) {
+            SUPPATPM_STAR_SALMON(QUANT_TXIMPORT_STAR_SALMON.out.tpm_transcript.map { _meta, tpm -> [[id: 'suppa_tpm'], tpm] })
+        }
 
         if (params.dexseq_dtu) {
             ch_dtu_counts = (params.dtu_txi == "dtuScaledTPM")
@@ -653,16 +655,8 @@ workflow RNASPLICE {
         ch_salmon_results = SALMON_QUANT_SALMON.out.results
     }
     else if (input_routes.salmon_results) {
-        // Salmon results in the samplesheet can be tarballs, and every step that reads them
-        // needs the extracted directories
-        ch_input_salmon_results
-            .branch { _meta, results ->
-                tar: results.name.endsWith('.tar.gz')
-                dir: true
-            }
-            .set { ch_salmon_results_input }
-        UNTAR_SALMON_RESULTS(ch_salmon_results_input.tar)
-        ch_salmon_results = ch_salmon_results_input.dir.mix(UNTAR_SALMON_RESULTS.out.untar)
+        // Every step that reads the Salmon results needs the extracted directories
+        ch_salmon_results = UNTAR_SALMON_RESULTS(ch_input_salmon_results).untar
     }
 
     if (input_routes.pseudo_salmon || input_routes.salmon_results) {
@@ -675,7 +669,9 @@ workflow RNASPLICE {
             'salmon',
             false,
         )
-        SUPPATPM_SALMON(QUANT_TXIMPORT_SALMON.out.tpm_transcript.map { _meta, tpm -> [[id: 'suppa_tpm'], tpm] })
+        if (params.suppa && !params.suppa_tpm) {
+            SUPPATPM_SALMON(QUANT_TXIMPORT_SALMON.out.tpm_transcript.map { _meta, tpm -> [[id: 'suppa_tpm'], tpm] })
+        }
 
         if (params.dexseq_dtu) {
             ch_dtu_counts = (params.dtu_txi == "dtuScaledTPM")

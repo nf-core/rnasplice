@@ -321,7 +321,7 @@ The rMATS read outcomes of each BAM file and the summary of each contrast are pa
   - `salmon.merged.tx2gene_augmented.tsv`: Transcript to gene table tximport used, with any quantified transcripts missing from the annotation added as their own genes.
   - `tximport.tx2gene.tsv`: Transcript to gene table built from the GTF, using the attribute that matches the Salmon transcript IDs.
   - `salmon.merged.{gene,transcript}.R_sessionInfo.log`: R session information of the SummarizedExperiment steps.
-  - `suppa_tpm.txt`: Tab-delimited file containing TPM normalised counts formatted for SUPPA downstream analysis.
+  - `suppa_tpm.txt`: Tab-delimited file containing TPM normalised counts formatted for SUPPA downstream analysis, written when SUPPA runs without `--suppa_tpm`.
 - `salmon/<SAMPLE>/`
   - `aux_info/`: Auxiliary info e.g. versions and number of mapped reads.
   - `cmd_info.json`: Information about the Salmon quantification command, version and options.
@@ -339,7 +339,7 @@ To summarise Salmon results and produce gene and transcript level counts and nor
 
 Although this workflow does not deal in differential gene expression we also produce gene level summarisations in TSV format and as a SummarizedExperiment object if users wish to progress to differential gene expression independently. The transcript to gene table tximport used is written as `salmon.merged.tx2gene_augmented.tsv`.
 
-This workflow will also produce a `suppa_tpm.txt` which is a tab delimitated text file of TPM normalised counts formatted for SUPPA analysis.
+When SUPPA runs without `--suppa_tpm`, this workflow will also produce a `suppa_tpm.txt` which is a tab delimitated text file of TPM normalised counts formatted for SUPPA analysis.
 
 :::note
 As described by the [nf-core/rnaseq](https://github.com/nf-core/rnaseq) pipeline: "The default Salmon parameters and a k-mer size of 31 are used to create the index. As [documented here](https://salmon.readthedocs.io/en/latest/salmon.html#preparing-transcriptome-indices-mapping-based-mode) and [discussed here](https://github.com/COMBINE-lab/salmon/issues/482#issuecomment-583799668), a k-mer size off 31 works well with reads that are 75bp or longer".
