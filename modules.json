@@ -27,7 +27,7 @@
                     },
                     "custom/tx2gene": {
                         "branch": "master",
-                        "git_sha": "3553e8966a3a0575481e215ca21765f68b940cf3",
+                        "git_sha": "e50d1344ef15a129d152ea6bf26b732d2e64d0e4",
                         "installed_by": ["modules", "quant_tximport_summarizedexperiment"]
                     },
                     "dexseq/count": {

@@ -1,0 +1,83 @@
+nextflow_pipeline {
+
+    name "Test pipeline with versioned transcript IDs and --ignore_tx_version"
+    script "../main.nf"
+    profile "test_salmon_results"
+    tag "pipeline"
+
+    // Salmon results whose transcript IDs carry a version, with the unversioned GTF of the
+    // test profile, as when a GENCODE transcript FASTA is quantified and an Ensembl GTF is given
+
+    test("-profile test_salmon_results - versioned transcript IDs") {
+
+        setup {
+            // `params` is not populated yet in a setup block, so the base path of
+            // `tests/nextflow.config` is spelled out here
+            def testdata = 'https://raw.githubusercontent.com/nf-core/test-datasets/rnasplice/chrX_subset/testdata/'
+            def conditions = [ 'ERR188383': 'GBR', 'ERR188428': 'GBR', 'ERR188454': 'YRI', 'ERR204916': 'YRI' ]
+
+            def workDir = new File("${launchDir}/versioned_salmon")
+            workDir.deleteDir()
+            workDir.mkdirs()
+
+            def rows = conditions.collect { sample, condition ->
+                def tarball = new File(workDir, "${sample}.tar.gz")
+                tarball.bytes = new URL("${testdata}${sample}.tar.gz").bytes
+
+                def folder = new File(workDir, sample)
+                folder.mkdirs()
+                assert ['tar', 'xzf', tarball.toString(), '-C', folder.toString()].execute().waitFor() == 0
+
+                def quant = new File(folder, 'quant.sf')
+                def lines = quant.readLines()
+                quant.text = ([ lines[0] ] + lines.tail().collect { line -> line.replaceFirst('\t', '.1\t') }).join('\n') + '\n'
+
+                assert ['tar', 'czf', tarball.toString(), '-C', folder.toString(), '.'].execute().waitFor() == 0
+                folder.deleteDir()
+                "${sample},${condition},${tarball}"
+            }
+
+            new File("${launchDir}/samplesheet_versioned_salmon.csv").text = "sample,condition,salmon_results\n" + rows.join('\n') + '\n'
+        }
+
+        when {
+            params {
+                input = "${launchDir}/samplesheet_versioned_salmon.csv"
+                outdir = "$outputDir"
+                ignore_tx_version = true
+                // IsoformSwitchAnalyzeR matches the Salmon IDs to the annotation itself, without
+                // the option, so it cannot take versioned IDs with an unversioned GTF
+                isoformswitchanalyzer = false
+            }
+        }
+
+        then {
+            // The tables are snapshotted by their rounded values, and have no version left
+            def tximport_tables = ['salmon.merged.transcript_counts_dtu_scaled.tsv', 'tximport.tx2gene.tsv']
+                .collectEntries { name -> [ name, RoundedCsv.md5(new File("${params.outdir}/salmon/tximport/${name}"), 6, '\t') ] }
+            def transcript_ids = new File("${params.outdir}/salmon/tximport/salmon.merged.transcript_counts.tsv").readLines().tail().collect { line -> line.split('\t')[0] }
+
+            assert workflow.success
+
+            assertAll(
+                { assert transcript_ids && transcript_ids.every { id -> !(id ==~ /.*\.\d+$/) } },
+                { assert snapshot(
+                    // Remove Nextflow version to prevent cross-version testing failures
+                    removeNextflowVersion("$outputDir/pipeline_info/nf_core_rnasplice_software_mqc_versions.yml"),
+                    tximport_tables
+                ).match() }
+            )
+        }
+
+        cleanup {
+            // Only prune/delete on CI - keeping local VM state intact prevents
+            // cross-test launchDir wipes that break nf-test snapshot walks.
+            if (System.getenv("CI") == "true") {
+                if (System.getenv("NFT_PROFILE")?.contains("docker")) {
+                    "docker system prune -a -f --volumes".execute()
+                }
+                new File("${launchDir}").deleteDir()
+            }
+        }
+    }
+}
