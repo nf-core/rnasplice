@@ -15,9 +15,15 @@ This writes:
 - `nf-core-rnasplice_metro_map_animated.svg`, shown in the README
 - `nf-core-rnasplice_metro_map_light.png` and `nf-core-rnasplice_metro_map_dark.png`
 
+## Manual layout edits
+
+The layout has been adjusted by hand in Free edit mode of the [nf-metro playground](https://seqeralabs.github.io/nf-metro/dev/playground/). The edits (section positions, station and junction moves and route shapes) are stored in the last line of the `.mmd` source, `%%metro edits:`, as gzipped, base64-encoded JSON, and `nf-metro render` applies them automatically.
+
+To change the edits, open `assets/metro_map.mmd` in the playground, edit in Free edit mode and save with **Save → Map + edits**. Edits survive most changes to the rest of the source, but check the render after adding, removing or renaming stations or sections. `nf-metro check-edits assets/metro_map.mmd` lists each edit and whether the engine layout already matches it.
+
 ## How the map is drawn
 
-The lines are the analysis families, so a station sits on a line when its module processes data for that family. Every input type the samplesheet accepts enters at its first consumer: FASTQ files at the start, genome BAM files at SAMtools, transcriptome BAM files at Salmon and Salmon results archives at tximport. The GTF icons in the QC and exon sections stand for the annotation those tools read. They also give those sections the same top edge as the pre-processing section, whose genome BAM icon sits above its trunk.
+The lines are the analysis families, so a station sits on a line when its module processes data for that family. Every input type the samplesheet accepts enters at its first consumer: FASTQ files at the start, genome BAM files at SAMtools, transcriptome BAM files at Salmon and Salmon results archives at tximport. The GTF icons in the QC and exon sections stand for the annotation those tools read.
 
 Some routes are simplified:
 
