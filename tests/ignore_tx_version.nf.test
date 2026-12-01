@@ -45,9 +45,6 @@ nextflow_pipeline {
                 input = "${launchDir}/samplesheet_versioned_salmon.csv"
                 outdir = "$outputDir"
                 ignore_tx_version = true
-                // IsoformSwitchAnalyzeR matches the Salmon IDs to the annotation itself, without
-                // the option, so it cannot take versioned IDs with an unversioned GTF
-                isoformswitchanalyzer = false
             }
         }
 

@@ -25,6 +25,11 @@ samplesheet <- '$samplesheet'
 
 contrastsheet <- '$contrastsheet'
 
+# With --ignore_tx_version, transcript IDs are matched without everything after their first period,
+# which is how IsoformSwitchAnalyzeR removes a version
+
+ignore_tx_version <- '${task.ext.ignore_tx_version}' == 'true'
+
 alpha <- as.numeric('$alpha') # Must be >= 0 and <= 1
 
 dIFcutoff <- as.numeric('$dIF') # Must be >= 0 and <= 1
@@ -261,6 +266,7 @@ dir.create(pathToOutput, showWarnings = FALSE)
 
 salmonQuant <- importIsoformExpression(
     parentDir = salmon_output,
+    ignoreAfterPeriod = ignore_tx_version,
     showProgress = FALSE,
     quiet = TRUE
 )
@@ -308,6 +314,7 @@ SwitchList <- importRdata(
     isoformExonAnnoation = gtf,
     isoformNtFasta       = transcript_sequences,
     comparisonsToMake    = contrasts,
+    ignoreAfterPeriod    = ignore_tx_version,
     showProgress = FALSE,
     quiet = TRUE
 )
