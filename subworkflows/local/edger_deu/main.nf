@@ -45,18 +45,36 @@ workflow EDGER_DEU {
             .map { counts -> [[id: 'edger_exon'], counts] }
     )
 
-    // featureCounts names each count column after its BAM file, so the sample sheet the
-    // model reads maps those names to the conditions and the blocking variables of all
-    // contrasts
+    // featureCounts names each count column after its BAM file, `<id><suffix>`. EDGER_DIFFSPLICE
+    // removes that suffix (`--count_col_suffix`, taken from its meta map), so the sample sheet
+    // and the edgeR objects use the sample ids
+    ch_count_col_suffix = ch_genome_bam
+        .map { meta, bam ->
+            if (!bam.name.startsWith(meta.id)) {
+                error("The BAM file ${bam.name} of sample '${meta.id}' does not start with the sample id, so the edgeR count columns cannot be matched to the samples.")
+            }
+            return bam.name.substring(meta.id.length())
+        }
+        .unique()
+        .toList()
+        .map { suffixes ->
+            if (suffixes.size() != 1) {
+                error("The BAM files have different name endings (${suffixes.join(', ')}), so the edgeR count columns cannot be matched to the samples.")
+            }
+            return suffixes[0]
+        }
+
+    // The sample sheet maps the sample ids to the conditions and the blocking variables of
+    // all contrasts
     ch_edger_samplesheet = ch_genome_bam
         .toSortedList { a, b -> a[0].id <=> b[0].id }
-        .map { bams -> [bams] }
+        .map { samples -> [samples] }
         .combine(ch_blocking_values)
-        .map { bams, blocking_values ->
+        .map { samples, blocking_values ->
             def columns = blocking_values.values().collectMany { values -> values.keySet() }.unique()
             def lines = [(['sample', 'condition'] + columns).join(',')]
-            bams.each { meta, bam ->
-                lines << ([bam.name, meta.condition] + columns.collect { column -> blocking_values[meta.id][column] }).join(',')
+            samples.each { meta, _bam ->
+                lines << ([meta.id, meta.condition] + columns.collect { column -> blocking_values[meta.id][column] }).join(',')
             }
             lines.join('\n') + '\n'
         }
@@ -69,8 +87,12 @@ workflow EDGER_DEU {
 
     ch_diffsplice_input = ch_contrastsheet
         .combine(ch_edger_samplesheet.join(CSVTK_JOIN.out.out_file))
-        .multiMap { row, _meta, samplesheet, counts ->
-            def meta = row.blocking ? [id: row.contrast, blocking: row.blocking] : [id: row.contrast]
+        .combine(ch_count_col_suffix)
+        .multiMap { row, _meta, samplesheet, counts, count_col_suffix ->
+            def meta = [id: row.contrast, count_col_suffix: count_col_suffix]
+            if (row.blocking) {
+                meta.blocking = row.blocking
+            }
             contrast: [meta, 'condition', row.control, row.treatment, '', '']
             counts: [meta, samplesheet, counts]
         }
@@ -85,7 +107,7 @@ workflow EDGER_DEU {
     //
 
     GENEANNOTATION_ANNOTATE(
-        EDGER_DIFFSPLICE.out.results.mix(EDGER_DIFFSPLICE.out.simes, EDGER_DIFFSPLICE.out.gene),
+        EDGER_DIFFSPLICE.out.expression.mix(EDGER_DIFFSPLICE.out.results, EDGER_DIFFSPLICE.out.simes, EDGER_DIFFSPLICE.out.gene),
         ch_gene_annotation,
         'Geneid',
     )
@@ -94,6 +116,7 @@ workflow EDGER_DEU {
     featureCounts_counts  = SUBREAD_FEATURECOUNTS.out.counts   // channel: [ val(meta), path(counts) ]
     featureCounts_summary = SUBREAD_FEATURECOUNTS.out.summary  // channel: [ val(meta), path(summary) ]
     counts                = CSVTK_JOIN.out.out_file            // channel: [ val(meta), path(tsv) ], the counts of all samples
+    expression            = EDGER_DIFFSPLICE.out.expression    // channel: [ val(meta), path(tsv) ], feature-level differential expression per contrast
     results               = EDGER_DIFFSPLICE.out.results       // channel: [ val(meta), path(tsv) ], feature-level results per contrast
     simes                 = EDGER_DIFFSPLICE.out.simes         // channel: [ val(meta), path(tsv) ], gene-level Simes results per contrast
     gene                  = EDGER_DIFFSPLICE.out.gene          // channel: [ val(meta), path(tsv) ], gene-level test results per contrast
