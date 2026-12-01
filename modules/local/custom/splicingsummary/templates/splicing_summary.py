@@ -433,35 +433,18 @@ def suppa_diffsplice(run, label, path):
 
 @parses("isa_features")
 def isoformswitchanalyzer(run, label, path):
-    """Isoforms and genes with a switch q-value, for every contrast of the conditions of each comparison, as IsoformSwitchAnalyzeR ignores blocking."""
+    """Isoforms and genes with a switch q-value, in the contrast of the label."""
     table, qvalue = tested(read_table(path, sep=","), "isoform_switch_q_value")
     delta = numbers(table["dIF"])
     significant = (qvalue < ARGS["isa_alpha"]) & (delta.abs() > ARGS["isa_dif"])
-    by_pair, method, frames = (
-        contrasts_by_pair(run.contrasts),
-        "IsoformSwitchAnalyzeR",
-        [],
-    )
-    for pair, rows in table.groupby(
-        ["condition_2", "condition_1"], sort=False
-    ).groups.items():
-        switched = (
-            significant[rows]
-            .groupby(
-                table.loc[rows, "gene_id"].map(run.genes.key), sort=False, dropna=False
-            )
-            .any()
-        )
-        isoforms = features(method, "isoforms", significant[rows], effect=delta[rows])
-        switches = features(
-            method, "genes with switches", switched, gene=switched.index
-        )
-        for contrast in by_pair.get(pair, ["-".join(pair)]):
-            frames += [
-                isoforms.assign(contrast=contrast),
-                switches.assign(contrast=contrast),
-            ]
-    return frames
+    switched = significant.groupby(
+        table["gene_id"].map(run.genes.key), sort=False, dropna=False
+    ).any()
+    method = "IsoformSwitchAnalyzeR"
+    return [
+        features(method, "isoforms", significant, effect=delta),
+        features(method, "genes with switches", switched, gene=switched.index),
+    ]
 
 
 @parses("leafcutter_ds")
