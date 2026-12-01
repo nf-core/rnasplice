@@ -73,6 +73,7 @@ workflow RNASPLICE {
     ch_samplesheet // channel: [ val(meta), [ fastq ], genome_bam, transcriptome_bam, salmon_results ], the parsed samplesheet, absent inputs null
     ch_samplesheet_file // channel: file(samplesheet), for the processes that read it
     ch_contrastsheet // channel: [ contrast, treatment, control ], the parsed contrasts
+    ch_contrastsheet_file // channel: file(contrastsheet), for the processes that read it
     ch_blocking_values // channel: [ sample: [ column: value ] ], the blocking variables of the contrasts
     input_routes // map: how each part of the pipeline gets its input, see `getInputRoutes`
     ch_fasta // channel: path of genome fasta
