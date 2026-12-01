@@ -143,12 +143,9 @@ workflow PIPELINE_INITIALISATION {
         log.warn("The contrastsheet 'blocking' column is used by DEXSeq DEU (--dexseq_exon), DEXSeq DTU (--dexseq_dtu), edgeR DEU (--edger_exon), LeafCutter (--leafcutter) and IsoformSwitchAnalyzeR (--isoformswitchanalyzer) only, the other methods ignore it")
     }
 
-    // Blocking variables are checked here, before any process runs. A column missing from
-    // the samplesheet, a variable without a value for every sample of a contrast, one
-    // confounded with the condition and variables that leave no residual degrees of freedom
-    // stop the pipeline. A variable with a single value in a contrast is left out of it, so
-    // the contrast rows leave here with the variables the methods can fit. The header is
-    // read from the file, as the parsed samplesheet keeps only the columns of its schema
+    // Checked here so that a bad design stops the pipeline before any process runs, and the
+    // contrast rows leave with the variables the methods can fit. The header is read from
+    // the file, as the parsed samplesheet keeps only the columns of its schema
     def blocking_lookup = [:]
     def blocked_contrasts = contrast_rows.findAll { row -> row.blocking }
     if (blocked_contrasts) {
@@ -171,7 +168,6 @@ workflow PIPELINE_INITIALISATION {
             return kept ? resolved + [blocking: kept.join(';')] : resolved
         }
 
-        // The values of the variables the contrasts use, by sample
         def kept_columns = contrast_rows.collectMany { row -> row.blocking ? row.blocking.tokenize(';') : [] }.unique()
         blocking_lookup = rows_by_sample.collectEntries { sample, sample_row ->
             [sample, kept_columns.collectEntries { column -> [column, sample_row[column]] }]
@@ -513,12 +509,12 @@ def normaliseBlockingValue(value) {
 //
 def readSampleRows(input, columns) {
     def rows_by_sample = [:]
+    def values = ['condition'] + columns
     file(input).splitCsv(header: true, quote: '"').each { row ->
-        def values = ['condition'] + columns
         def sample_row = values.collectEntries { column ->
             def value = row[column]?.toString()?.trim()
             [column, column == 'condition' ? value : normaliseBlockingValue(value)]
-        } + [sample: row.sample]
+        }
         if (rows_by_sample.containsKey(row.sample) && rows_by_sample[row.sample] != sample_row) {
             error("Sample '${row.sample}' has different values of ${values.join(', ')} in its rows")
         }
