@@ -64,19 +64,17 @@ workflow EDGER_DEU {
             return suffixes[0]
         }
 
-    // The sample sheet maps the sample ids to the conditions and the blocking variables of
-    // all contrasts
     ch_edger_samplesheet = ch_genome_bam
         .toSortedList { a, b -> a[0].id <=> b[0].id }
         .map { samples -> [samples] }
         .combine(ch_blocking_values)
         .map { samples, blocking_values ->
             def columns = blocking_values.values().collectMany { values -> values.keySet() }.unique()
-            def lines = [(['sample', 'condition'] + columns).join(',')]
-            samples.each { meta, _bam ->
-                lines << ([meta.id, meta.condition] + columns.collect { column -> blocking_values[meta.id][column] }).join(',')
+            def header = (['sample', 'condition'] + columns).join(',')
+            def body = samples.collect { meta, _bam ->
+                ([meta.id, meta.condition] + columns.collect { column -> blocking_values[meta.id][column] }).join(',')
             }
-            lines.join('\n') + '\n'
+            ([header] + body).join('\n') + '\n'
         }
         .collectFile(name: 'edger_samplesheet.csv')
         .map { samplesheet -> [[id: 'edger_exon'], samplesheet] }
