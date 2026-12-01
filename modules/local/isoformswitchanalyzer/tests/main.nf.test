@@ -62,8 +62,7 @@ nextflow_process {
         // The isoform features table carries the DEXSeq statistics, which are not
         // reproducible across machines, so it is snapshotted by shape: header and
         // row count. The plots are listed by name, one per switching gene, and the
-        // binary object only by name. Target minus reference puts the reference, YRI,
-        // first in the table
+        // binary object only by name
         when {
             process {
                 """
