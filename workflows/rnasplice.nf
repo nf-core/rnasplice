@@ -452,13 +452,7 @@ workflow RNASPLICE {
                             log.info("rMATS read length: ${read_lengths.median}, the median read length of the genome BAM files")
                             return read_lengths.median
                         }
-                        if (!workflow.stubRun) {
-                            error("Cannot infer the rMATS read length: the genome BAM files of ${read_lengths.samples_without_reads.join(', ')} have no reads. Set it with --rmats_read_len.")
-                        }
-                        // The stub samtools stats files are empty, and a null would never
-                        // reach rMATS, as a channel does not emit null
-                        log.info("rMATS read length: 1, a placeholder for the stub run")
-                        return 1
+                        error("Cannot infer the rMATS read length: the genome BAM files of ${read_lengths.samples_without_reads.join(', ')} have no reads. Set it with --rmats_read_len.")
                     }
 
             // rMATS pairs treatment and control samples by their position within a

@@ -79,4 +79,50 @@ nextflow_function {
 
     }
 
+    test("empty index - passes") {
+
+        when {
+            function {
+                """
+                def gtf = file('${outputDir}/genes.gtf')
+                gtf.text = 'chr22\\tsrc\\texon\\t1\\t10\\t.\\t+\\t.\\tgene_id "g1";\\n'
+                def fai = file('${outputDir}/genome.fa.fai')
+                fai.text = ''
+                input[0] = gtf
+                input[1] = fai
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success }
+            )
+        }
+
+    }
+
+    test("empty GTF - passes") {
+
+        when {
+            function {
+                """
+                def gtf = file('${outputDir}/genes.gtf')
+                gtf.text = ''
+                def fai = file('${outputDir}/genome.fa.fai')
+                fai.text = 'X\\t3400162\\t3\\t60\\t61\\n'
+                input[0] = gtf
+                input[1] = fai
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success }
+            )
+        }
+
+    }
+
 }

@@ -727,18 +727,17 @@ def rmatsStrandednessError(samples) {
 //
 // Fail when the reference sequences in a BAM header, by name and length, are not all in
 // the index of the FASTA file the pipeline uses for them, as a BAM file aligned to another
-// reference would be quantified against the wrong sequences. The stub header is a
-// placeholder, so stub runs are not checked
+// reference would be quantified against the wrong sequences. An empty index has no
+// sequences to check against
 //
 def checkBamReferenceSequences(meta, sequences_file, fai_file, reference_name) {
-    if (workflow.stubRun) {
-        return
-    }
-
     def reference_lengths = [:]
     fai_file.eachLine { line ->
         def fields = line.split('\t')
         reference_lengths[fields[0]] = fields[1]
+    }
+    if (!reference_lengths) {
+        return
     }
 
     def bam_sequences = sequences_file.readLines().findAll { line -> line.startsWith('@SQ') }.collect { line ->
@@ -763,15 +762,13 @@ def checkBamReferenceSequences(meta, sequences_file, fai_file, reference_name) {
 // Fail when no sequence name in the GTF annotation is in the index of the genome FASTA,
 // the usual sign of annotation and genome from different sources (chr1 and 1). Sequences
 // in only one of them are fine, as RSEM leaves out the genes on sequences the genome lacks.
-// Stub runs are not checked
+// An empty index or GTF file has nothing to compare
 //
 def checkGtfSequences(gtf_file, fai_file) {
-    // The FASTA index of a stub run is empty
-    if (workflow.stubRun) {
+    def genome_sequences = fai_file.readLines().collect { line -> line.split('\t')[0] }.toSet()
+    if (!genome_sequences) {
         return
     }
-
-    def genome_sequences = fai_file.readLines().collect { line -> line.split('\t')[0] }.toSet()
 
     // Streamed so that the search stops at the first sequence in the genome
     def matched = gtf_file.withReader { reader ->
@@ -780,17 +777,17 @@ def checkGtfSequences(gtf_file, fai_file) {
             .map { line -> line.split('\t')[0] }
             .anyMatch { sequence -> genome_sequences.contains(sequence) }
     }
+    def examples = matched ? [] : gtf_file.withReader { reader ->
+        reader.lines()
+            .filter { line -> !line.startsWith('#') && line.trim() }
+            .map { line -> line.split('\t')[0] }
+            .distinct()
+            .limit(5)
+            .toArray()
+            .toList()
+    }
 
-    if (!matched) {
-        def examples = gtf_file.withReader { reader ->
-            reader.lines()
-                .filter { line -> !line.startsWith('#') && line.trim() }
-                .map { line -> line.split('\t')[0] }
-                .distinct()
-                .limit(5)
-                .toArray()
-                .toList()
-        }
+    if (examples) {
         error(
             "No sequence in the GTF file ${gtf_file.name} is in the genome FASTA index ${fai_file.name}, so no transcripts can be made. " +
             "The GTF sequences are named like ${examples.join(', ')} and the genome ones like ${genome_sequences.take(5).join(', ')}. " +
