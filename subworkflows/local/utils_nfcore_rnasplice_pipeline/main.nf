@@ -793,18 +793,17 @@ def rmatsStrandednessError(samples) {
 //
 // Fail when the reference sequences in a BAM header, by name and length, are not all in
 // the index of the FASTA file the pipeline uses for them, as a BAM file aligned to another
-// reference would be quantified against the wrong sequences. The stub header is a
-// placeholder, so stub runs are not checked
+// reference would be quantified against the wrong sequences. An empty index has no
+// sequences to check against
 //
 def checkBamReferenceSequences(meta, sequences_file, fai_file, reference_name) {
-    if (workflow.stubRun) {
-        return
-    }
-
     def reference_lengths = [:]
     fai_file.eachLine { line ->
         def fields = line.split('\t')
         reference_lengths[fields[0]] = fields[1]
+    }
+    if (!reference_lengths) {
+        return
     }
 
     def bam_sequences = sequences_file.readLines().findAll { line -> line.startsWith('@SQ') }.collect { line ->
@@ -821,6 +820,47 @@ def checkBamReferenceSequences(meta, sequences_file, fai_file, reference_name) {
         error(
             "The BAM file of sample '${meta.id}' was not aligned to ${reference_name}: ${mismatched.size()} of its ${bam_sequences.size()} reference sequences are missing from ${fai_file.name} or have another length, for example ${examples}. " +
             "Give the pipeline the references the BAM files were aligned to. For BAM files from nf-core/rnaseq that is its genome FASTA and, for transcriptome BAM files, the transcript FASTA it wrote to '<outdir>/genome', given with '--transcript_fasta'."
+        )
+    }
+}
+
+//
+// Fail when no sequence name in the GTF annotation is in the index of the genome FASTA,
+// the usual sign of annotation and genome from different sources (chr1 and 1). Sequences
+// in only one of them are fine, as RSEM leaves out the genes on sequences the genome lacks.
+// An empty index or GTF file has nothing to compare
+//
+def checkGtfSequences(gtf_file, fai_file) {
+    def genome_sequences = fai_file.readLines().collect { line -> line.split('\t')[0] }.toSet()
+    if (!genome_sequences) {
+        return
+    }
+
+    // Streamed, so that a GTF that shares a sequence with the genome is read only up to its
+    // first such line, which matters for a large annotation or one on remote storage
+    def shares_sequence = gtf_file.withReader { reader ->
+        reader.lines()
+            .filter { line -> line.trim() && !line.startsWith('#') }
+            .anyMatch { line -> genome_sequences.contains(line.split('\t', 2)[0]) }
+    }
+    if (shares_sequence) {
+        return
+    }
+
+    def examples = gtf_file.withReader { reader ->
+        reader.lines()
+            .filter { line -> line.trim() && !line.startsWith('#') }
+            .map { line -> line.split('\t', 2)[0] }
+            .distinct()
+            .limit(5)
+            .toArray()
+            .toList()
+    }
+    if (examples) {
+        error(
+            "No sequence in the GTF file ${gtf_file.name} is in the genome FASTA index ${fai_file.name}, so no transcripts can be made. " +
+            "The GTF sequences are named like ${examples.join(', ')} and the genome ones like ${genome_sequences.sort().take(5).join(', ')}. " +
+            "Give the pipeline an annotation and a genome with the same sequence names."
         )
     }
 }

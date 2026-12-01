@@ -3,7 +3,7 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v2.0.1dev - [unreleased]
+## v2.1.0dev - [unreleased]
 
 ### Added
 
@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - #350 - Accept the contrastsheet columns `id`, `variable`, `reference`, `target` and an ignored `blocking`, as in nf-core/differentialabundance. `variable` has to be `condition`. Closes #106 (requested by @adomingues, done by @piplus2)
 - #359 - Add `--leafcutter_max_intron_len`, `--leafcutter_min_cluster_reads` and `--leafcutter_min_cluster_ratio` for the LeafCutter clustering settings, with defaults unchanged (by @pinin4fjords)
 - #369 - Test the LeafCutter clusters for differential splicing with `leafcutter-ds`, once per contrast, with clusters labelled by gene from the GTF. Adds `--leafcutter_ds_min_samples_per_intron`, `--leafcutter_ds_min_samples_per_group` and `--leafcutter_ds_min_coverage`, defaulting to LeafCutter's own 5, 3 and 20. A contrast with fewer samples per condition than these is skipped with a warning. Closes #355 (requested by @pinin4fjords, done by @piplus2)
-- #370 - Report, per unstranded sample, how many LeafCutter junctions and spanning reads were stranded by the `XS` tag, the splice motif or the annotation, and how many were left strandless and dropped by the clustering, in `<aligner>/leafcutter/<sample>.strand_summary.tsv` and a "LeafCutter Junction Strands" MultiQC table. Closes #364 (requested by @pinin4fjords, done by @piplus2)
+- #370 - Report, per unstranded sample, how many LeafCutter junctions and spanning reads were stranded by the `XS` tag, the splice motif or the annotation, and how many were left strandless and dropped by the clustering, in `<aligner>/leafcutter/<sample>.strand_summary.tsv` and a hidden "Reads Strandless" column of the MultiQC General Statistics table. Closes #364 (requested by @pinin4fjords, done by @piplus2)
 - #371 - Publish gene and transcript annotation tables of the GTF (`annotation/`) with every run, and write copies of the DEXSeq exon and DTU, stageR, edgeR and SUPPA dPSI tables with the gene name and biotype after the gene ID, as `*.annotated.tsv` (`*.annotated.csv` for edgeR). The existing tables are unchanged. Genes DEXSeq aggregates or SUPPA pools get their names joined the same way, and IDs that differ from the GTF only in their version suffix still match. Closes #365 (requested by @pinin4fjords, done by @piplus2)
 - #373 - Add `--max_intron_length` for organisms with short introns. It is passed to STAR as `--alignIntronMax` and `--alignMatesGapMax`, and is the intron limit of LeafCutter and ASpli unless `--leafcutter_max_intron_len` or the new `--aspli_max_intron_len` is set. With none of them set the limits are unchanged: STAR's own, 500 kb for LeafCutter and 50 kb for ASpli. Closes #169 (requested by @KTMD-plant, done by @piplus2)
 - #374 - Use the contrastsheet `blocking` column in DEXSeq DEU and DEXSeq DTU, as in nf-core/differentialabundance: the semicolon-separated samplesheet columns enter both DEXSeq models as interactions with exon. The other methods ignore it, with a warning, and the usage docs list which methods adjust for it. Adds the `test_blocking` profile. Part of #362 (by @pinin4fjords)
@@ -21,7 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - #388 - Use the contrastsheet `blocking` column in LeafCutter differential splicing, as confounders in the groups file. Part of #362 (by @pinin4fjords)
 - #389 - Use the contrastsheet `blocking` column in IsoformSwitchAnalyzeR as covariates of its switch test. IsoformSwitchAnalyzeR now runs once per contrast, so that each contrast has its own covariates, and its outputs are in `isoformswitchanalyzer/{contrast}/` instead of `isoformswitchanalyzer/`; the `common_switch_consequences.pdf` is per contrast. Part of #362 (by @pinin4fjords)
 - #375 - Take the input type of each analysis from the samplesheet columns, as in nf-core/rnaseq: `fastq_1`, `genome_bam`, `transcriptome_bam` and `salmon_results` are optional per-sample columns, each filled for every sample or for none. Genome BAM files go to the genome-based analyses and transcriptome BAM files through Salmon to DEXSeq DTU, SUPPA and IsoformSwitchAnalyzeR in the same run, and a BAM file or Salmon result given is used instead of making it from the FASTQ files. The `samplesheet_with_bams.csv` of nf-core/rnaseq is accepted with a `condition` column added. BAM headers are checked against the genome and transcript FASTA files, and several rows of a sample are merged for every input type. The `test_rnaseq_bams` profile runs on the output of an nf-core/rnaseq run. Closes #363 and #172 (by @pinin4fjords)
+- #380 - Pass the rMATS read outcomes of each BAM and the summary of each contrast to MultiQC, for its new rMATS module, and summarise the other splicing analyses in a Splicing section of the MultiQC report, after the QC sections: STAR annotated splices and spliced reads, DEXSeq reads in exon bins and LeafCutter junction reads in General Statistics, where the LeafCutter junction strand table of #370 also became a hidden column; the samples, settings and spliced reads behind the calls with the published evidence that applies to them; a design check of each contrast against the requirements and documented guidance of each tool; a table of what each analysis called significant per contrast, including rMATS, with the median effect sizes; the genes independent lines of evidence agree on; and p-value distributions. SUPPA2 PSI concordance between samples and significant events by type and direction, and LeafCutter cluster test outcomes, are in SUPPA2 and LeafCutter sections after the Splicing section. A `MULTIQC_RNASPLICE` subworkflow assembles the report. Closes #379 (by @pinin4fjords)
+- #380 - Add `--stager_alpha` and `--aspli_bin_fdr` for the stageR target OFDR and the ASpli bin FDR cutoff, both 0.05 as before, so that the MultiQC splicing summary counts significant features with the thresholds the tools ran with (by @pinin4fjords)
+- #380 - Run RSeQC junction_saturation.py on the genome BAM files and show its saturation curves in the MultiQC report. This adds one RSeQC run per BAM file, and so some runtime, which `--skip_junction_saturation` skips (by @pinin4fjords)
 - #381 - Cite the tools that ran, with their versions and references, in the Methods Description section of the MultiQC report, using the nf-core-utils plugin with the versions the processes report and the `meta.yml` of their modules (by @pinin4fjords)
+- #384 - Publish a `{contrast}{_paired}.samples.tsv` table with each rMATS contrast, naming the sample, condition, role and BAM file behind each `SAMPLE_1` and `SAMPLE_2` position, and fix the swapped condition labels and mixed strandedness in the paired samplesheet example of the usage docs. Closes #366 (by @piplus2)
 
 ### Changed
 
@@ -32,7 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - #371 - The `symbol` column of the ASpli tables holds the gene names of the gene annotation table, where it held the gene IDs, so it follows `--gtf_extra_attributes`. A gene with no name keeps its ID (requested by @pinin4fjords, done by @piplus2)
 - #372 - The gene annotation tables are built from the gffread transcript table tximport uses, which now runs with every run and gains `gene_biotype` and `gene_type` columns (requested by @pinin4fjords, done by @piplus2)
 - #376 - Replace the vendored `utils_nextflow_pipeline`, `utils_nfcore_pipeline` and `utils_nfschema_plugin` subworkflows with the `nf-core-utils@0.7.0` plugin, as in nf-core/rnaseq, and remove the unused `custom/dumpsoftwareversions` module. The completion email is skipped on Seqera Platform launches unless `--force_completion_email` is set (by @pinin4fjords)
-- #378 - Replace local modules with nf-core ones (tximport, edgeR exon usage, STAR alignment, GTF and FASTA preparation). edgeR now uses edgeR 4, so its results tables and file names change, and tximport writes SummarizedExperiment objects instead of its RDS lists (by @pinin4fjords)
+- #378 - Replace local modules with nf-core ones (tximport, edgeR exon usage, STAR alignment, GTF and FASTA preparation). edgeR now uses edgeR 4, so its results tables, file names and R objects (now per contrast) change, and tximport writes SummarizedExperiment objects instead of its RDS lists. No longer written: the scaled TPM tables, `transcript_counts_length_scaled.tsv`, the filtered `<fasta>_genes.gtf` and, with `--suppa false` or `--suppa_tpm`, `suppa_tpm.txt`; the GENCODE transcript FASTA is now `.fixed.fasta`. DEXSeq writes the models it fitted. A GTF with no sequence in common with the genome FASTA stops the run with a message naming both sets of sequence names, DRIMSeq (1.38.0, R 4.5, in a Wave container built with `nf-core modules containers create`) reads the tximport transcript SummarizedExperiment instead of the counts table and leaves out transcripts missing from the tx2gene table, not those named like their gene, and IsoformSwitchAnalyzeR now applies `--ignore_tx_version` (by @pinin4fjords)
 
 ### Deprecated
 
@@ -46,6 +50,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - #367 - Pass the workflow summary and methods description to MultiQC once instead of twice (by @pinin4fjords)
 - #368 - Fail at startup when the contrastsheet repeats an `id` (or deprecated `contrast`). Rows with the same id were merged into one rMATS run, which failed with "given 2 times in input", or overwrote each other's DEXSeq results without an error (by @pinin4fjords)
 - #377 - Clear the Nextflow warnings of the test runs, make the outdir pre-commit hook executable, and find the BAM files the pipeline tests snapshot with `getAllFilesFromDir` (by @pinin4fjords)
+
+## v2.0.1 - Fenix Reborn - [2026-11-27]
+
+### Fixed
+
+- #385 - Add `r-mass` to the `ISOFORMSWITCHANALYZER` environment and containers, as IsoformSwitchAnalyzeR needs MASS to remove the unwanted variation it finds with sva. Fixes #383 (reported by @KarlKaise, fix by @piplus2)
 
 ## v2.0.0 - Fenix Reborn - [2026-10-20]
 

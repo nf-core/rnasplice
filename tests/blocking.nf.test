@@ -26,9 +26,22 @@ nextflow_pipeline {
             def sorted_bams = getAllFilesFromDir(params.outdir, include: ['*_sorted.bam', '**/*_sorted.bam'])
                 .collectEntries { bam_file -> [ bam_file.name, bam(bam_file.toString()).getSamLinesMD5() ] }
 
+            // Full models the DEXSeq exon and DTU analyses fitted, by contrast
+            def dexseq_models = [:].withDefault { [] }
+            getAllFilesFromDir(params.outdir, include: ['**/*.dexseq.model.txt']).each { model_file ->
+                def model = (model_file.text =~ /Full model: (.+)/).findResult { match -> match[1].trim() }
+                dexseq_models[model_file.name - '.dexseq.model.txt'] << model
+            }
+
             assert workflow.success
 
             assertAll(
+                // GBR-YRI is blocked on batch and YRI-GBR is not, in the exon analysis and in
+                // the DTU analyses of the STAR and Salmon quantifications
+                { assert dexseq_models == [
+                    'GBR-YRI': ['~sample + exon + batch:exon + condition:exon'] * 3,
+                    'YRI-GBR': ['~sample + exon + condition:exon'] * 3
+                ] },
                 { assert snapshot(
                     // Remove Nextflow version to prevent cross-version testing failures
                     removeNextflowVersion("$outputDir/pipeline_info/nf_core_rnasplice_software_mqc_versions.yml"),

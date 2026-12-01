@@ -29,6 +29,54 @@ target <- '$target'
 
 blocking <- '${meta.blocking ?: ''}'
 
+# Set defaults and parse the options provided via `task.ext.args`
+
+#' Parse out options from a string without recourse to optparse
+#'
+#' @param x Long-form argument list like --opt1 val1 --opt2 val2
+#'
+#' @return named list of options and values similar to optparse
+
+parse_args <- function(x) {
+
+    args_list <- unlist(strsplit(x, ' ?--')[[1]])[-1]
+
+    args_vals <- lapply(args_list, function(x) scan(text = x, what = 'character', quiet = TRUE))
+
+    # Ensure the option vectors are length 2 (key/ value) to catch empty ones
+
+    args_vals <- lapply(args_vals, function(z) { length(z) <- 2; z })
+
+    parsed_args <- structure(
+        lapply(args_vals, function(x) x[2]),
+        names = lapply(args_vals, function(x) x[1])
+    )
+
+    parsed_args[!is.na(parsed_args)]
+
+}
+
+# ignore_tx_version matches transcript IDs without everything after their first period,
+# which is how IsoformSwitchAnalyzeR removes a version
+
+opt <- list(ignore_tx_version = FALSE)
+
+args_opt <- parse_args('$task.ext.args')
+
+for (ao in names(args_opt)) {
+
+    if (!ao %in% names(opt)) {
+
+        stop(paste("Invalid option:", ao))
+
+    }
+
+    opt[[ao]] <- as(args_opt[[ao]], class(opt[[ao]]))
+
+}
+
+ignore_tx_version <- opt[['ignore_tx_version']]
+
 alpha <- as.numeric('$alpha') # Must be >= 0 and <= 1
 
 dIFcutoff <- as.numeric('$dIF') # Must be >= 0 and <= 1
@@ -308,6 +356,7 @@ colnames(design)[1] <- "sampleID"
 
 salmonQuant <- importIsoformExpression(
     parentDir = salmon_output,
+    ignoreAfterPeriod = ignore_tx_version,
     showProgress = FALSE,
     quiet = TRUE
 )
@@ -340,6 +389,7 @@ SwitchList <- importRdata(
     isoformExonAnnoation = gtf,
     isoformNtFasta       = transcript_sequences,
     comparisonsToMake    = contrasts,
+    ignoreAfterPeriod    = ignore_tx_version,
     showProgress = FALSE,
     quiet = TRUE
 )

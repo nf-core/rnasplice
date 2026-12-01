@@ -19,6 +19,7 @@ include { STAR_GENOMEGENERATE } from '../../../modules/nf-core/star/genomegenera
 include { SALMON_INDEX } from '../../../modules/nf-core/salmon/index'
 include { RSEM_PREPAREREFERENCE as MAKE_TRANSCRIPTS_FASTA } from '../../../modules/nf-core/rsem/preparereference'
 
+include { checkGtfSequences } from '../utils_nfcore_rnasplice_pipeline'
 include { SEQKIT_REPLACE } from '../../../modules/nf-core/seqkit/replace'
 include { GENOMEPARAMSUPGRADE } from '../../../modules/local/genomeparamsupgrade'
 
@@ -73,6 +74,12 @@ workflow PREPARE_GENOME {
     }
 
     //
+    // MODULE: SAMTOOLS_FAIDX
+    //
+
+    SAMTOOLS_FAIDX(ch_fasta.map { meta, fa -> [meta, fa, []] }, true)
+
+    //
     // MODULE: GUNZIP_TRANSCRIPT_FASTA, SEQKIT_REPLACE and MAKE_TRANSCRIPTS_FASTA
     //
 
@@ -96,18 +103,19 @@ workflow PREPARE_GENOME {
             }
         }
         else {
+            ch_checked_gtf = ch_gtf
+                .combine(SAMTOOLS_FAIDX.out.fai.map { _meta, fai -> fai })
+                .map { _meta, gtf_file, fai ->
+                    checkGtfSequences(gtf_file, fai)
+                    return gtf_file
+                }
+                .first()
             ch_transcript_fasta = MAKE_TRANSCRIPTS_FASTA(
                 ch_fasta.map { _meta, fa -> fa },
-                ch_gtf.map { _meta, gtf_file -> gtf_file },
+                ch_checked_gtf,
             ).transcript_fasta.map { fa -> [[:], fa] }
         }
     }
-
-    //
-    // MODULE: SAMTOOLS_FAIDX
-    //
-
-    SAMTOOLS_FAIDX(ch_fasta.map { meta, fa -> [meta, fa, []] }, true)
 
     // Transcriptome BAM files from the samplesheet are checked against this index
     ch_transcript_fai = channel.empty()
