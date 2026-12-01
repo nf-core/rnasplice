@@ -576,9 +576,10 @@ def pairSamplesByBlocking(blocking, ids1, ids2, blocking_values) {
     if (columns.size() != 1) {
         return null
     }
-    def values1 = ids1.collect { id -> blocking_values[id]?.get(columns[0]) }
-    def values2 = ids2.collect { id -> blocking_values[id]?.get(columns[0]) }
-    def one_to_one = !(values1 + values2).any { value -> !value } &&
+    def column = columns[0]
+    def values1 = ids1.collect { id -> blocking_values[id]?.get(column) }
+    def values2 = ids2.collect { id -> blocking_values[id]?.get(column) }
+    def one_to_one = (values1 + values2).every { value -> value } &&
         values1.toSet().size() == ids1.size() &&
         values2.toSet().size() == ids2.size() &&
         values1.toSet() == values2.toSet()
@@ -586,8 +587,8 @@ def pairSamplesByBlocking(blocking, ids1, ids2, blocking_values) {
         return null
     }
     return [
-        ids1: [ids1, values1].transpose().sort { pair -> pair[1] }.collect { pair -> pair[0] },
-        ids2: [ids2, values2].transpose().sort { pair -> pair[1] }.collect { pair -> pair[0] },
+        ids1: ids1.toSorted { id -> blocking_values[id][column] },
+        ids2: ids2.toSorted { id -> blocking_values[id][column] },
     ]
 }
 

@@ -79,10 +79,8 @@ workflow RMATS {
             def ids2 = by_condition[row.control]
             def paired = rmats_paired_stats
 
-            // rMATS cannot adjust for covariates. A blocking variable that matches every
-            // treatment sample with one control sample, such as a donor, is a paired
-            // design, which the paired model tests. The samples are put in the order of
-            // that variable, which is how the paired model matches them
+            // rMATS has no covariates, but a blocking variable that pairs the samples selects
+            // its paired model, which matches them by position, so they go in that order
             if (row.blocking) {
                 def pairing = pairSamplesByBlocking(row.blocking, ids1, ids2, blocking_values)
                 if (pairing) {
