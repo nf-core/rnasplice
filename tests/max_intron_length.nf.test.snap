@@ -85,7 +85,7 @@
                     "trimgalore": "2.3.0"
                 },
                 "Workflow": {
-                    "nf-core/rnasplice": "v2.0.1dev"
+                    "nf-core/rnasplice": "v2.1.0dev"
                 }
             },
             1524,
@@ -155,7 +155,7 @@
                     "python": "3.14.6"
                 },
                 "Workflow": {
-                    "nf-core/rnasplice": "v2.0.1dev"
+                    "nf-core/rnasplice": "v2.1.0dev"
                 }
             },
             1484
