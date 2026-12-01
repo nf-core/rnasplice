@@ -44,11 +44,28 @@ workflow EDGER_DEU {
             .map { counts -> [[id: 'edger_exon'], counts] }
     )
 
-    // featureCounts names each count column after its BAM file, so the sample sheet the
-    // model reads maps those names to the conditions
+    // featureCounts names each count column after its BAM file, `<id><suffix>`. EDGER_DIFFSPLICE
+    // removes that suffix (`--count_col_suffix`, taken from its meta map), so the sample sheet
+    // and the edgeR objects use the sample ids
+    ch_count_col_suffix = ch_genome_bam
+        .map { meta, bam ->
+            if (!bam.name.startsWith(meta.id)) {
+                error("The BAM file ${bam.name} of sample '${meta.id}' does not start with the sample id, so the edgeR count columns cannot be matched to the samples.")
+            }
+            return bam.name.substring(meta.id.length())
+        }
+        .unique()
+        .toList()
+        .map { suffixes ->
+            if (suffixes.size() != 1) {
+                error("The BAM files have different name endings (${suffixes.join(', ')}), so the edgeR count columns cannot be matched to the samples.")
+            }
+            return suffixes[0]
+        }
+
     ch_edger_samplesheet = ch_genome_bam
-        .collectFile(name: 'edger_samplesheet.csv', seed: 'sample,condition', newLine: true, sort: true) { meta, bam ->
-            "${bam.name},${meta.condition}"
+        .collectFile(name: 'edger_samplesheet.csv', seed: 'sample,condition', newLine: true, sort: true) { meta, _bam ->
+            "${meta.id},${meta.condition}"
         }
         .map { samplesheet -> [[id: 'edger_exon'], samplesheet] }
 
@@ -58,8 +75,9 @@ workflow EDGER_DEU {
 
     ch_diffsplice_input = ch_contrastsheet
         .combine(ch_edger_samplesheet.join(CSVTK_JOIN.out.out_file))
-        .multiMap { row, _meta, samplesheet, counts ->
-            def meta = [id: row.contrast]
+        .combine(ch_count_col_suffix)
+        .multiMap { row, _meta, samplesheet, counts, count_col_suffix ->
+            def meta = [id: row.contrast, count_col_suffix: count_col_suffix]
             contrast: [meta, 'condition', row.control, row.treatment, '', '']
             counts: [meta, samplesheet, counts]
         }

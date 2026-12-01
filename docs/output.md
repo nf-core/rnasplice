@@ -411,7 +411,7 @@ Finally, as discussed above in the DEXSeq count section, users can inspect count
   - `{contrast}.edger.diffsplice.{results,simes,gene}.pdf`: edgeR::plotSpliceDGE plots of the top genes (`--n_edger_plot`) of each results table.
   - `{contrast}.edger.bcv.png`: Biological coefficient of variation plot of the estimated dispersions.
   - `{contrast}.DGEList.edger.rds`: DGEList R object after filtering, normalisation and dispersion estimation.
-  - `{contrast}.DGEGLM.edger.rds`: DGEGLM R object following edgeR::glmQLFit.
+  - `{contrast}.DGEGLM.edger.rds`: DGEGLM R object following edgeR::glmQLFit. Each contrast is fitted on all the samples, so the `DGEList` and `DGEGLM` objects are the same for every contrast.
   - `{contrast}.DGELRT.expression.edger.rds`: DGELRT R object following edgeR::glmQLFTest.
   - `{contrast}.DGELRT.edger.rds`: DGELRT R object following edgeR::diffSpliceDGE.
   - `{contrast}.edger.model.txt`: The model formula.
