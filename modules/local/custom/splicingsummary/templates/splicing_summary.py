@@ -434,7 +434,10 @@ def suppa_diffsplice(run, label, path):
 @parses("isa_features")
 def isoformswitchanalyzer(run, label, path):
     """Isoforms and genes with a switch q-value, in the contrast of the label."""
-    table, qvalue = tested(read_table(path, sep=","), "isoform_switch_q_value")
+    table = read_table(path, sep=",")
+    if "isoform_switch_q_value" not in table:
+        return []
+    table, qvalue = tested(table, "isoform_switch_q_value")
     delta = numbers(table["dIF"])
     significant = (qvalue < ARGS["isa_alpha"]) & (delta.abs() > ARGS["isa_dif"])
     switched = significant.groupby(

@@ -338,6 +338,37 @@ nextflow_process {
 
     }
 
+    test("IsoformSwitchAnalyzeR table of a contrast without switches") {
+
+        when {
+            process {
+                """
+                def results = [
+                    [ [ kind:'contrasts'   , route:''    , id:'A-B' ], 'contrastsheet.csv'          ],
+                    [ [ kind:'samplesheet' , route:''    , id:''    ], 'sample_conditions.csv'      ],
+                    [ [ kind:'isa_features', route:'STAR', id:'A-B' ], 'isoformfeatures_empty.csv'  ],
+                ]
+                input[0] = [
+                    [ id:'splicing_summary' ],
+                    results.collect { label, _name -> label },
+                    results.collect { _label, name -> file("${moduleTestDir}/\${name}", checkIfExists: true) },
+                ]
+                input[1] = file("${projectDir}/assets/multiqc_splicing_sections.yml", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            def verdict = path(process.out.sections[0][1].find { section -> section.toString().endsWith('/splicing_verdict_mqc.json') }).json
+            assert process.success
+            assertAll(
+                { assert !verdict.data.contains('Could not summarise') },
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
     test("splicing results - stub") {
 
         options "-stub"
