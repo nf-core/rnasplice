@@ -760,6 +760,40 @@ def checkBamReferenceSequences(meta, sequences_file, fai_file, reference_name) {
 }
 
 //
+// Fail when no sequence name in the GTF annotation is in the index of the genome FASTA,
+// the usual sign of annotation and genome from different sources (chr1 and 1). Sequences
+// in only one of them are fine, as RSEM leaves out the genes on sequences the genome lacks
+//
+def checkGtfSequences(gtf_file, fai_file) {
+    def genome_sequences = fai_file.readLines().collect { line -> line.split('\t')[0] }.toSet()
+
+    // Streamed so that the search stops at the first sequence in the genome
+    def matched = gtf_file.withReader { reader ->
+        reader.lines()
+            .filter { line -> !line.startsWith('#') && line.trim() }
+            .map { line -> line.split('\t')[0] }
+            .anyMatch { sequence -> genome_sequences.contains(sequence) }
+    }
+
+    if (!matched) {
+        def examples = gtf_file.withReader { reader ->
+            reader.lines()
+                .filter { line -> !line.startsWith('#') && line.trim() }
+                .map { line -> line.split('\t')[0] }
+                .distinct()
+                .limit(5)
+                .toArray()
+                .toList()
+        }
+        error(
+            "No sequence in the GTF file ${gtf_file.name} is in the genome FASTA index ${fai_file.name}, so no transcripts can be made. " +
+            "The GTF sequences are named like ${examples.join(', ')} and the genome ones like ${genome_sequences.take(5).join(', ')}. " +
+            "Give the pipeline an annotation and a genome with the same sequence names."
+        )
+    }
+}
+
+//
 // Median read length of the reads of all the samples, from the read length histograms
 // ('RL' lines) of their samtools stats files, given as [ meta, stats ] pairs. rMATS takes
 // one read length per run and recommends the median when the reads vary in length.

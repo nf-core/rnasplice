@@ -15,8 +15,12 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
-                input[1] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true)
+                def counts = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
+                def tx2gene = file("${outputDir}/tx2gene.tsv")
+                tx2gene.text = counts.readLines().collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n') + '\\n'
+                input[0] = counts
+                input[1] = tx2gene
+                input[2] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true)
                 """
             }
         }
@@ -42,8 +46,12 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
-                input[1] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true)
+                def counts = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
+                def tx2gene = file("${outputDir}/tx2gene.tsv")
+                tx2gene.text = counts.readLines().collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n') + '\\n'
+                input[0] = counts
+                input[1] = tx2gene
+                input[2] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true)
                 """
             }
         }
@@ -62,6 +70,42 @@ nextflow_process {
 
     }
 
+    test("tximport transcript counts - transcripts missing from the tx2gene are left out") {
+
+        config "./no_filter.config"
+
+        // ENST00000317881 is left out of the tx2gene, and the gene of ENST00000218089 and its
+        // other transcripts is named like that transcript, as in a GTF with such gene IDs
+        when {
+            process {
+                """
+                def original = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
+                def counts = file("${outputDir}/counts.tsv")
+                counts.text = original.readLines().collect { line -> line.replace('\\tENSG00000101972\\t', '\\tENST00000218089\\t') }.join('\\n') + '\\n'
+                def tx2gene = file("${outputDir}/tx2gene.tsv")
+                tx2gene.text = counts.readLines()
+                    .findAll { line -> !line.startsWith('ENST00000317881\\t') }
+                    .collect { line -> line.split('\\t').take(2).join('\\t') }
+                    .join('\\n') + '\\n'
+                input[0] = counts
+                input[1] = tx2gene
+                input[2] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            def rows = path(process.out.drimseq_counts_tsv[0]).readLines().collect { line -> line.split('\\t').take(2).toList() }
+            assertAll(
+                { assert process.success },
+                { assert !rows.any { row -> row[1] == 'ENST00000317881' } },
+                { assert rows.contains(['ENST00000218089', 'ENST00000218089']) },
+                { assert rows.contains(['ENST00000218089', 'ENST00000371145']) }
+            )
+        }
+
+    }
+
     test("tximport transcript counts - stub") {
 
         options "-stub"
@@ -69,8 +113,12 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
-                input[1] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true)
+                def counts = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
+                def tx2gene = file("${outputDir}/tx2gene.tsv")
+                tx2gene.text = counts.readLines().collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n') + '\\n'
+                input[0] = counts
+                input[1] = tx2gene
+                input[2] = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true)
                 """
             }
         }

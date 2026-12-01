@@ -591,6 +591,7 @@ workflow RNASPLICE {
                 : QUANT_TXIMPORT_STAR_SALMON.out.counts_transcript_scaled
             DRIMSEQ_DEXSEQ_DTU_STAR_SALMON(
                 ch_dtu_counts.map { _meta, counts -> counts },
+                QUANT_TXIMPORT_STAR_SALMON.out.tx2gene.map { _meta, tx2gene -> tx2gene },
                 ch_samplesheet_file,
                 ch_contrastsheet,
                 ch_gene_annotation,
@@ -688,6 +689,7 @@ workflow RNASPLICE {
                 : QUANT_TXIMPORT_SALMON.out.counts_transcript_scaled
             DRIMSEQ_DEXSEQ_DTU_SALMON(
                 ch_dtu_counts.map { _meta, counts -> counts },
+                QUANT_TXIMPORT_SALMON.out.tx2gene.map { _meta, tx2gene -> tx2gene },
                 ch_samplesheet_file,
                 ch_contrastsheet,
                 ch_gene_annotation,

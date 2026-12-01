@@ -21,6 +21,12 @@ input:
         (`transcript_counts_scaled.tsv`) or DTU scaled TPM (`transcript_counts_dtu_scaled.tsv`)
         Structure: [ path(tsv) ]
       pattern: "*transcript_counts*scaled.tsv"
+  - tx2gene:
+      type: file
+      description: |
+        The transcript to gene table the counts were made with, with transcript IDs in the first
+        column. Transcripts missing from it are left out before filtering
+      pattern: "*.tx2gene.tsv"
   - samplesheet:
       type: file
       description: |

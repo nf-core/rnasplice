@@ -8,6 +8,7 @@ process DRIMSEQ_DMFILTER {
 
     input:
     path counts            // path: transcript counts from tximeta/tximport (transcript_counts_dtu_scaled.tsv or transcript_counts_scaled.tsv)
+    path tx2gene           // path: transcript to gene table the counts were made with, transcript IDs in the first column
     path samplesheet       // path: /path/to/samplesheet.csv
 
     output:

@@ -68,6 +68,8 @@ for (ao in names(args_opt)) {
 
 counts_file <- '$counts'
 
+tx2gene_file <- '$tx2gene'
+
 samplesheet <- '$samplesheet'
 
 
@@ -114,7 +116,9 @@ counts <- data.frame(
 # tximport keeps transcripts missing from the tx2gene as genes of their own, which are
 # not part of the annotation, so they are left out
 
-counts <- counts[counts\$gene_id != counts\$feature_id, ]
+tx2gene <- read.csv(tx2gene_file, sep = "\\t", header = TRUE, check.names = FALSE)
+
+counts <- counts[counts\$feature_id %in% tx2gene[[1]], ]
 
 # Filter for txs with > 0 counts across all samples
 

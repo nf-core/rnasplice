@@ -1,0 +1,82 @@
+nextflow_function {
+
+    name "Test Function checkGtfSequences"
+    script "../main.nf"
+    function "checkGtfSequences"
+
+    tag "subworkflows"
+    tag "subworkflows/utils_nfcore_rnasplice_pipeline"
+
+    // A GTF file and a FASTA index, written by each test
+
+    test("sequences in the genome - passes") {
+
+        when {
+            function {
+                """
+                def gtf = file('${outputDir}/genes.gtf')
+                gtf.text = '#!genome-build test\\nX\\tsrc\\texon\\t1\\t10\\t.\\t+\\t.\\tgene_id "g1";\\n'
+                def fai = file('${outputDir}/genome.fa.fai')
+                fai.text = 'X\\t3400162\\t3\\t60\\t61\\nY\\t1000\\t3456789\\t60\\t61\\n'
+                input[0] = gtf
+                input[1] = fai
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success }
+            )
+        }
+
+    }
+
+    test("only some sequences in the genome - passes") {
+
+        when {
+            function {
+                """
+                def gtf = file('${outputDir}/genes.gtf')
+                gtf.text = 'KI270728.1\\tsrc\\texon\\t1\\t10\\t.\\t+\\t.\\tgene_id "g1";\\nX\\tsrc\\texon\\t1\\t10\\t.\\t+\\t.\\tgene_id "g2";\\n'
+                def fai = file('${outputDir}/genome.fa.fai')
+                fai.text = 'X\\t3400162\\t3\\t60\\t61\\n'
+                input[0] = gtf
+                input[1] = fai
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success }
+            )
+        }
+
+    }
+
+    test("no sequence in the genome - fails") {
+
+        when {
+            function {
+                """
+                def gtf = file('${outputDir}/genes.gtf')
+                gtf.text = 'chrX\\tsrc\\texon\\t1\\t10\\t.\\t+\\t.\\tgene_id "g1";\\nchrY\\tsrc\\texon\\t1\\t10\\t.\\t+\\t.\\tgene_id "g2";\\n'
+                def fai = file('${outputDir}/genome.fa.fai')
+                fai.text = 'X\\t3400162\\t3\\t60\\t61\\nY\\t1000\\t3456789\\t60\\t61\\n'
+                input[0] = gtf
+                input[1] = fai
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.failed },
+                { assert (function.stdout + function.stderr).any { line -> line.contains("No sequence in the GTF file genes.gtf is in the genome FASTA index genome.fa.fai") && line.contains("named like chrX, chrY and the genome ones like X, Y") } }
+            )
+        }
+
+    }
+
+}

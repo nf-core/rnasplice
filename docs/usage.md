@@ -39,6 +39,8 @@ The samplesheet needs the `sample` and `condition` columns, and at least one of 
 | `transcriptome_bam` | Full path to a transcriptome BAM file, such as the `*.Aligned.toTranscriptome.out.bam` files of nf-core/rnaseq. File has to be in ".bam" format.                                                                                |
 | `salmon_results`    | Full path to a `.tar.gz` archive of the result folder of a Salmon quantification.                                                                                                                                               |
 
+A `salmon_results` entry can also be the result folder itself, which has to be named after the `sample` value of its row, as Salmon quantification tables are matched to samples by folder name.
+
 The `seq_platform`, `seq_center` and `percent_mapped` columns that nf-core/rnaseq writes are accepted and ignored, so its samplesheets can be used as they are, see [Starting from an nf-core/rnaseq run](#starting-from-an-nf-corernaseq-run).
 
 In the case of paired differential splicing analysis (e.g., with `rMATS`), the treatment and control samples order must match:

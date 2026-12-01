@@ -341,9 +341,13 @@
                 "transcript_GBR-YRI_groups.txt:md5,e9636d1c0a5cb00df8cedc61642a5d52",
                 "transcript_YRI-GBR_groups.txt:md5,e9636d1c0a5cb00df8cedc61642a5d52",
                 "genes_chrX.ioi:md5,aa178a4526493cc55fbd9d6f59ed5c4f"
-            ]
+            ],
+            {
+                "salmon.merged.transcript_counts_dtu_scaled.tsv": "a9d04c2c6619124a3cbc270a7b51173e",
+                "tximport.tx2gene.tsv": "3119539c2d1e8c9db5f7686cea5a1321"
+            }
         ],
-        "timestamp": "2026-11-26T21:34:14.559508468",
+        "timestamp": "2026-12-01T11:04:48.98506605",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"

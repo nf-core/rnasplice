@@ -41,14 +41,18 @@ nextflow_workflow {
         when {
             workflow {
                 """
-                input[0] = channel.value(file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true))
-                input[1] = channel.value(file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true))
-                input[2] = channel.of(
+                def counts = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
+                def tx2gene = file("${outputDir}/tx2gene.tsv")
+                tx2gene.text = counts.readLines().collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n') + '\\n'
+                input[0] = channel.value(counts)
+                input[1] = channel.value(tx2gene)
+                input[2] = channel.value(file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true))
+                input[3] = channel.of(
                     [ contrast:'GBR-YRI', treatment:'GBR', control:'YRI' ],
                     [ contrast:'YRI-GBR', treatment:'YRI', control:'GBR' ],
                 )
-                input[3] = GENEANNOTATION_TABLES.out.gene.first()
-                input[4] = 0.05
+                input[4] = GENEANNOTATION_TABLES.out.gene.first()
+                input[5] = 0.05
                 """
             }
         }
@@ -102,14 +106,18 @@ nextflow_workflow {
         when {
             workflow {
                 """
-                input[0] = channel.value(file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true))
-                input[1] = channel.value(file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true))
-                input[2] = channel.of(
+                def counts = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
+                def tx2gene = file("${outputDir}/tx2gene.tsv")
+                tx2gene.text = counts.readLines().collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n') + '\\n'
+                input[0] = channel.value(counts)
+                input[1] = channel.value(tx2gene)
+                input[2] = channel.value(file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true))
+                input[3] = channel.of(
                     [ contrast:'GBR-YRI', treatment:'GBR', control:'YRI' ],
                     [ contrast:'YRI-GBR', treatment:'YRI', control:'GBR' ],
                 )
-                input[3] = GENEANNOTATION_TABLES.out.gene.first()
-                input[4] = 0.05
+                input[4] = GENEANNOTATION_TABLES.out.gene.first()
+                input[5] = 0.05
                 """
             }
         }
