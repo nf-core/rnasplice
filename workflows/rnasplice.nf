@@ -757,7 +757,7 @@ workflow RNASPLICE {
         // The Salmon results of the Salmon route replace those of the STAR route when both run
         def isa_route = input_routes.pseudo_salmon || input_routes.salmon_results ? 'Salmon' : 'STAR'
         ch_splicing_results = ch_splicing_results
-            .mix(ISOFORMSWITCHANALYZER.out.isoformswitchanalyzer_isoformFeatures.map { csv -> [[kind: 'isa_features', route: isa_route, id: ''], csv] })
+            .mix(ISOFORMSWITCHANALYZER.out.isoformswitchanalyzer_isoformFeatures.map { meta, csv -> [[kind: 'isa_features', route: isa_route, id: meta.id], csv] })
     }
 
     // The sheets give the conditions of each contrast for the design check, and the gene
@@ -870,8 +870,7 @@ def splicingResults(ch_results, kind, route = '') {
 
 //
 // SUPPA2 names its contrasts after their conditions, so the contrastsheet gives their names.
-// SUPPA2 and IsoformSwitchAnalyzeR ignore blocking, so contrasts with the same conditions
-// share their results
+// SUPPA2 ignores blocking, so contrasts with the same conditions share their results
 //
 def suppaContrastResults(ch_dpsi, ch_contrastsheet, kind, route) {
     return ch_dpsi

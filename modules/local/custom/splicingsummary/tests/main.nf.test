@@ -31,7 +31,7 @@ nextflow_process {
                     [ [ kind:'dexseq_dtu_transcripts', route:'STAR', id:'A-B' ], 'A-B.dtu.dexseq.results.tsv'    ],
                     [ [ kind:'dexseq_dtu_genes'      , route:'STAR', id:'A-B' ], 'A-B.dtu.gene_qvalues.tsv'      ],
                     [ [ kind:'stager'                , route:'STAR', id:'A-B' ], 'getAdjustedPValues.A-B.tsv'    ],
-                    [ [ kind:'isa_features'          , route:'STAR', id:''    ], 'isoformfeatures.csv'           ],
+                    [ [ kind:'isa_features'          , route:'STAR', id:'A-B' ], 'isoformfeatures.csv'           ],
                     [ [ kind:'leafcutter_ds'         , route:''    , id:'A-B' ], 'A-B_cluster_significance.txt'  ],
                     [ [ kind:'aspli_bins'            , route:''    , id:'A-B' ], 'A-B.bins_du.tsv'               ],
                     [ [ kind:'aspli_clusters'        , route:''    , id:'A-B' ], 'A-B.locale_clusters.tsv'       ],
@@ -271,7 +271,9 @@ nextflow_process {
             process {
                 """
                 def results = [
-                    [ [ kind:'isa_features' , route:'STAR', id:''          ], 'isoformfeatures_shared.csv'   ],
+                    [ [ kind:'isa_features' , route:'STAR', id:'treated'       ], 'isoformfeatures_treated.csv'  ],
+                    [ [ kind:'isa_features' , route:'STAR', id:'treated_batch' ], 'isoformfeatures_treated.csv'  ],
+                    [ [ kind:'isa_features' , route:'STAR', id:'a_reverse'     ], 'isoformfeatures_reverse.csv'  ],
                     [ [ kind:'leafcutter_ds', route:''    , id:'treated'   ], 'A-B_cluster_significance.txt' ],
                     [ [ kind:'leafcutter_ds', route:''    , id:'a_reverse' ], 'A-B_cluster_significance.txt' ],
                     [ [ kind:'contrasts'    , route:''    , id:''          ], 'contrastsheet_shared.csv'     ],
