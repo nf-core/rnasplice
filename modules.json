@@ -37,12 +37,12 @@
                     },
                     "dexseq/dtu": {
                         "branch": "master",
-                        "git_sha": "7871e1ccb9829c62f790d8c9984939859d75f69b",
+                        "git_sha": "32515e5bb705b8e0f5afff690bb5be72a36ce0c8",
                         "installed_by": ["modules"]
                     },
                     "dexseq/exon": {
                         "branch": "master",
-                        "git_sha": "7871e1ccb9829c62f790d8c9984939859d75f69b",
+                        "git_sha": "32515e5bb705b8e0f5afff690bb5be72a36ce0c8",
                         "installed_by": ["modules"]
                     },
                     "dexseq/prepareannotation": {
@@ -52,7 +52,7 @@
                     },
                     "edger/diffsplice": {
                         "branch": "master",
-                        "git_sha": "e5fe77c7ab318e6d8465173117785c2ffc99512e",
+                        "git_sha": "ce310b8e6247292cf2b46e69846dbe68e446633a",
                         "installed_by": ["modules"]
                     },
                     "fastqc": {
