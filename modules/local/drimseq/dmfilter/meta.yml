@@ -82,23 +82,25 @@ maintainers:
   - "@piplus2"
 containers:
   docker:
-    linux/amd64:
-      name: community.wave.seqera.io/library/bioconductor-drimseq_bioconductor-summarizedexperiment:8c8cb2ba335cb007
-      build_id: bd-8c8cb2ba335cb007_1
-      scan_id: sc-954d9e3b2e0e3a83_1
     linux/arm64:
-      name: community.wave.seqera.io/library/bioconductor-drimseq_bioconductor-summarizedexperiment:f1a96d47ed850ca8
-      build_id: bd-f1a96d47ed850ca8_1
-      scan_id: sc-81b65bdf975098ff_1
+      name: community.wave.seqera.io/library/bioconductor-drimseq_bioconductor-summarizedexperiment_r-base:7467773a586ca1e5
+      build_id: bd-7467773a586ca1e5_1
+      scan_id: sc-8a03a7a3e9a12f82_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/bioconductor-drimseq_bioconductor-summarizedexperiment_r-base:fc6eeb66dbc0572e
+      build_id: bd-fc6eeb66dbc0572e_1
+      scan_id: sc-27d0ae9799b4f4d0_1
   singularity:
     linux/amd64:
-      name: oras://community.wave.seqera.io/library/bioconductor-drimseq_bioconductor-summarizedexperiment:1161032acd3c4b6f
-      build_id: bd-1161032acd3c4b6f_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/92/92a0d42403ded2d14edd301928e47242c19727adb5082ef4215c0708961b1f2d/data
+      name: oras://community.wave.seqera.io/library/bioconductor-drimseq_bioconductor-summarizedexperiment_r-base:7b0f836ebf89260f
+      build_id: bd-7b0f836ebf89260f_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5f/5f7f242a9ec536ebc586ebbe2b39f6f05ea837ff00f1bfab94afcb7673ee352d/data
     linux/arm64:
-      name: oras://community.wave.seqera.io/library/bioconductor-drimseq_bioconductor-summarizedexperiment:71649f8cad57f954
-      build_id: bd-71649f8cad57f954_1
-      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/47/47db113d32f7b1bf4a3a8cb64da7932ad10f88c63dbf0d5c48dc68b5db559d07/data
+      name: oras://community.wave.seqera.io/library/bioconductor-drimseq_bioconductor-summarizedexperiment_r-base:06374691abcf1ab5
+      build_id: bd-06374691abcf1ab5_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/46/4671e68c17e8acfa939acb254d6945850ab27e3b177a44b21985b516281fe8fb/data
   conda:
+    linux/amd64:
+      lock_file: modules/local/drimseq/dmfilter/.conda-lock/linux_amd64-bd-fc6eeb66dbc0572e_1.txt
     linux/arm64:
-      lock_file: modules/local/drimseq/dmfilter/.conda-lock/linux_arm64-bd-f1a96d47ed850ca8_1.txt
+      lock_file: modules/local/drimseq/dmfilter/.conda-lock/linux_arm64-bd-7467773a586ca1e5_1.txt

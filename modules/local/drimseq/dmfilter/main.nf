@@ -3,8 +3,8 @@ process DRIMSEQ_DMFILTER {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/92/92a0d42403ded2d14edd301928e47242c19727adb5082ef4215c0708961b1f2d/data'
-        : 'community.wave.seqera.io/library/bioconductor-drimseq_bioconductor-summarizedexperiment:8c8cb2ba335cb007'}"
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5f/5f7f242a9ec536ebc586ebbe2b39f6f05ea837ff00f1bfab94afcb7673ee352d/data'
+        : 'community.wave.seqera.io/library/bioconductor-drimseq_bioconductor-summarizedexperiment_r-base:fc6eeb66dbc0572e'}"
 
     input:
     path se                // path: tximport transcript SummarizedExperiment (*.transcript.SummarizedExperiment.rds)
