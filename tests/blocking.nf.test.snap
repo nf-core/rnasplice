@@ -178,17 +178,11 @@
                 "isoformswitchanalyzer/GBR-YRI/isoformswitchanalyzer_isoformfeatures.csv",
                 "isoformswitchanalyzer/GBR-YRI/isoformswitchanalyzer_summary.csv",
                 "isoformswitchanalyzer/GBR-YRI/results",
-                "isoformswitchanalyzer/GBR-YRI/results/YRI_vs_GBR",
-                "isoformswitchanalyzer/GBR-YRI/results/YRI_vs_GBR/1_switch_plot_RPL10_aka_RPL10.pdf",
-                "isoformswitchanalyzer/GBR-YRI/results/common_switch_consequences.pdf",
                 "isoformswitchanalyzer/GBR-YRI/switchlist.rds",
                 "isoformswitchanalyzer/YRI-GBR",
                 "isoformswitchanalyzer/YRI-GBR/isoformswitchanalyzer_isoformfeatures.csv",
                 "isoformswitchanalyzer/YRI-GBR/isoformswitchanalyzer_summary.csv",
                 "isoformswitchanalyzer/YRI-GBR/results",
-                "isoformswitchanalyzer/YRI-GBR/results/GBR_vs_YRI",
-                "isoformswitchanalyzer/YRI-GBR/results/GBR_vs_YRI/1_switch_plot_RPL10_aka_RPL10.pdf",
-                "isoformswitchanalyzer/YRI-GBR/results/common_switch_consequences.pdf",
                 "isoformswitchanalyzer/YRI-GBR/switchlist.rds",
                 "multiqc",
                 "multiqc/multiqc_data",
@@ -831,8 +825,6 @@
                 "trimgalore/fastqc/ERR204916_2_val_2_fastqc.zip"
             ],
             [
-                "isoformswitchanalyzer_summary.csv:md5,10a3f006cf38d35c3f4415f258b70cc9",
-                "isoformswitchanalyzer_summary.csv:md5,074341c35ff7d2dd8ebbbf6a559b2a07",
                 "GBR-YRI.dexseq.model.txt:md5,2fe31ba3c5aeaa7b316e35f803f75623",
                 "YRI-GBR.dexseq.model.txt:md5,6c2c87bc0652f3876723a21308363b47",
                 "GBR-YRI.dexseq.model.txt:md5,2fe31ba3c5aeaa7b316e35f803f75623",
@@ -879,7 +871,7 @@
                 "ERR204916_sorted.bam": "1f2abfcbb9697c56744ffb5fcfeb9f17"
             }
         ],
-        "timestamp": "2026-12-01T23:04:43.365909954",
+        "timestamp": "2026-12-02T08:24:30.665994916",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"
