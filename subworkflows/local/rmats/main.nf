@@ -88,7 +88,7 @@ workflow RMATS {
                     ids2 = pairing.ids2
                     paired = true
                 } else {
-                    log.warn("rMATS contrast '${row.contrast}': the blocking variables '${row.blocking}' do not pair each ${row.treatment} sample with one ${row.control} sample, so rMATS ignores them")
+                    log.warn("rMATS contrast '${row.contrast}': the blocking variables '${row.blocking}' do not pair each ${row.treatment} sample with one ${row.control} sample, so rMATS ${paired ? 'pairs the samples by their order in the samplesheet' : 'ignores them'}")
                 }
             }
 
@@ -103,38 +103,30 @@ workflow RMATS {
     // whichever mode the samplesheet puts it in
     ch_run_samples = ch_single_samples.mix(ch_contrast_samples)
 
-    // One entry per sample of a run: [ sample_id, run key, condition number, position ]. The
-    // run key is a groupKey holding the contrast and the number of samples of the run, which
-    // lets `groupTuple` release a run as soon as its own samples are ready, rather than
-    // after the samples of every run
+    // One entry per sample of a run: [ sample_id, run key ]. The run key is a groupKey holding
+    // the contrast and the number of samples of the run, which lets `groupTuple` release a
+    // run as soon as its own samples are ready
     ch_run_sample_index = ch_run_samples.flatMap { contrast, _cond1, ids1, _cond2, ids2, _paired ->
         def run_key = groupKey(contrast, ids1.size() + ids2.size())
-        def entries1 = ids1.withIndex().collect { sample_id, idx -> [sample_id, run_key, 1, idx] }
-        def entries2 = ids2.withIndex().collect { sample_id, idx -> [sample_id, run_key, 2, idx] }
-        return entries1 + entries2
+        return (ids1 + ids2).collect { sample_id -> [sample_id, run_key] }
     }
 
     //
     // MODULE: CREATEBAMLIST
     //
 
-    // The BAM files of each run, in samplesheet order within each condition
+    // The BAM file of every sample of a run, by sample id, which the bam lists put in the
+    // order of the sample ids of each condition
     ch_run_bams = ch_run_sample_index
         .combine(ch_bam.map { meta, bam -> [meta.id, bam] }, by: 0)
-        .map { sample_id, run_key, cond_num, idx, bam -> [run_key, [cond_num, idx, bam, sample_id]] }
+        .map { sample_id, run_key, bam -> [run_key, [sample_id, bam]] }
         .groupTuple()
-        .map { run_key, entries ->
-            def contrast = run_key.getGroupTarget()
-            def sorted = entries.toSorted { a, b -> a[0] <=> b[0] ?: a[1] <=> b[1] }
-            def run1 = sorted.findAll { entry -> entry[0] == 1 }
-            def run2 = sorted.findAll { entry -> entry[0] == 2 }
-            [contrast, run1.collect { entry -> entry[3] }, run1.collect { entry -> entry[2] }, run2.collect { entry -> entry[3] }, run2.collect { entry -> entry[2] }]
-        }
+        .map { run_key, entries -> [run_key.getGroupTarget(), entries.collectEntries { sample_id, bam -> [sample_id, bam] }] }
 
     ch_bamlist_input = ch_run_samples
         .join(ch_run_bams, by: 0)
-        .map { contrast, cond1, _ids1, cond2, _ids2, paired, ids1, bam1, ids2, bam2 ->
-            [contrast, paired, cond1, ids1, bam1, cond2, ids2, bam2]
+        .map { contrast, cond1, ids1, cond2, ids2, paired, bams ->
+            [contrast, paired, cond1, ids1, ids1.collect { sample_id -> bams[sample_id] }, cond2, ids2, ids2.collect { sample_id -> bams[sample_id] }]
         }
 
     CREATEBAMLIST(
@@ -149,7 +141,6 @@ workflow RMATS {
     // The bam lists carry the BAM file names, which is what rMATS matches the `.rmats`
     // files by, so the samples of a run are looked up by sample id here
     ch_run_rmats = ch_run_sample_index
-        .map { sample_id, run_key, _cond_num, _idx -> [sample_id, run_key] }
         .combine(RMATS_PREP.out.rmats.map { meta, rmats -> [meta.id, rmats] }, by: 0)
         .map { _sample_id, run_key, rmats -> [run_key, rmats] }
         .groupTuple()
@@ -167,7 +158,7 @@ workflow RMATS {
             def meta = cond2 ? [id: contrast, treatment: cond1, control: cond2, paired: paired] : [id: contrast, treatment: cond1, paired: paired]
             // Sorted so that the task hash does not depend on the order the prep tasks
             // finished in
-            [meta, rmats.toSorted { rmats_file -> rmats_file.name }, bam_list1, bam_list2 ?: []]
+            [meta, rmats.sort { rmats_file -> rmats_file.name }, bam_list1, bam_list2 ?: []]
         }
 
     RMATS_POST(

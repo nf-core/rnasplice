@@ -586,18 +586,14 @@ def resolveBlockingVariables(contrast_id, blocking, sample_rows) {
 // sorted by that variable, or null when the blocking variables are not a pairing
 //
 def pairSamplesByBlocking(blocking, ids1, ids2, blocking_values) {
-    def columns = blocking.tokenize(';')
+    def columns = blockingColumns(blocking)
     if (columns.size() != 1) {
         return null
     }
     def column = columns[0]
-    def values1 = ids1.collect { id -> blocking_values[id]?.get(column) }
-    def values2 = ids2.collect { id -> blocking_values[id]?.get(column) }
-    def one_to_one = (values1 + values2).every { value -> value } &&
-        values1.toSet().size() == ids1.size() &&
-        values2.toSet().size() == ids2.size() &&
-        values1.toSet() == values2.toSet()
-    if (!one_to_one) {
+    def values1 = ids1.collect { id -> blocking_values[id][column] }
+    def values2 = ids2.collect { id -> blocking_values[id][column] }
+    if (values1.toSet().size() != ids1.size() || values1.toSorted() != values2.toSorted()) {
         return null
     }
     return [

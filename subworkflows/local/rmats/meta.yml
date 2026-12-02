@@ -53,8 +53,9 @@ input:
   - rmats_paired_stats:
       type: boolean
       description: |
-        Whether treatment and control samples are paired. Every condition of a contrast must then
-        have the same number of samples
+        Whether treatment and control samples are paired by their position. A contrast whose
+        blocking variable pairs its samples is always paired. Every condition of a paired contrast
+        must have the same number of samples
 output:
   - rmats:
       type: file
