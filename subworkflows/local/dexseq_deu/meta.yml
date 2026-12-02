@@ -39,11 +39,12 @@ input:
         Whether to use the annotation supplied through `ch_dexseq_gff`. When false, `gtf` is
         flattened into a DEXSeq annotation with `DEXSEQ_PREPAREANNOTATION` instead
         Structure: [ val(skip_annotation) ]
-  - ch_samplesheet:
+  - ch_design:
       type: file
       description: |
-        The input channel containing the samplesheet, which assigns each sample to a condition
-        Structure: [ path(samplesheet) ]
+        The input channel containing the design file, which assigns each sample to a condition
+        and holds its blocking variables, with the values cleaned by `PIPELINE_INITIALISATION`
+        Structure: [ path(design) ]
       pattern: "*.csv"
   - ch_contrastsheet:
       type: map
