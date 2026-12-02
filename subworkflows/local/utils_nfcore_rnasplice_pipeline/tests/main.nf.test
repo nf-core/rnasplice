@@ -20,7 +20,6 @@ nextflow_workflow {
             'contrastsheet_dup_id.csv'         : "id,variable,reference,target\nGBR-YRI,condition,YRI,GBR\nGBR-YRI,condition,GBR,YRI\n",
             'contrastsheet_dup_legacy.csv'     : "contrast,treatment,control\nGBR-YRI,GBR,YRI\nGBR-YRI,YRI,GBR\n",
         ]
-        new File(launchDir.toString()).mkdirs()
         contrasts.each { name, content -> new File("${launchDir}/${name}").text = content }
     }
 
