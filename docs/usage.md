@@ -217,7 +217,7 @@ Only some methods can adjust for blocking variables. The others ignore them, and
 
 DEXSeq adds each blocking variable to its models as an interaction with exon, for example `~ sample + exon + batch:exon + condition:exon` against `~ sample + exon + batch:exon`. The DEXSeq log fold changes are not adjusted for the blocking variables. edgeR adds them to its design matrix, `~ 0 + condition + batch`, and fits a contrast with blocking variables to the samples of its two conditions.
 
-Blocking variables are always treated as categorical, so numeric donor IDs are not read as continuous values. Each blocking column must have a value for every sample of the contrast, and the same value in every row of a sample with several sequencing runs. Commas, whitespace and quotes in a value are replaced by underscores and `NA` is a missing value. The columns `sample` and `condition` cannot be blocking variables. They are checked against the samples of each contrast:
+Blocking variables are always treated as categorical, so numeric donor IDs are not read as continuous values. Each blocking column must have a value for every sample of the contrast, and the same value in every row of a sample with several sequencing runs. Commas, whitespace and quotes in a value are replaced by underscores and `NA` is a missing value. Values of a column that differ only in those characters, such as `b 1` and `b_1`, stop the pipeline. The columns `sample` and `condition` cannot be blocking variables. They are checked against the samples of each contrast:
 
 - A variable with a single value in the contrast is left out of the model, with a warning.
 - Variables confounded with `condition`, or leaving no residual degrees of freedom, stop the pipeline with an error.
