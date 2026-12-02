@@ -514,7 +514,7 @@ def readSampleRows(csv_rows, columns) {
     def values = ['condition'] + columns
     def raw_values = columns.collectEntries { column -> [column, [:].withDefault { [] as Set }] }
     csv_rows.each { row ->
-        if (row.condition =~ /[,"]/) {
+        if ((row.condition ?: '') =~ /[,"]/) {
             error("Sample '${row.sample}': the condition '${row.condition}' contains a comma or a quote, which the design file cannot hold")
         }
         def sample_row = values.collectEntries { column ->
