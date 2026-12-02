@@ -77,8 +77,8 @@
             },
             "condition": {
                 "type": "string",
-                "pattern": "^\\S+$",
-                "errorMessage": "Condition must be provided and contain syntactically valid names.",
+                "pattern": "^[^\\s,\"]+$",
+                "errorMessage": "Condition must be provided and contain no whitespace, commas or quotes.",
                 "meta": ["condition"]
             },
             "genome_bam": {
