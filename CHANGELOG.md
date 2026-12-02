@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - #376 - Replace the vendored `utils_nextflow_pipeline`, `utils_nfcore_pipeline` and `utils_nfschema_plugin` subworkflows with the `nf-core-utils@0.7.0` plugin, as in nf-core/rnaseq, and remove the unused `custom/dumpsoftwareversions` module. The completion email is skipped on Seqera Platform launches unless `--force_completion_email` is set (by @pinin4fjords)
 - #378 - Replace local modules with nf-core ones (tximport, edgeR exon usage, STAR alignment, GTF and FASTA preparation). edgeR 4 changes the edgeR results tables, file names and R objects, tximport writes SummarizedExperiment objects, and DRIMSeq (1.38.0) reads them. A GTF sharing no sequence with the genome FASTA stops the run. See the PR for the full list of output changes (by @pinin4fjords)
 - #386 - Redraw the metro map with nf-metro 3.2.0 from `assets/metro_map.mmd`, adding strandedness inference, the RSeQC strand check, Salmon quantification of the reads and an entry point for each samplesheet input type. The README shows an animated version, and `docs/dev/metro_map.md` describes how to regenerate it (by @pinin4fjords)
+- #395 - Create the STAR index inputs of the `genomeparamsupgrade` tests in the tests and read the inputs of the `stager` test from nf-core/test-datasets, so that these tests do not store test data in the repository (by @pinin4fjords)
 
 ### Deprecated
 
