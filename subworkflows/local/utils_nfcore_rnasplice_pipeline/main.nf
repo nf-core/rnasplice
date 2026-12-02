@@ -522,8 +522,8 @@ def normaliseBlockingValue(value) {
 // The samplesheet row of each sample, by sample id, with the condition and the given
 // columns, from the rows of the samplesheet file, as the parsed samplesheet keeps only the
 // columns of its schema. The runs of a sample must agree on these values, and two values of
-// a column must not differ only in what normaliseBlockingValue replaces, as methods that
-// read the samplesheet itself would count them as two levels
+// a column must not differ only in what normaliseBlockingValue replaces or in surrounding
+// whitespace, as methods that read the samplesheet itself would count them as two levels
 //
 def readSampleRows(csv_rows, columns) {
     def rows_by_sample = [:]
@@ -531,10 +531,11 @@ def readSampleRows(csv_rows, columns) {
     def raw_values = columns.collectEntries { column -> [column, [:].withDefault { [] as Set }] }
     csv_rows.each { row ->
         def sample_row = values.collectEntries { column ->
-            def value = row[column]?.toString()?.trim()
+            def raw = row[column]?.toString()
+            def value = raw?.trim()
             def normalised = column == 'condition' ? value : normaliseBlockingValue(value)
             if (column != 'condition' && normalised) {
-                raw_values[column][normalised] << value
+                raw_values[column][normalised] << raw
             }
             [column, normalised]
         }
@@ -560,7 +561,8 @@ def readSampleRows(csv_rows, columns) {
 // variable has no value for a sample, is confounded with the condition, or when the
 // variables leave no residual degrees of freedom, which the methods would only report as
 // a rank-deficient design. Only the cases that can be counted are checked: variables that
-// are collinear with each other are left to the methods
+// are collinear with each other are left to the methods, whose own error is what the user
+// sees
 //
 def resolveBlockingVariables(contrast_id, blocking, sample_rows) {
     def kept = []
