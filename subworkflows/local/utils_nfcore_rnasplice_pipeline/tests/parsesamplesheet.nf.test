@@ -247,4 +247,23 @@ nextflow_function {
 
     }
 
+    test("condition with a comma fails") {
+
+        when {
+            function {
+                """
+                input[0] = params.pipelines_testdata_base_path + 'samplesheet/validation/samplesheet_genome_bam_comma_condition.csv'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.failed },
+                { assert (function.stdout + function.stderr).any { line -> line.contains("Condition must be provided and contain no whitespace, commas or quotes") } }
+            )
+        }
+
+    }
+
 }

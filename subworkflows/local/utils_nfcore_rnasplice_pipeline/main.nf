@@ -512,16 +512,12 @@ def normaliseBlockingValue(value) {
 // columns, from the rows of the samplesheet file, as the parsed samplesheet keeps only the
 // columns of its schema. The runs of a sample must agree on these values. Two values of a
 // column must not differ only in what normaliseBlockingValue replaces inside them, as
-// cleaning would merge what may be different batches into one. A condition cannot hold a
-// comma or a quote, which the design file would not quote
+// cleaning would merge what may be different batches into one
 //
 def readSampleRows(csv_rows, columns) {
     def rows_by_sample = [:]
     def first_value = [:]
     csv_rows.each { row ->
-        if ((row.condition ?: '') =~ /[,"]/) {
-            error("Sample '${row.sample}': the condition '${row.condition}' contains a comma or a quote, which the design file cannot hold")
-        }
         def sample_row = [condition: row.condition?.trim()] + columns.collectEntries { column ->
             def value = row[column]?.toString()?.trim()
             def normalised = normaliseBlockingValue(value)
