@@ -9,7 +9,6 @@ include { LEAFCUTTER_CLUSTERREGTOOLS } from '../../../modules/nf-core/leafcutter
 include { LEAFCUTTER_DIFFERENTIALSPLICING } from '../../../modules/nf-core/leafcutter/differentialsplicing/main'
 include { LEAFCUTTER_GTFTOEXONS } from '../../../modules/local/leafcutter/gtftoexons/main'
 include { STRANDJUNCTIONS } from '../../../modules/local/strandjunctions/main'
-include { LEAFCUTTER_GROUPS } from '../../../modules/local/leafcutter/groups/main'
 
 workflow LEAFCUTTER {
     take:
@@ -18,7 +17,7 @@ workflow LEAFCUTTER {
     ch_fasta // channel: [ val(meta), path(fasta), path(fai) ]
     ch_gtf // channel: [ val(meta), path(gtf) ]
     ch_contrastsheet // channel: [ contrast:, treatment:, control:, blocking: (when set) ]
-    blocking_values    // map: sample -> column -> value, the blocking variables of the contrasts
+    ch_blocking_values // channel: [ sample: [ column: value ] ], the blocking variables of the contrasts
     min_samples_per_condition // integer: fewest samples each condition of a contrast needs for leafcutter-ds to test it
 
     main:
@@ -97,7 +96,8 @@ workflow LEAFCUTTER {
     // clustered, so such a contrast is left out with a warning rather than failing the run
     ch_ds_contrasts = ch_contrastsheet
         .combine(ch_condition_samples)
-        .map { row, samples ->
+        .combine(ch_blocking_values)
+        .map { row, samples, blocking_values ->
             [row.treatment, row.control].each { condition ->
                 if (!samples.containsKey(condition)) {
                     error("LeafCutter contrast '${row.contrast}': condition '${condition}' has no sample in the samplesheet")
@@ -122,18 +122,20 @@ workflow LEAFCUTTER {
             return !too_small
         }
 
-    //
-    // MODULE: LEAFCUTTER_GROUPS
-    //
-
     // The groups file of each contrast, one sample per line followed by its condition and
     // its blocking variables
-    LEAFCUTTER_GROUPS(ch_ds_contrasts.map { meta, _groups, sample_lines -> [meta, sample_lines] })
+    ch_groups = ch_ds_contrasts
+        .collectFile { meta, _groups, sample_lines ->
+            ["${meta.id}_groups.txt", sample_lines.collect { line -> line.join('\t') + '\n' }.join('')]
+        }
+        .map { groups_file -> [groups_file.name.replaceFirst(/_groups\.txt$/, ''), groups_file] }
 
     // `leafcutter-ds` reads the counts of each intron, which is the numerators table
-    ch_ds_input = LEAFCUTTER_GROUPS.out.groups
+    ch_ds_input = ch_ds_contrasts
+        .map { meta, _groups, _sample_lines -> [meta.id, meta] }
+        .join(ch_groups, failOnDuplicate: true, failOnMismatch: true)
         .combine(LEAFCUTTER_CLUSTERREGTOOLS.out.numers)
-        .map { meta, groups_file, _meta_lc, numers -> [meta, numers, groups_file] }
+        .map { _id, meta, groups_file, _meta_lc, numers -> [meta, numers, groups_file] }
 
     LEAFCUTTER_DIFFERENTIALSPLICING(ch_ds_input, ch_exons)
 
@@ -142,7 +144,7 @@ workflow LEAFCUTTER {
     strand_summary = STRANDJUNCTIONS.out.summary // channel: [ val(meta), path(tsv) ], unstranded samples only
     counts = LEAFCUTTER_CLUSTERREGTOOLS.out.counts // channel: [ val(meta), path(counts) ]
     numers = LEAFCUTTER_CLUSTERREGTOOLS.out.numers // channel: [ val(meta), path(numers) ]
-    groups = LEAFCUTTER_GROUPS.out.groups // channel: [ val(meta), path(txt) ], the groups file of each tested contrast, with its blocking variables
+    groups = ch_groups // channel: [ val(contrast), path(txt) ], the groups file of each tested contrast, with its blocking variables
     pooled = LEAFCUTTER_CLUSTERREGTOOLS.out.pooled // channel: [ val(meta), path(pooled) ]
     refined = LEAFCUTTER_CLUSTERREGTOOLS.out.refined // channel: [ val(meta), path(refined) ]
     sortedlibs = LEAFCUTTER_CLUSTERREGTOOLS.out.sortedlibs // channel: [ val(meta), path(sortedlibs) ]
