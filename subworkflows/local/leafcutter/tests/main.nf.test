@@ -46,9 +46,7 @@ nextflow_workflow {
 
         when {
             params {
-                // Two samples per condition, fewer than leafcutter-ds asks for by default,
-                // and a single cluster of a few reads per sample, which leafcutter-ds only
-                // tests with a lower coverage threshold
+                // Thresholds lowered for the two samples per condition, see conf/test_blocking.config
                 leafcutter_ds_min_samples_per_intron = 2
                 leafcutter_ds_min_samples_per_group = 2
                 leafcutter_ds_min_coverage = 1
@@ -114,7 +112,7 @@ nextflow_workflow {
 
     test("human chrX - blocking variable") {
 
-        // The batch column of the samplesheet goes into the groups file as a confounder
+        // The blocking columns go into the groups file as confounders, for the blocked contrast only
 
         setup {
             run("GUNZIP") {
@@ -142,9 +140,7 @@ nextflow_workflow {
 
         when {
             params {
-                // Two samples per condition, fewer than leafcutter-ds asks for by default,
-                // and a single cluster of a few reads per sample, which leafcutter-ds only
-                // tests with a lower coverage threshold
+                // Thresholds lowered for the two samples per condition, see conf/test_blocking.config
                 leafcutter_ds_min_samples_per_intron = 2
                 leafcutter_ds_min_samples_per_group = 2
                 leafcutter_ds_min_coverage = 1
@@ -168,8 +164,16 @@ nextflow_workflow {
                     [ id:'genome' ],
                     file(params.pipelines_testdata_base_path + 'reference/genes_chrX.gtf', checkIfExists: true)
                 ])
-                input[4] = channel.of([ contrast:'GBR-YRI', treatment:'GBR', control:'YRI', blocking:'batch' ])
-                input[5] = channel.value([ ERR188383: [ batch:'1' ], ERR188428: [ batch:'2' ], ERR188454: [ batch:'1' ], ERR204916: [ batch:'2' ] ])
+                input[4] = channel.of(
+                    [ contrast:'GBR-YRI', treatment:'GBR', control:'YRI', blocking:'batch;lane' ],
+                    [ contrast:'YRI-GBR', treatment:'YRI', control:'GBR' ]
+                )
+                input[5] = channel.value([
+                    ERR188383: [ batch:'1', lane:'x' ],
+                    ERR188428: [ batch:'2', lane:'y' ],
+                    ERR188454: [ batch:'1', lane:'y' ],
+                    ERR204916: [ batch:'2', lane:'x' ]
+                ])
                 input[6] = 2
                 """
             }
@@ -188,9 +192,7 @@ nextflow_workflow {
 
         when {
             params {
-                // Two samples per condition, fewer than leafcutter-ds asks for by default,
-                // and a single cluster of a few reads per sample, which leafcutter-ds only
-                // tests with a lower coverage threshold
+                // Thresholds lowered for the two samples per condition, see conf/test_blocking.config
                 leafcutter_ds_min_samples_per_intron = 2
                 leafcutter_ds_min_samples_per_group = 2
                 leafcutter_ds_min_coverage = 1

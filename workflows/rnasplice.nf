@@ -139,8 +139,7 @@ workflow RNASPLICE {
     //
     ch_samples = ch_samplesheet.map { row -> [ row[0].id, row[0].condition ] }
 
-    // The condition and blocking variables of each sample as a map, for the methods that need
-    // them as values rather than as a file
+    // Sample id to its design row, for the methods that need the values
     ch_blocking_values = ch_design.map { design -> design.splitCsv(header: true, quote: '"').collectEntries { row -> [row.sample, row] } }
 
     ch_samplesheet_tuple = ch_samplesheet_file.map { samplesheet -> [ [ id: 'samplesheet' ], samplesheet ] }

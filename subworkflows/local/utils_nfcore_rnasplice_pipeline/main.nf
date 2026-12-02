@@ -37,7 +37,7 @@ workflow PIPELINE_INITIALISATION {
     monochrome_logs // boolean: Do not use coloured log outputs
     nextflow_cli_args //   array: List of positional nextflow CLI args
     outdir            //  string: The output directory where the results will be saved
-    input             //  string: Path to input samplesheet, for the blocking column check
+    input             //  string: Path to input samplesheet, which the design file is built from
     contrasts         //  string: Path to the contrasts sheet
     help              // boolean: Display help message and exit
     help_full         // boolean: Show the full help message
@@ -143,22 +143,21 @@ workflow PIPELINE_INITIALISATION {
         log.warn("The contrastsheet 'blocking' column is used by DEXSeq DEU (--dexseq_exon), DEXSeq DTU (--dexseq_dtu), edgeR DEU (--edger_exon), LeafCutter (--leafcutter) and IsoformSwitchAnalyzeR (--isoformswitchanalyzer) only, the other methods ignore it")
     }
 
-    // The design file holds the condition and the blocking variables of every sample, with
-    // the values cleaned once, and is what the methods read in place of the samplesheet. The
-    // design is checked here so that a bad one stops the pipeline before any process runs,
-    // and the contrast rows leave with the variables the methods can fit. The samplesheet is
-    // read from the file, as the parsed samplesheet keeps only the columns of its schema
+    // The design file is what the methods read in place of the samplesheet. It is built here
+    // so that a bad design stops the pipeline before any process runs, and the contrast rows
+    // leave with the variables the methods can fit. The samplesheet is read from the file, as
+    // the parsed samplesheet keeps only the columns of its schema
     def csv_rows = file(input).splitCsv(header: true, quote: '"')
     def samplesheet_columns = csv_rows ? csv_rows[0].keySet().toList() : []
     def blocked_contrasts = contrast_rows.findAll { row -> row.blocking }
     blocked_contrasts.each { row ->
-        def missing_columns = row.blocking.tokenize(';') - samplesheet_columns
+        def missing_columns = blockingColumns(row.blocking) - samplesheet_columns
         if (missing_columns) {
             error("Contrast '${row.contrast}': blocking columns missing from the samplesheet: ${missing_columns.join(', ')}")
         }
     }
 
-    def rows_by_sample = readSampleRows(csv_rows, blocked_contrasts.collectMany { row -> row.blocking.tokenize(';') }.unique())
+    def rows_by_sample = readSampleRows(csv_rows, blocked_contrasts.collectMany { row -> blockingColumns(row.blocking) }.unique())
     contrast_rows = contrast_rows.collect { row ->
         if (!row.blocking) {
             return row
@@ -169,7 +168,7 @@ workflow PIPELINE_INITIALISATION {
         return kept ? resolved + [blocking: kept.join(';')] : resolved
     }
 
-    def design_columns = ['sample', 'condition'] + contrast_rows.collectMany { row -> row.blocking ? row.blocking.tokenize(';') : [] }.unique()
+    def design_columns = ['sample', 'condition'] + contrast_rows.collectMany { row -> blockingColumns(row.blocking) }.unique()
     ch_design = channel
         .fromList(rows_by_sample.collect { sample, sample_row -> design_columns.collect { column -> column == 'sample' ? sample : sample_row[column] } })
         .collectFile(name: 'design.csv', seed: design_columns.join(','), newLine: true, sort: true) { row -> row.join(',') }
@@ -493,6 +492,13 @@ def normaliseContrastRow(meta) {
 }
 
 //
+// The columns named by the semicolon separated blocking entry of a contrastsheet row
+//
+def blockingColumns(blocking) {
+    return blocking ? blocking.tokenize(';') : []
+}
+
+//
 // A blocking value as the methods read it from the delimited files they are given:
 // commas, whitespace and quotes are replaced, and NA, which R reads as missing, is
 // missing. The checks are made on these values, so levels that become equal are one level
@@ -511,31 +517,24 @@ def normaliseBlockingValue(value) {
 //
 def readSampleRows(csv_rows, columns) {
     def rows_by_sample = [:]
-    def values = ['condition'] + columns
-    def raw_values = columns.collectEntries { column -> [column, [:].withDefault { [] as Set }] }
+    def first_value = [:]
     csv_rows.each { row ->
         if ((row.condition ?: '') =~ /[,"]/) {
             error("Sample '${row.sample}': the condition '${row.condition}' contains a comma or a quote, which the design file cannot hold")
         }
-        def sample_row = values.collectEntries { column ->
+        def sample_row = [condition: row.condition?.trim()] + columns.collectEntries { column ->
             def value = row[column]?.toString()?.trim()
-            def normalised = column == 'condition' ? value : normaliseBlockingValue(value)
-            if (column != 'condition' && normalised) {
-                raw_values[column][normalised] << value
+            def normalised = normaliseBlockingValue(value)
+            def first = first_value.putIfAbsent([column, normalised], value)
+            if (normalised && first != value && first != null) {
+                error("Blocking column '${column}' has the values '${first}' and '${value}', which differ only in commas, whitespace or quotes and would become one value ('${normalised}'). Give them different names")
             }
             [column, normalised]
         }
         if (rows_by_sample.containsKey(row.sample) && rows_by_sample[row.sample] != sample_row) {
-            error("Sample '${row.sample}' has different values of ${values.join(', ')} in its rows")
+            error("Sample '${row.sample}' has different values of ${(['condition'] + columns).join(', ')} in its rows")
         }
         rows_by_sample[row.sample] = sample_row
-    }
-    raw_values.each { column, by_normalised ->
-        by_normalised.each { normalised, raws ->
-            if (raws.size() > 1) {
-                error("Blocking column '${column}' has the values ${raws.sort().collect { raw -> "'${raw}'" }.join(', ')}, which differ only in commas, whitespace or quotes and would become one value ('${normalised}'). Give them different names")
-            }
-        }
     }
     return rows_by_sample
 }
@@ -553,7 +552,7 @@ def readSampleRows(csv_rows, columns) {
 def resolveBlockingVariables(contrast_id, blocking, sample_rows) {
     def kept = []
     def conditions = sample_rows.collect { row -> row.condition }.unique()
-    def columns = blocking.tokenize(';').unique()
+    def columns = blockingColumns(blocking).unique()
     def reserved = columns.intersect(['sample', 'condition'])
     if (reserved) {
         error("Contrast '${contrast_id}': the blocking columns cannot include ${reserved.join(', ')}, which the methods use for the sample and the condition")

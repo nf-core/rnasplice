@@ -38,7 +38,6 @@ nextflow_pipeline {
                 dexseq_models[model_file.name - '.dexseq.model.txt'] << model
             }
 
-            // Design the edgeR analysis fitted, by contrast
             def edger_models = getAllFilesFromDir(params.outdir, include: ['**/*.edger.model.txt'])
                 .collectEntries { model_file -> [ model_file.name - '.edger.model.txt', model_file.text.trim() ] }
 
@@ -51,7 +50,6 @@ nextflow_pipeline {
                     'GBR-YRI': ['~sample + exon + batch:exon + condition:exon'] * 3,
                     'YRI-GBR': ['~sample + exon + condition:exon'] * 3
                 ] },
-                // GBR-YRI is blocked on batch and YRI-GBR is not, as in the DEXSeq models
                 { assert edger_models == [
                     'GBR-YRI': '~ 0 + condition+batch',
                     'YRI-GBR': '~ 0 + condition'
