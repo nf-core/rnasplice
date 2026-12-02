@@ -13,7 +13,7 @@ workflow EDGER_DEU {
     gtf                // channel: path(gtf)
     ch_genome_bam      // channel: [ val(meta), path(bam) ]
     ch_contrastsheet   // channel: [ contrast:, treatment:, control:, blocking: (when set) ], the parsed contrasts
-    ch_blocking_values // channel: [ sample: [ column: value ] ], the blocking variables of the contrasts
+    blocking_values    // map: sample -> column -> value, the blocking variables of the contrasts
     ch_gene_annotation // channel: [ val(meta), path(tsv) ], the gene annotation table, as a value channel
 
     main:
@@ -64,19 +64,11 @@ workflow EDGER_DEU {
             return suffixes[0]
         }
 
+    def blocking_columns = blocking_values.values().collectMany { values -> values.keySet() }.unique()
     ch_edger_samplesheet = ch_genome_bam
-        .toSortedList { a, b -> a[0].id <=> b[0].id }
-        .map { samples -> [samples] }
-        .combine(ch_blocking_values)
-        .map { samples, blocking_values ->
-            def columns = blocking_values.values().collectMany { values -> values.keySet() }.unique()
-            def header = (['sample', 'condition'] + columns).join(',')
-            def body = samples.collect { meta, _bam ->
-                ([meta.id, meta.condition] + columns.collect { column -> blocking_values[meta.id][column] }).join(',')
-            }
-            ([header] + body).join('\n') + '\n'
+        .collectFile(name: 'edger_samplesheet.csv', seed: (['sample', 'condition'] + blocking_columns).join(','), newLine: true, sort: true) { meta, _bam ->
+            ([meta.id, meta.condition] + blocking_columns.collect { column -> blocking_values[meta.id][column] }).join(',')
         }
-        .collectFile(name: 'edger_samplesheet.csv')
         .map { samplesheet -> [[id: 'edger_exon'], samplesheet] }
 
     //

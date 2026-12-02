@@ -125,9 +125,7 @@ workflow PIPELINE_INITIALISATION {
     // Fails early with a clear error when the contrasts file does not exist
     file(contrasts, checkIfExists: true)
 
-    // Every column of the contrastsheet is a meta field, so a row comes back as a
-    // single element list holding the meta map, not as the map itself
-    def contrast_metas = samplesheetToList(contrasts, "${projectDir}/assets/schema_contrasts.json").collect { row -> row[0] }
+    def contrast_metas = readContrastMetas(contrasts)
 
     if (contrast_metas.any { meta -> isLegacyContrastRow(meta) }) {
         log.warn("The contrastsheet columns 'contrast', 'treatment' and 'control' are deprecated and will be removed in a future release. Please use 'id', 'target' and 'reference' instead, together with a 'variable' column set to 'condition'. The columns map as contrast -> id, treatment -> target and control -> reference")
@@ -146,10 +144,10 @@ workflow PIPELINE_INITIALISATION {
     // Checked here so that a bad design stops the pipeline before any process runs, and the
     // contrast rows leave with the variables the methods can fit. The header is read from
     // the file, as the parsed samplesheet keeps only the columns of its schema
-    def blocking_lookup = [:]
     def blocked_contrasts = contrast_rows.findAll { row -> row.blocking }
     if (blocked_contrasts) {
-        def samplesheet_columns = file(input).withReader { reader -> reader.readLine() }.tokenize(',').collect { column -> column.trim().replaceAll(/^"|"$/, '') }
+        def csv_rows = file(input).splitCsv(header: true, quote: '"')
+        def samplesheet_columns = csv_rows ? csv_rows[0].keySet().toList() : []
         blocked_contrasts.each { row ->
             def missing_columns = row.blocking.tokenize(';') - samplesheet_columns
             if (missing_columns) {
@@ -157,7 +155,7 @@ workflow PIPELINE_INITIALISATION {
             }
         }
 
-        def rows_by_sample = readSampleRows(input, blocked_contrasts.collectMany { row -> row.blocking.tokenize(';') }.unique())
+        def rows_by_sample = readSampleRows(csv_rows, blocked_contrasts.collectMany { row -> row.blocking.tokenize(';') }.unique())
         contrast_rows = contrast_rows.collect { row ->
             if (!row.blocking) {
                 return row
@@ -167,14 +165,7 @@ workflow PIPELINE_INITIALISATION {
             def resolved = row.findAll { key, _value -> key != 'blocking' }
             return kept ? resolved + [blocking: kept.join(';')] : resolved
         }
-
-        def kept_columns = contrast_rows.collectMany { row -> row.blocking ? row.blocking.tokenize(';') : [] }.unique()
-        blocking_lookup = rows_by_sample.collectEntries { sample, sample_row ->
-            [sample, kept_columns.collectEntries { column -> [column, sample_row[column]] }]
-        }
     }
-
-    ch_blocking_values = channel.value(blocking_lookup)
 
     ch_contrastsheet = channel.fromList(contrast_rows)
 
@@ -189,7 +180,6 @@ workflow PIPELINE_INITIALISATION {
 
     emit:
     contrastsheet      = ch_contrastsheet                                    // channel: [ contrast, treatment, control, blocking (when set) ]
-    blocking_values    = ch_blocking_values                                  // channel: [ sample: [ column: value ] ], the blocking variables of the contrasts
     contrastsheet_file = ch_contrastsheet_file                               // channel: path(contrastsheet.csv), with the contrast, treatment, control header
 }
 
@@ -472,6 +462,32 @@ def validateInputSamplesheet(runs) {
 }
 
 //
+// The meta maps of the contrastsheet rows. Every column of the sheet is a meta field, so
+// samplesheetToList returns each row as a single element list holding the meta map
+//
+def readContrastMetas(contrasts) {
+    return samplesheetToList(contrasts, "${projectDir}/assets/schema_contrasts.json").collect { row -> row[0] }
+}
+
+//
+// The blocking variables of the samples: sample id -> column -> value, for the columns named
+// by the contrastsheet, as normaliseBlockingValue gives them. Empty when no contrast sets
+// blocking. PIPELINE_INITIALISATION has already checked the designs by then, so the
+// methods read these values from a plain map rather than from the samplesheet again
+//
+def getBlockingValues(contrasts, input) {
+    def columns = readContrastMetas(contrasts)
+        .collectMany { meta -> normaliseContrastRow(meta).blocking?.tokenize(';') ?: [] }
+        .unique()
+    if (!columns) {
+        return [:]
+    }
+    return readSampleRows(file(input).splitCsv(header: true, quote: '"'), columns).collectEntries { sample, sample_row ->
+        [sample, columns.collectEntries { column -> [column, sample_row[column]] }]
+    }
+}
+
+//
 // Whether a contrastsheet row uses the deprecated contrast, treatment, control columns
 //
 def isLegacyContrastRow(meta) {
@@ -504,21 +520,35 @@ def normaliseBlockingValue(value) {
 
 //
 // The samplesheet row of each sample, by sample id, with the condition and the given
-// columns, read from the file as the parsed samplesheet keeps only the columns of its
-// schema. The runs of a sample must agree on these values
+// columns, from the rows of the samplesheet file, as the parsed samplesheet keeps only the
+// columns of its schema. The runs of a sample must agree on these values, and two values of
+// a column must not differ only in what normaliseBlockingValue replaces, as methods that
+// read the samplesheet itself would count them as two levels
 //
-def readSampleRows(input, columns) {
+def readSampleRows(csv_rows, columns) {
     def rows_by_sample = [:]
     def values = ['condition'] + columns
-    file(input).splitCsv(header: true, quote: '"').each { row ->
+    def raw_values = columns.collectEntries { column -> [column, [:].withDefault { [] as Set }] }
+    csv_rows.each { row ->
         def sample_row = values.collectEntries { column ->
             def value = row[column]?.toString()?.trim()
-            [column, column == 'condition' ? value : normaliseBlockingValue(value)]
+            def normalised = column == 'condition' ? value : normaliseBlockingValue(value)
+            if (column != 'condition' && normalised) {
+                raw_values[column][normalised] << value
+            }
+            [column, normalised]
         }
         if (rows_by_sample.containsKey(row.sample) && rows_by_sample[row.sample] != sample_row) {
             error("Sample '${row.sample}' has different values of ${values.join(', ')} in its rows")
         }
         rows_by_sample[row.sample] = sample_row
+    }
+    raw_values.each { column, by_normalised ->
+        by_normalised.each { normalised, raws ->
+            if (raws.size() > 1) {
+                error("Blocking column '${column}' has the values ${raws.sort().collect { raw -> "'${raw}'" }.join(', ')}, which differ only in commas, whitespace or quotes and are one value ('${normalised}') to the methods. Give them different names")
+            }
+        }
     }
     return rows_by_sample
 }
@@ -529,7 +559,8 @@ def readSampleRows(input, columns) {
 // with one value in the contrast is left out with a warning. The pipeline stops when a
 // variable has no value for a sample, is confounded with the condition, or when the
 // variables leave no residual degrees of freedom, which the methods would only report as
-// a rank-deficient design
+// a rank-deficient design. Only the cases that can be counted are checked: variables that
+// are collinear with each other are left to the methods
 //
 def resolveBlockingVariables(contrast_id, blocking, sample_rows) {
     def kept = []
