@@ -287,7 +287,7 @@ The Splicing section has these parts, in this order:
 
 The SUPPA2 section has these parts:
 
-- PSI PCA: the first two principal components of the PSI of the local events quantified in every sample, coloured by condition, with a tab per quantification route. It shows outlier samples and batch effects; samples need not group by condition, as differential splicing often affects few events. `--skip_psi_pca` turns it off.
+- PSI PCA: the first two principal components of the PSI of the local events quantified in every sample, coloured by condition, with a tab per quantification route. `--skip_psi_pca` turns it off.
 - PSI Concordance: how closely the PSI values of each pair of samples agree. Samples of the same condition should agree most.
 - Significant Events: the significant local events of each contrast by event type and by whether the PSI is higher or lower in the treatment, with a second tab of the percentage of the tested events of each type for the types with at least 10 significant events.
 
