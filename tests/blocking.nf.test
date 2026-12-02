@@ -14,14 +14,15 @@ nextflow_pipeline {
         }
 
         then {
-            // stable_path: All files + folders in ${params.outdir}/ with a stable path
-            def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+            // IsoformSwitchAnalyzeR is left out of the checks of the switches it calls: the 4
+            // samples leave the blocked contrast one residual degree of freedom, so its switches
+            // sit at the significance threshold and the Salmon quantification, which is not
+            // reproducible between runs, decides whether one is called, with its plots and counts
 
-            // stable_content: All files in ${params.outdir}/ with stable content. The switch
-            // counts of IsoformSwitchAnalyzeR are left out: the 4 samples leave the blocked
-            // contrast one residual degree of freedom, so its switches sit at the significance
-            // threshold and the Salmon quantification, which is not reproducible between runs,
-            // decides whether one is called
+            // stable_path: All files + folders in ${params.outdir}/ with a stable path
+            def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}', 'isoformswitchanalyzer/*/results/**'])
+
+            // stable_content: All files in ${params.outdir}/ with stable content
             def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore', ignore: ['isoformswitchanalyzer/*/isoformswitchanalyzer_summary.csv'])
 
             // Sorted BAM files: left out of stable_content by the ignoreFile, as the conda and
