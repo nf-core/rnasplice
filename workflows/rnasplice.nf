@@ -139,8 +139,7 @@ workflow RNASPLICE {
     //
     ch_samples = ch_samplesheet.map { row -> [ row[0].id, row[0].condition ] }
 
-    // The condition and blocking variables of each sample as a map, for the methods that need
-    // them as values rather than as a file
+    // Sample id to its design row, for the methods that need the values
     ch_blocking_values = ch_design.map { design -> design.splitCsv(header: true, quote: '"').collectEntries { row -> [row.sample, row] } }
 
     ch_samplesheet_tuple = ch_samplesheet_file.map { samplesheet -> [ [ id: 'samplesheet' ], samplesheet ] }
@@ -743,16 +742,16 @@ workflow RNASPLICE {
         // The Salmon directories of all the samples, sorted so that the task hash does not
         // depend on the order the quantifications finished in. The module picks the samples
         // of each contrast
-        ch_isa_samples = ch_design
-            .combine(ch_salmon_results.toSortedList { a, b -> a[0].id <=> b[0].id }.map { results -> [results.collect { _meta, dir -> dir }] })
-            .map { design, dirs -> [[id: 'samples'], design, dirs] }
-            .first()
+        ch_isa_salmon = ch_salmon_results
+            .toSortedList { a, b -> a[0].id <=> b[0].id }
+            .map { results -> results.collect { _meta, dir -> dir } }
 
         ISOFORMSWITCHANALYZER(
             ch_contrastsheet.map { row ->
                 [row.blocking ? [id: row.contrast, blocking: row.blocking] : [id: row.contrast], row.control, row.treatment]
             },
-            ch_isa_samples,
+            ch_design,
+            ch_isa_salmon,
             ch_gtf,
             ch_transcript_fasta,
             params.isoformswitchanalyzer_alpha,

@@ -14,10 +14,9 @@ nextflow_pipeline {
         }
 
         then {
-            // IsoformSwitchAnalyzeR is left out of the checks of the switches it calls: the 4
-            // samples leave the blocked contrast one residual degree of freedom, so its switches
-            // sit at the significance threshold and the Salmon quantification, which is not
-            // reproducible between runs, decides whether one is called, with its plots and counts
+            // The switch counts and plots of IsoformSwitchAnalyzeR are left out: the Salmon
+            // quantification varies between runs and the blocked contrast sits at the
+            // significance threshold
 
             // stable_path: All files + folders in ${params.outdir}/ with a stable path
             def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}', 'isoformswitchanalyzer/*/results/**'])
@@ -38,7 +37,6 @@ nextflow_pipeline {
                 dexseq_models[model_file.name - '.dexseq.model.txt'] << model
             }
 
-            // Design the edgeR analysis fitted, by contrast
             def edger_models = getAllFilesFromDir(params.outdir, include: ['**/*.edger.model.txt'])
                 .collectEntries { model_file -> [ model_file.name - '.edger.model.txt', model_file.text.trim() ] }
 
@@ -51,7 +49,6 @@ nextflow_pipeline {
                     'GBR-YRI': ['~sample + exon + batch:exon + condition:exon'] * 3,
                     'YRI-GBR': ['~sample + exon + condition:exon'] * 3
                 ] },
-                // GBR-YRI is blocked on batch and YRI-GBR is not, as in the DEXSeq models
                 { assert edger_models == [
                     'GBR-YRI': '~ 0 + condition+batch',
                     'YRI-GBR': '~ 0 + condition'

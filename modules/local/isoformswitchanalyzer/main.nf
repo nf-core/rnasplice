@@ -8,7 +8,8 @@ process ISOFORMSWITCHANALYZER {
 
     input:
     tuple val(meta), val(reference), val(target) // meta: [ id: contrast, blocking: semicolon separated samplesheet columns (when set) ]
-    tuple val(meta2), path(samplesheet), path(salmon_output) // path: the samplesheet and one Salmon quant directory per sample
+    path samplesheet            // path: /path/to/design.csv, the condition and blocking variables of each sample
+    path salmon_output          // path: one Salmon quant directory per sample
     path gtf                    // path: /path/to/genes.gtf
     path transcript_sequences   // path: /path/to/transcripts.fa (isoform nucleotide sequences)
     val  alpha                  // val:  FDR cutoff for the isoform switch test

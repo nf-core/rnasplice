@@ -309,11 +309,11 @@ isoformSwitchAnalysisCombined <- function(
 dir.create(pathToOutput, showWarnings = FALSE)
 
 
-# Build the design data frame of the samples of the two conditions. The samplesheet
-# holds the sample and the condition and then any blocking variables, which
-# IsoformSwitchAnalyzeR takes as covariates
+# Build the design data frame of the samples of the two conditions. The design file holds
+# the sample and the condition and then any blocking variables, which IsoformSwitchAnalyzeR
+# takes as covariates
 
-design <- read.csv(samplesheet, check.names = FALSE, colClasses = "character")
+design <- read.csv(samplesheet, check.names = FALSE, colClasses = "character", na.strings = character(0))
 
 blocking_columns <- if (nchar(blocking) > 0) strsplit(blocking, ";")[[1]] else character(0)
 
@@ -325,9 +325,7 @@ if (length(missing_columns) > 0) {
 
 }
 
-# A sample sequenced in several runs has one samplesheet row per run
-
-design <- design[!duplicated(design[["sample"]]), c("sample", "condition", blocking_columns), drop = FALSE]
+design <- design[, c("sample", "condition", blocking_columns), drop = FALSE]
 
 design <- design[design[["condition"]] %in% c(reference, target), , drop = FALSE]
 

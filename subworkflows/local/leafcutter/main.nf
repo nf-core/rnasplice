@@ -107,13 +107,13 @@ workflow LEAFCUTTER {
             // The blocking variables go into the groups file as extra columns, which
             // leafcutter-ds takes as confounders. Values are prefixed with the column name,
             // as leafcutter-ds reads numeric values as continuous
-            def blocking = row.blocking ? row.blocking.tokenize(';') : []
-            def sample_lines = groups.collectMany { condition, ids ->
-                ids.collect { id -> [id, condition] + blocking.collect { column -> "${column}_${blocking_values[id][column]}".toString() } }
-            }
-            return [[id: row.contrast, treatment: row.treatment, control: row.control], groups, sample_lines]
+            def blocking = row.blocking?.tokenize(';') ?: []
+            def groups_text = groups.collectMany { condition, ids ->
+                ids.collect { id -> ([id, condition] + blocking.collect { column -> "${column}_${blocking_values[id][column]}" }).join('\t') + '\n' }
+            }.join('')
+            return [[id: row.contrast, treatment: row.treatment, control: row.control], groups, groups_text]
         }
-        .filter { meta, groups, _sample_lines ->
+        .filter { meta, groups, _groups_text ->
             def too_small = groups.findAll { _condition, ids -> ids.size() < min_samples_per_condition }
             if (too_small) {
                 def counts = too_small.collect { condition, ids -> "'${condition}' has ${ids.size()}" }.join(', ')
@@ -125,14 +125,14 @@ workflow LEAFCUTTER {
     // The groups file of each contrast, one sample per line followed by its condition and
     // its blocking variables
     ch_groups = ch_ds_contrasts
-        .collectFile { meta, _groups, sample_lines ->
-            ["${meta.id}_groups.txt", sample_lines.collect { line -> line.join('\t') + '\n' }.join('')]
+        .collectFile { meta, _groups, groups_text ->
+            ["${meta.id}_groups.txt", groups_text]
         }
         .map { groups_file -> [groups_file.name.replaceFirst(/_groups\.txt$/, ''), groups_file] }
 
     // `leafcutter-ds` reads the counts of each intron, which is the numerators table
     ch_ds_input = ch_ds_contrasts
-        .map { meta, _groups, _sample_lines -> [meta.id, meta] }
+        .map { meta, _groups, _groups_text -> [meta.id, meta] }
         .join(ch_groups, failOnDuplicate: true, failOnMismatch: true)
         .combine(LEAFCUTTER_CLUSTERREGTOOLS.out.numers)
         .map { _id, meta, groups_file, _meta_lc, numers -> [meta, numers, groups_file] }
