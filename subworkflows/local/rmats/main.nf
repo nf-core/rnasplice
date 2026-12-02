@@ -12,7 +12,7 @@ workflow RMATS {
     take:
     ch_samples // channel: [ val(sample_id), val(condition) ], in samplesheet order
     ch_contrastsheet // channel: [ contrast:, treatment:, control:, blocking: (when set) ]
-    blocking_values    // map: sample -> column -> value, the blocking variables of the contrasts
+    ch_blocking_values // channel: [ sample: [ column: value ] ], the blocking variables of the contrasts
     ch_bam // channel: [ val(meta), path(bam) ], meta.condition is required
     ch_gtf // channel: [ val(meta), path(gtf) ]
     rmats_read_len // value channel: val(read_length), --readLength of both rMATS steps
@@ -68,7 +68,8 @@ workflow RMATS {
     ch_contrast_samples = ch_contrastsheet
         .combine(ch_condition_samples)
         .filter { _row, by_condition -> by_condition.size() > 1 }
-        .map { row, by_condition ->
+        .combine(ch_blocking_values)
+        .map { row, by_condition, blocking_values ->
             [row.treatment, row.control].each { condition ->
                 if (!by_condition.containsKey(condition)) {
                     error("rMATS contrast '${row.contrast}': condition '${condition}' has no sample in the samplesheet")
