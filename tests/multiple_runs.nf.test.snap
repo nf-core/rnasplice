@@ -8,6 +8,9 @@
                 "CREATEBAMLIST": {
                     "sed": "4.9"
                 },
+                "CUSTOM_ISOFORMUSAGEPCA": {
+                    "r-base": "4.6.1"
+                },
                 "CUSTOM_SPLICINGSUMMARY": {
                     "numpy": "2.5.5",
                     "pandas": "3.1.1",
@@ -101,10 +104,10 @@
                 }
             }
         ],
-        "timestamp": "2026-12-01T13:10:50.007717651",
+        "timestamp": "2026-12-02T13:05:23.316314868",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "26.10.6"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     }
 }

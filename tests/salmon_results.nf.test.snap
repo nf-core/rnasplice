@@ -5,6 +5,9 @@
                 "CLUSTERGROUPS": {
                     "python": "3.14.6"
                 },
+                "CUSTOM_ISOFORMUSAGEPCA": {
+                    "r-base": "4.6.1"
+                },
                 "CUSTOM_SPLICINGSUMMARY": {
                     "numpy": "2.5.5",
                     "pandas": "3.1.1",
@@ -132,6 +135,7 @@
                 "multiqc/multiqc_data/multiqc_data.json",
                 "multiqc/multiqc_data/multiqc_differential_splicing_table.txt",
                 "multiqc/multiqc_data/multiqc_general_stats.txt",
+                "multiqc/multiqc_data/multiqc_isoform_usage_pca_salmon_plot.txt",
                 "multiqc/multiqc_data/multiqc_software_versions.txt",
                 "multiqc/multiqc_data/multiqc_sources.txt",
                 "multiqc/multiqc_data/multiqc_splicing_design_check_table.txt",
@@ -140,16 +144,19 @@
                 "multiqc/multiqc_plots",
                 "multiqc/multiqc_plots/pdf",
                 "multiqc/multiqc_plots/pdf/differential_splicing_table.pdf",
+                "multiqc/multiqc_plots/pdf/isoform_usage_pca_salmon_plot.pdf",
                 "multiqc/multiqc_plots/pdf/splicing_design_check_table.pdf",
                 "multiqc/multiqc_plots/pdf/suppa_psi_concordance_plot.pdf",
                 "multiqc/multiqc_plots/pdf/suppa_significant_events_plot.pdf",
                 "multiqc/multiqc_plots/png",
                 "multiqc/multiqc_plots/png/differential_splicing_table.png",
+                "multiqc/multiqc_plots/png/isoform_usage_pca_salmon_plot.png",
                 "multiqc/multiqc_plots/png/splicing_design_check_table.png",
                 "multiqc/multiqc_plots/png/suppa_psi_concordance_plot.png",
                 "multiqc/multiqc_plots/png/suppa_significant_events_plot.png",
                 "multiqc/multiqc_plots/svg",
                 "multiqc/multiqc_plots/svg/differential_splicing_table.svg",
+                "multiqc/multiqc_plots/svg/isoform_usage_pca_salmon_plot.svg",
                 "multiqc/multiqc_plots/svg/splicing_design_check_table.svg",
                 "multiqc/multiqc_plots/svg/suppa_psi_concordance_plot.svg",
                 "multiqc/multiqc_plots/svg/suppa_significant_events_plot.svg",
@@ -188,6 +195,9 @@
                 "salmon/dexseq_dtu/results/stager/getAdjustedPValues.YRI-GBR.tsv",
                 "salmon/dexseq_dtu/results/stager/stageRTx.GBR-YRI.rds",
                 "salmon/dexseq_dtu/results/stager/stageRTx.YRI-GBR.rds",
+                "salmon/isoform_usage_pca",
+                "salmon/isoform_usage_pca/salmon.isoform_usage_pca.tsv",
+                "salmon/isoform_usage_pca/salmon.isoform_usage_pca_variance.tsv",
                 "salmon/suppa",
                 "salmon/suppa/clusterevents",
                 "salmon/suppa/clusterevents/per_isoform",
@@ -348,10 +358,10 @@
                 "tximport.tx2gene.tsv": "3119539c2d1e8c9db5f7686cea5a1321"
             }
         ],
-        "timestamp": "2026-12-01T16:52:09.6387646",
+        "timestamp": "2026-12-02T13:09:13.515258291",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "26.10.6"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     }
 }

@@ -2,6 +2,9 @@
     "-profile test_blocking": {
         "content": [
             {
+                "CUSTOM_ISOFORMUSAGEPCA": {
+                    "r-base": "4.6.1"
+                },
                 "CUSTOM_SPLICINGSUMMARY": {
                     "numpy": "2.5.5",
                     "pandas": "3.1.1",
@@ -180,6 +183,8 @@
                 "multiqc/multiqc_data/multiqc_fastqc_fastqc_raw.txt",
                 "multiqc/multiqc_data/multiqc_fastqc_fastqc_trimmed.txt",
                 "multiqc/multiqc_data/multiqc_general_stats.txt",
+                "multiqc/multiqc_data/multiqc_isoform_usage_pca_salmon_plot.txt",
+                "multiqc/multiqc_data/multiqc_isoform_usage_pca_star_salmon_plot.txt",
                 "multiqc/multiqc_data/multiqc_salmon.txt",
                 "multiqc/multiqc_data/multiqc_samtools_flagstat.txt",
                 "multiqc/multiqc_data/multiqc_samtools_idxstats.txt",
@@ -234,6 +239,8 @@
                 "multiqc/multiqc_plots/pdf/fastqc_trimmed_sequence_counts_plot-pct.pdf",
                 "multiqc/multiqc_plots/pdf/fastqc_trimmed_sequence_duplication_levels_plot.pdf",
                 "multiqc/multiqc_plots/pdf/fastqc_trimmed_top_overrepresented_sequences_table.pdf",
+                "multiqc/multiqc_plots/pdf/isoform_usage_pca_salmon_plot.pdf",
+                "multiqc/multiqc_plots/pdf/isoform_usage_pca_star_salmon_plot.pdf",
                 "multiqc/multiqc_plots/pdf/rseqc_junction_saturation_plot_All_Junctions.pdf",
                 "multiqc/multiqc_plots/pdf/rseqc_junction_saturation_plot_Known_Junctions.pdf",
                 "multiqc/multiqc_plots/pdf/rseqc_junction_saturation_plot_Novel_Junctions.pdf",
@@ -284,6 +291,8 @@
                 "multiqc/multiqc_plots/png/fastqc_trimmed_sequence_counts_plot-pct.png",
                 "multiqc/multiqc_plots/png/fastqc_trimmed_sequence_duplication_levels_plot.png",
                 "multiqc/multiqc_plots/png/fastqc_trimmed_top_overrepresented_sequences_table.png",
+                "multiqc/multiqc_plots/png/isoform_usage_pca_salmon_plot.png",
+                "multiqc/multiqc_plots/png/isoform_usage_pca_star_salmon_plot.png",
                 "multiqc/multiqc_plots/png/rseqc_junction_saturation_plot_All_Junctions.png",
                 "multiqc/multiqc_plots/png/rseqc_junction_saturation_plot_Known_Junctions.png",
                 "multiqc/multiqc_plots/png/rseqc_junction_saturation_plot_Novel_Junctions.png",
@@ -334,6 +343,8 @@
                 "multiqc/multiqc_plots/svg/fastqc_trimmed_sequence_counts_plot-pct.svg",
                 "multiqc/multiqc_plots/svg/fastqc_trimmed_sequence_duplication_levels_plot.svg",
                 "multiqc/multiqc_plots/svg/fastqc_trimmed_top_overrepresented_sequences_table.svg",
+                "multiqc/multiqc_plots/svg/isoform_usage_pca_salmon_plot.svg",
+                "multiqc/multiqc_plots/svg/isoform_usage_pca_star_salmon_plot.svg",
                 "multiqc/multiqc_plots/svg/rseqc_junction_saturation_plot_All_Junctions.svg",
                 "multiqc/multiqc_plots/svg/rseqc_junction_saturation_plot_Known_Junctions.svg",
                 "multiqc/multiqc_plots/svg/rseqc_junction_saturation_plot_Novel_Junctions.svg",
@@ -463,6 +474,9 @@
                 "salmon/dexseq_dtu/results/stager/getAdjustedPValues.YRI-GBR.tsv",
                 "salmon/dexseq_dtu/results/stager/stageRTx.GBR-YRI.rds",
                 "salmon/dexseq_dtu/results/stager/stageRTx.YRI-GBR.rds",
+                "salmon/isoform_usage_pca",
+                "salmon/isoform_usage_pca/salmon.isoform_usage_pca.tsv",
+                "salmon/isoform_usage_pca/salmon.isoform_usage_pca_variance.tsv",
                 "salmon/tximport",
                 "salmon/tximport/salmon.merged.gene.R_sessionInfo.log",
                 "salmon/tximport/salmon.merged.gene.SummarizedExperiment.rds",
@@ -546,6 +560,9 @@
                 "star_salmon/dexseq_exon/results/YRI-GBR.dexseq.results.annotated.tsv",
                 "star_salmon/dexseq_exon/results/YRI-GBR.dexseq.results.rds",
                 "star_salmon/dexseq_exon/results/YRI-GBR.dexseq.results.tsv",
+                "star_salmon/isoform_usage_pca",
+                "star_salmon/isoform_usage_pca/star_salmon.isoform_usage_pca.tsv",
+                "star_salmon/isoform_usage_pca/star_salmon.isoform_usage_pca_variance.tsv",
                 "star_salmon/log",
                 "star_salmon/log/ERR188383.Log.final.out",
                 "star_salmon/log/ERR188383.Log.out",
@@ -727,10 +744,10 @@
                 "ERR204916_sorted.bam": "1f2abfcbb9697c56744ffb5fcfeb9f17"
             }
         ],
-        "timestamp": "2026-12-01T16:35:42.067439621",
+        "timestamp": "2026-12-02T12:51:58.483803314",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "26.10.6"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     }
 }

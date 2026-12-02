@@ -11,6 +11,9 @@
                 "CSVTK_JOIN": {
                     "csvtk": "0.37.0"
                 },
+                "CUSTOM_ISOFORMUSAGEPCA": {
+                    "r-base": "4.6.1"
+                },
                 "CUSTOM_SPLICINGSUMMARY": {
                     "numpy": "2.5.5",
                     "pandas": "3.1.1",
@@ -478,6 +481,7 @@
                 "multiqc/multiqc_data/multiqc_differential_splicing_table.txt",
                 "multiqc/multiqc_data/multiqc_featurecounts.txt",
                 "multiqc/multiqc_data/multiqc_general_stats.txt",
+                "multiqc/multiqc_data/multiqc_isoform_usage_pca_star_salmon_plot.txt",
                 "multiqc/multiqc_data/multiqc_samtools_flagstat.txt",
                 "multiqc/multiqc_data/multiqc_samtools_idxstats.txt",
                 "multiqc/multiqc_data/multiqc_samtools_stats.txt",
@@ -506,6 +510,7 @@
                 "multiqc/multiqc_plots/pdf/differential_splicing_table.pdf",
                 "multiqc/multiqc_plots/pdf/featureCounts_assignment_plot-cnt.pdf",
                 "multiqc/multiqc_plots/pdf/featureCounts_assignment_plot-pct.pdf",
+                "multiqc/multiqc_plots/pdf/isoform_usage_pca_star_salmon_plot.pdf",
                 "multiqc/multiqc_plots/pdf/rseqc_junction_saturation_plot_All_Junctions.pdf",
                 "multiqc/multiqc_plots/pdf/rseqc_junction_saturation_plot_Known_Junctions.pdf",
                 "multiqc/multiqc_plots/pdf/rseqc_junction_saturation_plot_Novel_Junctions.pdf",
@@ -531,6 +536,7 @@
                 "multiqc/multiqc_plots/png/differential_splicing_table.png",
                 "multiqc/multiqc_plots/png/featureCounts_assignment_plot-cnt.png",
                 "multiqc/multiqc_plots/png/featureCounts_assignment_plot-pct.png",
+                "multiqc/multiqc_plots/png/isoform_usage_pca_star_salmon_plot.png",
                 "multiqc/multiqc_plots/png/rseqc_junction_saturation_plot_All_Junctions.png",
                 "multiqc/multiqc_plots/png/rseqc_junction_saturation_plot_Known_Junctions.png",
                 "multiqc/multiqc_plots/png/rseqc_junction_saturation_plot_Novel_Junctions.png",
@@ -556,6 +562,7 @@
                 "multiqc/multiqc_plots/svg/differential_splicing_table.svg",
                 "multiqc/multiqc_plots/svg/featureCounts_assignment_plot-cnt.svg",
                 "multiqc/multiqc_plots/svg/featureCounts_assignment_plot-pct.svg",
+                "multiqc/multiqc_plots/svg/isoform_usage_pca_star_salmon_plot.svg",
                 "multiqc/multiqc_plots/svg/rseqc_junction_saturation_plot_All_Junctions.svg",
                 "multiqc/multiqc_plots/svg/rseqc_junction_saturation_plot_Known_Junctions.svg",
                 "multiqc/multiqc_plots/svg/rseqc_junction_saturation_plot_Novel_Junctions.svg",
@@ -694,6 +701,9 @@
                 "star_salmon/featurecounts/ERR204916.featureCounts.tsv",
                 "star_salmon/featurecounts/ERR204916.featureCounts.tsv.summary",
                 "star_salmon/featurecounts/genes_chrX.saf",
+                "star_salmon/isoform_usage_pca",
+                "star_salmon/isoform_usage_pca/star_salmon.isoform_usage_pca.tsv",
+                "star_salmon/isoform_usage_pca/star_salmon.isoform_usage_pca_variance.tsv",
                 "star_salmon/rmats",
                 "star_salmon/rmats/GBR-YRI_paired",
                 "star_salmon/rmats/GBR-YRI_paired.log",
@@ -1071,10 +1081,10 @@
                 "ERR204916_sorted.bam": "d04f778c726310a919eb676fe3432716"
             }
         ],
-        "timestamp": "2026-12-01T16:50:45.115512961",
+        "timestamp": "2026-12-02T13:07:57.462263091",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "26.10.6"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     }
 }
