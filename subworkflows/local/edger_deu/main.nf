@@ -13,7 +13,7 @@ workflow EDGER_DEU {
     gtf                // channel: path(gtf)
     ch_genome_bam      // channel: [ val(meta), path(bam) ]
     ch_contrastsheet   // channel: [ contrast:, treatment:, control:, blocking: (when set) ], the parsed contrasts
-    blocking_values    // map: sample -> column -> value, the blocking variables of the contrasts
+    ch_design          // channel: path(design.csv), the condition and blocking variables of each sample
     ch_gene_annotation // channel: [ val(meta), path(tsv) ], the gene annotation table, as a value channel
 
     main:
@@ -64,12 +64,8 @@ workflow EDGER_DEU {
             return suffixes[0]
         }
 
-    def blocking_columns = blocking_values.values().collectMany { values -> values.keySet() }.unique()
-    ch_edger_samplesheet = ch_genome_bam
-        .collectFile(name: 'edger_samplesheet.csv', seed: (['sample', 'condition'] + blocking_columns).join(','), newLine: true, sort: true) { meta, _bam ->
-            ([meta.id, meta.condition] + blocking_columns.collect { column -> blocking_values[meta.id][column] }).join(',')
-        }
-        .map { samplesheet -> [[id: 'edger_exon'], samplesheet] }
+    ch_edger_samplesheet = ch_design
+        .map { design -> [[id: 'edger_exon'], design] }
 
     //
     // MODULE: EDGER_DIFFSPLICE
