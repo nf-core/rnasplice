@@ -232,7 +232,10 @@ nextflow_process {
                     [ [ kind:'psi_pca_variance', route:'Salmon', id:'' ], 'psi_pca_salmon_variance.tsv' ],
                     [ [ kind:'psi_pca'         , route:'STAR'  , id:'' ], 'psi_pca_star.tsv'            ],
                     [ [ kind:'psi_pca_variance', route:'STAR'  , id:'' ], 'psi_pca_star_variance.tsv'   ],
+                    [ [ kind:'psi_pca_loadings', route:'Salmon', id:'' ], 'psi_pca_salmon_loadings.tsv' ],
+                    [ [ kind:'psi_pca_loadings', route:'STAR'  , id:'' ], 'psi_pca_star_loadings.tsv'   ],
                     [ [ kind:'samplesheet'     , route:''      , id:'' ], 'sample_conditions_pca.csv'   ],
+                    [ [ kind:'gene_annotation' , route:''      , id:'' ], 'gene_annotation.tsv'         ],
                 ]
                 input[0] = [
                     [ id:'splicing_summary' ],
@@ -245,8 +248,9 @@ nextflow_process {
         }
 
         then {
-            // The only section, so the output is the file itself
-            def pca = path(process.out.sections[0][1]).json
+            def sections = { name -> path(process.out.sections[0][1].find { section -> section.toString().endsWith("/${name}_mqc.json") }).json }
+            def pca = sections('suppa_psi_pca')
+            def top = sections('suppa_psi_pca_loadings')
             assert process.success
             assertAll(
                 { assert pca.parent_id == 'splicing_suppa2' },
@@ -264,7 +268,17 @@ nextflow_process {
                 { assert pca.data[0].S3.color == '#56B4E9' },
                 { assert pca.data[0].S4 == [x: 0.45, y: -0.02, color: '#999999', group: 'no condition'] },
                 // The Salmon table lists S3 first, and S3 keeps the colour of its condition
-                { assert pca.data[1].S3.color == '#56B4E9' }
+                { assert pca.data[1].S3.color == '#56B4E9' },
+                // Top events: the first 10 of STAR, then Salmon, as ranked
+                { assert top.parent_id == 'splicing_suppa2' },
+                { assert top.plot_type == 'table' },
+                { assert top.data.keySet() as List == (1..10).collect { rank -> "STAR + Salmon #${rank}".toString() } + [ 'Salmon #1', 'Salmon #2' ] },
+                // Pooled genes are split and named; an event type the config lacks keeps its code
+                { assert top.data['STAR + Salmon #1'].gene == 'GENE1, GENE2' },
+                { assert top.data['STAR + Salmon #1'].event_type == 'Skipped exon' },
+                { assert top.data['STAR + Salmon #3'].event_type == 'XX' },
+                { assert top.data['Salmon #1'] == [gene: 'G5', event_type: "Alternative 3' splice site", event_id: 'G5;A3:chr2:500-600:500-700:+', pc1: 40.0, pc2: 98.0, pc1_pc2: 54.5] },
+                { assert top.description.startsWith('The 10 events') }
             )
         }
 

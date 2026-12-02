@@ -343,7 +343,7 @@ def suppa_psi(run, label, path):
         run.psi[label["route"]] = psi.where(psi >= 0)
 
 
-@parses("psi_pca", "psi_pca_variance")
+@parses("psi_pca", "psi_pca_variance", "psi_pca_loadings")
 def psi_pca(run, label, path):
     table = read_table(path)
     run.psi_pca[label["route"]][label["kind"]] = table
@@ -797,6 +797,33 @@ def write_psi_pca(section, run, calls, counts):
     )
 
 
+def write_psi_pca_loadings(section, run, calls, counts):
+    routes = [
+        route for route in ROUTES if "psi_pca_loadings" in run.psi_pca.get(route, {})
+    ]
+    data = {}
+    for route in routes:
+        loadings = run.psi_pca[route]["psi_pca_loadings"]
+        for row in loadings.head(LIMITS["psi_pca_top_events"]).itertuples(index=False):
+            row = dict(zip(loadings.columns, row))
+            # SUPPA2 pools overlapping genes as '<gene>_and_<gene>'
+            genes = [
+                run.genes.name(run.genes.key(gene))
+                for gene in str(row["Gene"]).split("_and_")
+            ]
+            event_type = row["Event type"]
+            data[f"{CONFIG['routes'][route]} #{row['Rank']}"] = {
+                "gene": ", ".join(genes),
+                "event_type": CONFIG["suppa_event_types"].get(event_type, [event_type])[0],
+                "event_id": row["Event ID"],
+                "pc1": float(row["Contribution to PC1 (%)"]),
+                "pc2": float(row["Contribution to PC2 (%)"]),
+                "pc1_pc2": float(row["Contribution to PC1 and PC2 (%)"]),
+            }
+    if data:
+        emit(section, data, headers=SECTIONS[section]["headers"])
+
+
 def overview(calls):
     """Tested and significant features of each analysis, route, unit and contrast, with the median effect size of the significant ones."""
     counts = (
@@ -1138,6 +1165,7 @@ def write_pvalues(section, run, calls, counts):
 WRITERS = {
     "splicing_design_check": write_design_check,
     "suppa_psi_pca": write_psi_pca,
+    "suppa_psi_pca_loadings": write_psi_pca_loadings,
     "suppa_psi_concordance": write_concordance,
     "differential_splicing": write_differential,
     "leafcutter_cluster_test_outcomes": write_leafcutter,

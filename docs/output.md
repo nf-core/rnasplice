@@ -288,6 +288,7 @@ The Splicing section has these parts, in this order:
 The SUPPA2 section has these parts:
 
 - PSI PCA: the first two principal components of the PSI of the local events, computed as in [psichomics](https://bioconductor.org/packages/psichomics), coloured by condition, with a tab per quantification route. `--skip_psi_pca` turns it off.
+- PSI PCA: Top Events: the 10 events with the largest contribution to PC1 and PC2 in each route, with their gene and event type.
 - PSI Concordance: how closely the PSI values of each pair of samples agree. Samples of the same condition should agree most.
 - Significant Events: the significant local events of each contrast by event type and by whether the PSI is higher or lower in the treatment, with a second tab of the percentage of the tested events of each type for the types with at least 10 significant events.
 

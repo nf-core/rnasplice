@@ -32,12 +32,14 @@ report_section_order:
     order: 4
   suppa_psi_pca:
     order: 5
-  suppa_psi_concordance:
+  suppa_psi_pca_loadings:
     order: 6
-  suppa_significant_events:
+  suppa_psi_concordance:
     order: 7
-  leafcutter_cluster_test_outcomes:
+  suppa_significant_events:
     order: 8
+  leafcutter_cluster_test_outcomes:
+    order: 9
 
 export_plots: true
 disable_version_detection: true

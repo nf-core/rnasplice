@@ -53,6 +53,7 @@ limits:
   p_min_features: 100
   psi_concordance_min_events: 50
   psi_concordance_few_events: 200
+  psi_pca_top_events: 10
   suppa_type_min_significant: 10
   agreement_max_genes: 100
 
@@ -174,6 +175,7 @@ kinds:
   suppa_psi: { name: SUPPA2 PSI }
   psi_pca: { name: SUPPA2 PSI PCA }
   psi_pca_variance: { name: SUPPA2 PSI PCA variance }
+  psi_pca_loadings: { name: SUPPA2 PSI PCA loadings }
   leafcutter_numers: { name: LeafCutter intron counts, analysis: LeafCutter }
   leafcutter_strands: { name: LeafCutter junction strands }
   stager: { name: DEXSeq DTU + stageR, analysis: DRIMSeq }
@@ -464,7 +466,7 @@ sections:
     section_name: PSI PCA
     parent: suppa2
     plot_type: scatter
-    description: "Principal components of the PSI of the SUPPA2 local events ({events}), computed as in psichomics. Points are coloured by condition."
+    description: "Principal components of the PSI of the SUPPA2 local events ({events}), computed as in psichomics. The PCA places all samples on shared axes of PSI variation, with the share of variance of each axis; PSI Concordance, below, compares the samples in pairs. Points are coloured by condition."
     helptext: |-
       PSI (percent spliced in) is the share of an event's expression that comes from its
       alternative form, between 0 and 1. The PCA follows psichomics
@@ -477,12 +479,53 @@ sections:
       2. Events with missing PSI in more than `--psi_pca_missing_fraction` of the samples
          (5% by default, rounded) are left out, and the missing values of the others are
          replaced with the median PSI of the event.
-      3. The PSI is centred, not scaled.
+      3. All the remaining events enter the PCA, with the PSI centred, not scaled.
+
+      PSI Concordance summarises each pair of samples with one correlation, over the events
+      with a mean PSI between 0.05 and 0.95. The PCA instead decomposes the variation of
+      all samples together: each component is a weighted combination of events, and its
+      loadings give the contribution of each event to it.
+
+      SUPPA2 defines several events per gene over overlapping sets of its transcripts, so
+      the PSI of events of the same gene can be correlated, and a gene with more events
+      weighs more in the PCA. As in psichomics, all events are kept.
 
       Each tab is one quantification route. The coordinates, the variance of each
-      component and the contribution of each event to PC1 and PC2 are published with the
-      SUPPA2 results.
+      component and the contribution of each event to PC1 and PC2, with its gene and event
+      type, are published with the SUPPA2 results; PSI PCA: Top Events lists the events
+      with the largest contribution.
     pconfig: { id: suppa_psi_pca_plot, title: "SUPPA2: PSI PCA", showlegend: true, xsuffix: "", ysuffix: "" }
+
+  suppa_psi_pca_loadings:
+    section_name: "PSI PCA: Top Events"
+    parent: suppa2
+    plot_type: table
+    description: "The {psi_pca_top_events} events with the largest contribution to PC1 and PC2 of the PSI PCA in each quantification route, as psichomics `calculateLoadingsContribution` computes it. The table of every event is published with the SUPPA2 results."
+    helptext: |-
+      The contribution of an event to a component is the share of the component's variance
+      that comes from the event, from its loading: the squared loading, in percent. The
+      contribution to PC1 and PC2 together weighs the two by the variance each explains.
+      Events are ranked by it, as in psichomics.
+
+      The gene is the gene of the SUPPA2 event, by name where the annotation has one;
+      events of overlapping genes that SUPPA2 pools list each gene. The event types are
+      those of SUPPA2 `generateEvents`.
+    pconfig:
+      {
+        id: suppa_psi_pca_loadings_table,
+        title: "SUPPA2: PSI PCA top events",
+        namespace: PSI PCA,
+        col1_header: Route and rank,
+        sort_rows: false,
+      }
+    headers:
+      gene: { title: Gene, scale: false }
+      event_type: { title: Event type, scale: false }
+      event_id: { title: Event ID, description: SUPPA2 event ID, scale: false, hidden: true }
+      pc1: { title: PC1 (%), description: Contribution to PC1, format: "{:,.1f}", min: 0, scale: Blues }
+      pc2: { title: PC2 (%), description: Contribution to PC2, format: "{:,.1f}", min: 0, scale: Blues }
+      pc1_pc2:
+        { title: PC1 and PC2 (%), description: Contribution to PC1 and PC2, format: "{:,.1f}", min: 0, scale: Purples }
 
   suppa_psi_concordance:
     section_name: PSI Concordance

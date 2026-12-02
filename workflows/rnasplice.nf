@@ -769,6 +769,7 @@ workflow RNASPLICE {
         ch_splicing_results = ch_splicing_results
             .mix(SUPPA2QC.out.pca.map { meta, tsv -> [[kind: 'psi_pca', route: meta.route, id: ''], tsv] })
             .mix(SUPPA2QC.out.variance.map { meta, tsv -> [[kind: 'psi_pca_variance', route: meta.route, id: ''], tsv] })
+            .mix(SUPPA2QC.out.loadings.map { meta, tsv -> [[kind: 'psi_pca_loadings', route: meta.route, id: ''], tsv] })
     }
 
     // The sheets give the conditions of each contrast for the design check, and the gene
