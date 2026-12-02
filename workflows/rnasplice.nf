@@ -742,9 +742,9 @@ workflow RNASPLICE {
         // The Salmon directories of all the samples, sorted so that the task hash does not
         // depend on the order the quantifications finished in. The module picks the samples
         // of each contrast
-        ch_isa_samples = ch_samplesheet_file
+        ch_isa_samples = ch_design
             .combine(ch_salmon_results.toSortedList { a, b -> a[0].id <=> b[0].id }.map { results -> [results.collect { _meta, dir -> dir }] })
-            .map { samplesheet, dirs -> [[id: 'samples'], samplesheet, dirs] }
+            .map { design, dirs -> [[id: 'samples'], design, dirs] }
             .first()
 
         ISOFORMSWITCHANALYZER(
