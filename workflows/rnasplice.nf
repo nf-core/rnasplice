@@ -74,7 +74,7 @@ workflow RNASPLICE {
     ch_samplesheet_file // channel: file(samplesheet), for the processes that read it
     ch_contrastsheet // channel: [ contrast, treatment, control ], the parsed contrasts
     ch_contrastsheet_file // channel: file(contrastsheet), for the processes that read it
-    blocking_values // map: sample -> column -> value, the blocking variables of the contrasts
+    ch_design // channel: path(design.csv), the condition and blocking variables of each sample
     input_routes // map: how each part of the pipeline gets its input, see `getInputRoutes`
     ch_fasta // channel: path of genome fasta
     ch_fai // channel: [ val(meta), path(fai) ], the genome fasta index
@@ -418,7 +418,7 @@ workflow RNASPLICE {
                 ch_genome_bam,
                 ch_dexseq_gff,
                 params.gff_dexseq as boolean,
-                ch_samplesheet_file,
+                ch_design,
                 ch_contrastsheet,
                 ch_gene_annotation,
             )
@@ -433,7 +433,7 @@ workflow RNASPLICE {
                 ch_gtf,
                 ch_genome_bam,
                 ch_contrastsheet,
-                blocking_values,
+                ch_design,
                 ch_gene_annotation,
             )
             ch_splicing_results = ch_splicing_results
@@ -587,7 +587,7 @@ workflow RNASPLICE {
             DRIMSEQ_DEXSEQ_DTU_STAR_SALMON(
                 QUANT_TXIMPORT_STAR_SALMON.out.merged_transcript_rds.map { _meta, rds -> rds },
                 QUANT_TXIMPORT_STAR_SALMON.out.tx2gene.map { _meta, tx2gene -> tx2gene },
-                ch_samplesheet_file,
+                ch_design,
                 ch_contrastsheet,
                 ch_gene_annotation,
                 params.stager_alpha,
@@ -676,7 +676,7 @@ workflow RNASPLICE {
             DRIMSEQ_DEXSEQ_DTU_SALMON(
                 QUANT_TXIMPORT_SALMON.out.merged_transcript_rds.map { _meta, rds -> rds },
                 QUANT_TXIMPORT_SALMON.out.tx2gene.map { _meta, tx2gene -> tx2gene },
-                ch_samplesheet_file,
+                ch_design,
                 ch_contrastsheet,
                 ch_gene_annotation,
                 params.stager_alpha,

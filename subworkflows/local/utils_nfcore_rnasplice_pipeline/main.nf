@@ -125,7 +125,9 @@ workflow PIPELINE_INITIALISATION {
     // Fails early with a clear error when the contrasts file does not exist
     file(contrasts, checkIfExists: true)
 
-    def contrast_metas = readContrastMetas(contrasts)
+    // Every column of the contrastsheet is a meta field, so a row comes back as a
+    // single element list holding the meta map, not as the map itself
+    def contrast_metas = samplesheetToList(contrasts, "${projectDir}/assets/schema_contrasts.json").collect { row -> row[0] }
 
     if (contrast_metas.any { meta -> isLegacyContrastRow(meta) }) {
         log.warn("The contrastsheet columns 'contrast', 'treatment' and 'control' are deprecated and will be removed in a future release. Please use 'id', 'target' and 'reference' instead, together with a 'variable' column set to 'condition'. The columns map as contrast -> id, treatment -> target and control -> reference")
@@ -141,31 +143,37 @@ workflow PIPELINE_INITIALISATION {
         log.warn("The contrastsheet 'blocking' column is used by DEXSeq DEU (--dexseq_exon), DEXSeq DTU (--dexseq_dtu) and edgeR DEU (--edger_exon) only, the other methods ignore it")
     }
 
-    // Checked here so that a bad design stops the pipeline before any process runs, and the
-    // contrast rows leave with the variables the methods can fit. The header is read from
-    // the file, as the parsed samplesheet keeps only the columns of its schema
+    // The design file holds the condition and the blocking variables of every sample, with
+    // the values cleaned once, and is what the methods read in place of the samplesheet. The
+    // design is checked here so that a bad one stops the pipeline before any process runs,
+    // and the contrast rows leave with the variables the methods can fit. The samplesheet is
+    // read from the file, as the parsed samplesheet keeps only the columns of its schema
+    def csv_rows = file(input).splitCsv(header: true, quote: '"')
+    def samplesheet_columns = csv_rows ? csv_rows[0].keySet().toList() : []
     def blocked_contrasts = contrast_rows.findAll { row -> row.blocking }
-    if (blocked_contrasts) {
-        def csv_rows = file(input).splitCsv(header: true, quote: '"')
-        def samplesheet_columns = csv_rows ? csv_rows[0].keySet().toList() : []
-        blocked_contrasts.each { row ->
-            def missing_columns = row.blocking.tokenize(';') - samplesheet_columns
-            if (missing_columns) {
-                error("Contrast '${row.contrast}': blocking columns missing from the samplesheet: ${missing_columns.join(', ')}")
-            }
-        }
-
-        def rows_by_sample = readSampleRows(csv_rows, blocked_contrasts.collectMany { row -> row.blocking.tokenize(';') }.unique())
-        contrast_rows = contrast_rows.collect { row ->
-            if (!row.blocking) {
-                return row
-            }
-            def sample_rows = rows_by_sample.values().findAll { sample_row -> sample_row.condition in [row.treatment, row.control] }
-            def kept = resolveBlockingVariables(row.contrast, row.blocking, sample_rows)
-            def resolved = row.findAll { key, _value -> key != 'blocking' }
-            return kept ? resolved + [blocking: kept.join(';')] : resolved
+    blocked_contrasts.each { row ->
+        def missing_columns = row.blocking.tokenize(';') - samplesheet_columns
+        if (missing_columns) {
+            error("Contrast '${row.contrast}': blocking columns missing from the samplesheet: ${missing_columns.join(', ')}")
         }
     }
+
+    def rows_by_sample = readSampleRows(csv_rows, blocked_contrasts.collectMany { row -> row.blocking.tokenize(';') }.unique())
+    contrast_rows = contrast_rows.collect { row ->
+        if (!row.blocking) {
+            return row
+        }
+        def sample_rows = rows_by_sample.values().findAll { sample_row -> sample_row.condition in [row.treatment, row.control] }
+        def kept = resolveBlockingVariables(row.contrast, row.blocking, sample_rows)
+        def resolved = row.findAll { key, _value -> key != 'blocking' }
+        return kept ? resolved + [blocking: kept.join(';')] : resolved
+    }
+
+    def design_columns = ['sample', 'condition'] + contrast_rows.collectMany { row -> row.blocking ? row.blocking.tokenize(';') : [] }.unique()
+    ch_design = channel
+        .fromList(rows_by_sample.collect { sample, sample_row -> design_columns.collect { column -> column == 'sample' ? sample : sample_row[column] } })
+        .collectFile(name: 'design.csv', seed: design_columns.join(','), newLine: true, sort: true) { row -> row.join(',') }
+        .first()
 
     ch_contrastsheet = channel.fromList(contrast_rows)
 
@@ -180,6 +188,7 @@ workflow PIPELINE_INITIALISATION {
 
     emit:
     contrastsheet      = ch_contrastsheet                                    // channel: [ contrast, treatment, control, blocking (when set) ]
+    design             = ch_design                                           // channel: path(design.csv), with a sample, condition and blocking column per sample
     contrastsheet_file = ch_contrastsheet_file                               // channel: path(contrastsheet.csv), with the contrast, treatment, control header
 }
 
@@ -459,32 +468,6 @@ def validateInputSamplesheet(runs) {
 
     def first_run = runs[0]
     return [ first_run.meta, fastqs.flatten(), first_run.genome_bam, first_run.transcriptome_bam, first_run.salmon_results ]
-}
-
-//
-// The meta maps of the contrastsheet rows. Every column of the sheet is a meta field, so
-// samplesheetToList returns each row as a single element list holding the meta map
-//
-def readContrastMetas(contrasts) {
-    return samplesheetToList(contrasts, "${projectDir}/assets/schema_contrasts.json").collect { row -> row[0] }
-}
-
-//
-// The blocking variables of the samples: sample id -> column -> value, for the columns named
-// by the contrastsheet, as normaliseBlockingValue gives them. Empty when no contrast sets
-// blocking. PIPELINE_INITIALISATION has already checked the designs by then, so the
-// methods read these values from a plain map rather than from the samplesheet again
-//
-def getBlockingValues(contrasts, input) {
-    def columns = readContrastMetas(contrasts)
-        .collectMany { meta -> normaliseContrastRow(meta).blocking?.tokenize(';') ?: [] }
-        .unique()
-    if (!columns) {
-        return [:]
-    }
-    return readSampleRows(file(input).splitCsv(header: true, quote: '"'), columns).collectEntries { sample, sample_row ->
-        [sample, columns.collectEntries { column -> [column, sample_row[column]] }]
-    }
 }
 
 //
