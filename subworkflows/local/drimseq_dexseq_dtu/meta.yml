@@ -28,11 +28,12 @@ input:
         The transcript to gene table the counts were made with, with transcript IDs in the first
         column. Transcripts missing from it are left out before filtering
       pattern: "*.tx2gene.tsv"
-  - samplesheet:
+  - design:
       type: file
       description: |
-        The input channel containing the samplesheet, which assigns each sample to a condition
-        Structure: [ path(samplesheet) ]
+        The input channel containing the design file, which assigns each sample to a condition
+        and holds its blocking variables, with the values cleaned by `PIPELINE_INITIALISATION`
+        Structure: [ path(design) ]
       pattern: "*.csv"
   - ch_contrastsheet:
       type: map

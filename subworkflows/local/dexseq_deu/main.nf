@@ -13,7 +13,7 @@ workflow DEXSEQ_DEU {
     ch_genome_bam // bam channel
     ch_dexseq_gff // path dexseq gff, empty when `skip_annotation` is false
     skip_annotation // boolean: true when a DEXSeq annotation is supplied in `ch_dexseq_gff`
-    ch_samplesheet // channel.fromPath(params.input)
+    ch_design // channel: path(design.csv), the condition and blocking variables of each sample
     ch_contrastsheet // channel: [ contrast:, treatment:, control:, blocking: (when set) ]
     ch_gene_annotation // channel: [ val(meta), path(tsv) ], the gene annotation table, as a value channel
 
@@ -58,7 +58,7 @@ workflow DEXSEQ_DEU {
     // `collect()` follows task completion order and `collect(sort: true)` sorts by the full
     // work directory path, neither of which is stable across runs. `DEXSEQ_EXON` itself does
     // not depend on this order: it builds the count file paths from the `sample` column of
-    // the samplesheet
+    // the design file
     ch_dexseq_clean_txt = DEXSEQ_COUNT.out.counts
         .map { _meta, txt -> txt }
         .toSortedList { txt_a, txt_b -> txt_a.name <=> txt_b.name }
@@ -66,13 +66,13 @@ workflow DEXSEQ_DEU {
     // `DEXSEQ_EXON` runs once per contrast, with the contrast name as its id and, when
     // set, its blocking variables, which `ext.args` passes to the module
     ch_dexseq_exon_input = ch_contrastsheet
-        .combine(ch_samplesheet)
+        .combine(ch_design)
         .combine(ch_dexseq_clean_txt.map { txts -> [txts] })
         .combine(ch_dexseq_gff)
-        .multiMap { row, samplesheet, txts, gff_meta, gff ->
+        .multiMap { row, design, txts, gff_meta, gff ->
             def meta = row.blocking ? [id: row.contrast, blocking: row.blocking] : [id: row.contrast]
             contrast: [meta, 'condition', row.control, row.treatment]
-            counts: [meta, samplesheet, txts]
+            counts: [meta, design, txts]
             gff: [gff_meta, gff]
         }
 

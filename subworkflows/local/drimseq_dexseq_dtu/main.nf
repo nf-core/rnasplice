@@ -12,7 +12,7 @@ workflow DRIMSEQ_DEXSEQ_DTU {
     take:
     se // path: tximport transcript SummarizedExperiment
     tx2gene // path: transcript to gene table the counts were made with
-    samplesheet // path: /path/to/samplesheet.csv
+    design // path: /path/to/design.csv, the condition and blocking variables of each sample
     ch_contrastsheet // channel: [ contrast:, treatment:, control:, blocking: (when set) ]
     ch_gene_annotation // channel: [ val(meta), path(tsv) ], the gene annotation table, as a value channel
     stager_alpha // float: target overall false discovery rate of stageR
@@ -34,15 +34,15 @@ workflow DRIMSEQ_DEXSEQ_DTU {
 
     // `DEXSEQ_DTU` runs once per contrast, with the contrast name as its id and, when
     // set, its blocking variables, which `ext.args` passes to the module. DRIMSeq
-    // filters features, not samples, so the samplesheet still describes every column of
+    // filters features, not samples, so the design file still describes every column of
     // the filtered count table
     ch_dexseq_dtu_input = ch_contrastsheet
-        .combine(samplesheet)
+        .combine(design)
         .combine(DRIMSEQ_DMFILTER.out.drimseq_counts_tsv)
-        .multiMap { row, samplesheet_csv, counts_tsv ->
+        .multiMap { row, design_csv, counts_tsv ->
             def meta = row.blocking ? [id: row.contrast, blocking: row.blocking] : [id: row.contrast]
             contrast: [meta, 'condition', row.control, row.treatment]
-            counts: [meta, samplesheet_csv, counts_tsv]
+            counts: [meta, design_csv, counts_tsv]
         }
 
     DEXSEQ_DTU(

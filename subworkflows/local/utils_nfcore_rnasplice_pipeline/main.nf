@@ -504,21 +504,24 @@ def normaliseBlockingValue(value) {
 //
 // The samplesheet row of each sample, by sample id, with the condition and the given
 // columns, from the rows of the samplesheet file, as the parsed samplesheet keeps only the
-// columns of its schema. The runs of a sample must agree on these values, and two values of
-// a column must not differ only in what normaliseBlockingValue replaces or in surrounding
-// whitespace, as methods that read the samplesheet itself would count them as two levels
+// columns of its schema. The runs of a sample must agree on these values. Two values of a
+// column must not differ only in what normaliseBlockingValue replaces inside them, as
+// cleaning would merge what may be different batches into one. A condition cannot hold a
+// comma or a quote, which the design file would not quote
 //
 def readSampleRows(csv_rows, columns) {
     def rows_by_sample = [:]
     def values = ['condition'] + columns
     def raw_values = columns.collectEntries { column -> [column, [:].withDefault { [] as Set }] }
     csv_rows.each { row ->
+        if ((row.condition ?: '') =~ /[,"]/) {
+            error("Sample '${row.sample}': the condition '${row.condition}' contains a comma or a quote, which the design file cannot hold")
+        }
         def sample_row = values.collectEntries { column ->
-            def raw = row[column]?.toString()
-            def value = raw?.trim()
+            def value = row[column]?.toString()?.trim()
             def normalised = column == 'condition' ? value : normaliseBlockingValue(value)
             if (column != 'condition' && normalised) {
-                raw_values[column][normalised] << raw
+                raw_values[column][normalised] << value
             }
             [column, normalised]
         }
@@ -530,7 +533,7 @@ def readSampleRows(csv_rows, columns) {
     raw_values.each { column, by_normalised ->
         by_normalised.each { normalised, raws ->
             if (raws.size() > 1) {
-                error("Blocking column '${column}' has the values ${raws.sort().collect { raw -> "'${raw}'" }.join(', ')}, which differ only in commas, whitespace or quotes and are one value ('${normalised}') to the methods. Give them different names")
+                error("Blocking column '${column}' has the values ${raws.sort().collect { raw -> "'${raw}'" }.join(', ')}, which differ only in commas, whitespace or quotes and would become one value ('${normalised}'). Give them different names")
             }
         }
     }

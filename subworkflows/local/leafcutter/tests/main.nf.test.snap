@@ -122,11 +122,7 @@
             ],
             [
                 [
-                    {
-                        "id": "GBR-YRI",
-                        "treatment": "GBR",
-                        "control": "YRI"
-                    },
+                    "GBR-YRI",
                     "GBR-YRI_groups.txt:md5,ead936431ff4d82510ba173726592453"
                 ]
             ],
@@ -159,7 +155,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-26T19:49:46.780809652",
+        "timestamp": "2026-12-02T10:03:45.127766697",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"
@@ -410,16 +406,12 @@
         "content": [
             [
                 [
-                    {
-                        "id": "GBR-YRI",
-                        "treatment": "GBR",
-                        "control": "YRI"
-                    },
+                    "GBR-YRI",
                     "GBR-YRI_groups.txt:md5,459ed90fa19d306d3b1c0ea141383539"
                 ]
             ]
         ],
-        "timestamp": "2026-11-26T19:50:02.9059659",
+        "timestamp": "2026-12-02T10:04:06.899568945",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"
