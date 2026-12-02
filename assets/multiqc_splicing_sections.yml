@@ -172,6 +172,8 @@ kinds:
   star_log: { name: STAR log }
   dexseq_counts: { name: DEXSeq counts }
   suppa_psi: { name: SUPPA2 PSI }
+  psi_pca: { name: SUPPA2 PSI PCA }
+  psi_pca_variance: { name: SUPPA2 PSI PCA variance }
   leafcutter_numers: { name: LeafCutter intron counts, analysis: LeafCutter }
   leafcutter_strands: { name: LeafCutter junction strands }
   stager: { name: DEXSeq DTU + stageR, analysis: DRIMSeq }
@@ -229,6 +231,29 @@ kinds:
     }
 
 dexseq_counters: [_empty, _ambiguous, _ambiguous_readpair_position, _lowaqual, _notaligned]
+
+# Colours of the conditions in the PCA: Okabe-Ito without black and grey, then Paul Tol's
+# muted palette
+condition_colours:
+  [
+    "#E69F00",
+    "#56B4E9",
+    "#009E73",
+    "#F0E442",
+    "#0072B2",
+    "#D55E00",
+    "#CC79A7",
+    "#332288",
+    "#88CCEE",
+    "#44AA99",
+    "#117733",
+    "#999933",
+    "#DDCC77",
+    "#CC6677",
+    "#882255",
+    "#AA4499",
+  ]
+unknown_condition_colour: "#999999"
 
 # SUPPA2 event types, with the colours of their higher and lower in treatment bars
 suppa_event_types:
@@ -434,6 +459,29 @@ sections:
       evidence_dtu_3: DEXSeq + stageR OFDR about 10% vs 5% target at 3 per group (Love et al. 2018)
       details_cannot: "Cannot run: {items}."
       details_below: "Runs below documented guidance: {items}."
+
+  suppa_psi_pca:
+    section_name: PSI PCA
+    parent: suppa2
+    plot_type: scatter
+    description: "Principal components of the PSI of the SUPPA2 local events with a PSI in every sample, the most variable ones ({events}). Use it to spot outlier samples and batch effects. Samples may or may not group by condition: differential splicing often affects few events, so no grouping does not mean no differential splicing. An outlier is a prompt to look for a cause (sample swap, library quality, a batch to add to the design), not on its own a reason to exclude it."
+    helptext: |-
+      PSI (percent spliced in) is the share of an event's expression that comes from its
+      alternative form, between 0 and 1. Each event has its own PSI, so, unlike the shares
+      of the isoforms of a gene, the values of different events are not tied to sum to one.
+      PCA of PSI is the usual sample-level view of splicing, as in psichomics and MARVEL.
+
+      The PCA uses the SUPPA2 local events with a PSI in every sample, and of them the
+      ones whose PSI varies most across samples (500 by default, set with `--ntop` in the
+      `ext.args` of `SUPPA2QC`). The PSI is centred but not scaled, so events with
+      larger changes weigh more. The coordinates and the variance of each component are
+      published with the SUPPA2 results. Each tab is one quantification route.
+
+      Lowly expressed events have noisy PSI, which can drive the most variable set, so a
+      sample apart from the others may reflect depth or library quality as much as
+      splicing; the QC sections above help tell them apart. SUPPA2 leaves out events below
+      `--psiperevent_total_filter` TPM, which also applies to its differential analysis.
+    pconfig: { id: suppa_psi_pca_plot, title: "SUPPA2: PSI PCA", showlegend: true, xsuffix: "", ysuffix: "" }
 
   suppa_psi_concordance:
     section_name: PSI Concordance

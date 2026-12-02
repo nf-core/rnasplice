@@ -1,0 +1,113 @@
+{
+    "suppa2 psi - four samples": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "star_salmon",
+                            "route": "STAR"
+                        },
+                        "star_salmon.psi_pca.tsv:md5,1f3e5f75960808a6ee93df5edd64fbb8"
+                    ]
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "star_salmon",
+                            "route": "STAR"
+                        },
+                        "star_salmon.psi_pca_variance.tsv:md5,9b1631bf73fb363727e013e1d66e1264"
+                    ]
+                ],
+                "2": [
+                    "versions.yml:md5,e981b8716e4d5786dcb025b420bd9721"
+                ],
+                "pca": [
+                    [
+                        {
+                            "id": "star_salmon",
+                            "route": "STAR"
+                        },
+                        "star_salmon.psi_pca.tsv:md5,1f3e5f75960808a6ee93df5edd64fbb8"
+                    ]
+                ],
+                "variance": [
+                    [
+                        {
+                            "id": "star_salmon",
+                            "route": "STAR"
+                        },
+                        "star_salmon.psi_pca_variance.tsv:md5,9b1631bf73fb363727e013e1d66e1264"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,e981b8716e4d5786dcb025b420bd9721"
+                ]
+            },
+            {
+                "versions": [
+                    "versions.yml:md5,e981b8716e4d5786dcb025b420bd9721"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-02T16:23:11.567154764",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "suppa2 psi - four samples - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "star_salmon",
+                            "route": "STAR"
+                        },
+                        "star_salmon.psi_pca.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "star_salmon",
+                            "route": "STAR"
+                        },
+                        "star_salmon.psi_pca_variance.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "2": [
+                    "versions.yml:md5,e981b8716e4d5786dcb025b420bd9721"
+                ],
+                "pca": [
+                    [
+                        {
+                            "id": "star_salmon",
+                            "route": "STAR"
+                        },
+                        "star_salmon.psi_pca.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "variance": [
+                    [
+                        {
+                            "id": "star_salmon",
+                            "route": "STAR"
+                        },
+                        "star_salmon.psi_pca_variance.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,e981b8716e4d5786dcb025b420bd9721"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-02T16:23:28.333542194",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}

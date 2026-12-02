@@ -1,0 +1,105 @@
+name: "suppa2qc"
+description: PCA of the PSI of SUPPA2 events across samples, over the events with a PSI in every sample and the most variable PSI
+keywords:
+  - psi
+  - pca
+  - splicing
+  - suppa
+tools:
+  - "r-base":
+      description: "R is a free software environment for statistical computing and graphics. The module runs a base R script, with `prcomp` for the PCA."
+      homepage: "https://www.r-project.org/"
+      documentation: "https://cran.r-project.org/manuals.html"
+      tool_dev_url: "https://svn.r-project.org/R/"
+      licence: ["GPL-2.0-or-later"]
+      identifier: biotools:r
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing route information
+          e.g. `[ id:'star_salmon', route:'STAR' ]`
+    - psi:
+        type: file
+        description: |
+          SUPPA2 PSI matrix of every sample, as `psiPerEvent` writes it: a header with
+          one field less than the rows, whose first field is the event ID. `nan` and
+          negative values are missing PSI
+        pattern: "*.{psi,tsv,txt}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3475" # TSV
+
+output:
+  pca:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing route information
+            e.g. `[ id:'star_salmon', route:'STAR' ]`
+      - "*.psi_pca.tsv":
+          type: file
+          description: |
+            The coordinates of each sample on the principal components. Not written
+            with fewer than 3 samples or 2 variable events
+          pattern: "*.psi_pca.tsv"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  variance:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing route information
+            e.g. `[ id:'star_salmon', route:'STAR' ]`
+      - "*.psi_pca_variance.tsv":
+          type: file
+          description: |
+            The fraction of the variance each principal component explains, and the
+            number of events the PCA used
+          pattern: "*.psi_pca_variance.tsv"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  versions:
+    - versions.yml:
+        type: file
+        description: File containing software versions
+        pattern: "versions.yml"
+        ontologies:
+          - edam: http://edamontology.org/format_3750 # YAML
+
+topics:
+  versions:
+    - versions.yml:
+        type: file
+        description: File containing software versions
+        pattern: "versions.yml"
+        ontologies:
+          - edam: http://edamontology.org/format_3750 # YAML
+authors:
+  - "@piplus2"
+maintainers:
+  - "@piplus2"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/r-base:4.6.1--6b3d11d3288917a6
+      build_id: bd-6b3d11d3288917a6_1
+      scan_id: sc-7da6319785ea2c03_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/r-base:4.6.1--38001a43f0d6b453
+      build_id: bd-38001a43f0d6b453_1
+      scan_id: sc-dd0adba6600bb3bf_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/r-base:4.6.1--79fddf0cc0e060e9
+      build_id: bd-79fddf0cc0e060e9_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/cc/cc3cf84643b37e4dc85ab403a4fe35503eeba6e0517cb89fc495557f19eb70c5/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/r-base:4.6.1--b83b961c4813e9fc
+      build_id: bd-b83b961c4813e9fc_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/c6/c6c4739a5f17c3e17862d147e171744c33b05fb30b3929cf4e50cc8de0bc84a8/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/suppa2qc/.conda-lock/linux_amd64-bd-6b3d11d3288917a6_1.txt
+    linux/arm64:
+      lock_file: modules/local/suppa2qc/.conda-lock/linux_arm64-bd-38001a43f0d6b453_1.txt

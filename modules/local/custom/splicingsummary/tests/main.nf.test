@@ -222,6 +222,52 @@ nextflow_process {
 
     }
 
+    test("PSI PCA") {
+
+        when {
+            process {
+                """
+                def results = [
+                    [ [ kind:'psi_pca'         , route:'Salmon', id:'' ], 'psi_pca_salmon.tsv'          ],
+                    [ [ kind:'psi_pca_variance', route:'Salmon', id:'' ], 'psi_pca_salmon_variance.tsv' ],
+                    [ [ kind:'psi_pca'         , route:'STAR'  , id:'' ], 'psi_pca_star.tsv'            ],
+                    [ [ kind:'psi_pca_variance', route:'STAR'  , id:'' ], 'psi_pca_star_variance.tsv'   ],
+                    [ [ kind:'samplesheet'     , route:''      , id:'' ], 'sample_conditions_pca.csv'   ],
+                ]
+                input[0] = [
+                    [ id:'splicing_summary' ],
+                    results.collect { label, _name -> label },
+                    results.collect { _label, name -> file("${moduleTestDir}/\${name}", checkIfExists: true) },
+                ]
+                input[1] = file("${projectDir}/assets/multiqc_splicing_sections.yml", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            // The only section, so the output is the file itself
+            def pca = path(process.out.sections[0][1]).json
+            assert process.success
+            assertAll(
+                { assert pca.parent_id == 'splicing_suppa2' },
+                { assert pca.plot_type == 'scatter' },
+                // One tab per route, STAR first
+                { assert pca.pconfig.data_labels*.name == ['STAR + Salmon', 'Salmon'] },
+                { assert pca.pconfig.data_labels[0].xlab == 'PC1 (90.0% of variance)' },
+                { assert pca.pconfig.data_labels[1].ylab == 'PC2 (25.0% of variance)' },
+                { assert pca.pconfig.showlegend },
+                { assert pca.description.contains('(STAR + Salmon: 3 events; Salmon: 2 events)') },
+                { assert pca.data[0].S1 == [x: -0.5, y: 0.1, color: '#E69F00', group: 'ctl"x'] },
+                { assert pca.data[1].S3.x == 0.25 },
+                // Condition names are escaped for the legend, and a sample without one is grey
+                { assert pca.data[0].S3.group == "&lt;b&gt;tr't&lt;/b&gt;" },
+                { assert pca.data[0].S3.color == '#56B4E9' },
+                { assert pca.data[0].S4 == [x: 0.45, y: -0.02, color: '#999999', group: 'unknown'] }
+            )
+        }
+
+    }
+
     test("malformed table") {
 
         when {

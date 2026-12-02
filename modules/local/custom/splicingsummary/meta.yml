@@ -23,14 +23,14 @@ input:
         description: |
           One map per result file, in the order of `results`, with the keys
           `kind` (what the file is, e.g. `dexseq_counts`, `star_log`, `suppa_events`,
-          `leafcutter_ds`, `leafcutter_strands`, `rmats_summary`, `rmats_jc`, `contrasts`, `samplesheet`,
+          `leafcutter_ds`, `leafcutter_strands`, `rmats_summary`, `rmats_jc`, `psi_pca`, `psi_pca_variance`, `contrasts`, `samplesheet`,
           `gene_annotation`), `route` (`STAR`, `Salmon` or empty) and `id` (the sample of
           a per-sample table, the contrast of a result table, or empty)
     - results:
         type: file
         description: |
           Result tables of the splicing analyses: DEXSeq count tables, STAR
-          `Log.final.out` files, SUPPA2 PSI matrices and dPSI tables, LeafCutter intron
+          `Log.final.out` files, SUPPA2 PSI matrices, dPSI tables and PSI PCA tables, LeafCutter intron
           counts, junction strand summaries and cluster significance tables, DEXSeq DEU and DTU results and gene
           q-values, edgeR exon and Simes tables, stageR adjusted p-values, the
           IsoformSwitchAnalyzeR isoform features, ASpli bin and junction cluster tables,
@@ -58,7 +58,7 @@ output:
             MultiQC custom content, each file written when its inputs are given:
             `splicing_sample_metrics` (General Statistics columns), and the sections
             under the Splicing parent section, `splicing_verdict`,
-            `splicing_design_check`, `suppa_psi_concordance`, `differential_splicing`
+            `splicing_design_check`, `suppa_psi_pca`, `suppa_psi_concordance`, `differential_splicing`
             (significant features of each analysis and contrast),
             `leafcutter_cluster_test_outcomes`, `suppa_significant_events`,
             `splicing_method_agreement` and `splicing_pvalue_histograms`

@@ -287,6 +287,7 @@ The Splicing section has these parts, in this order:
 
 The SUPPA2 section has these parts:
 
+- PSI PCA: the first two principal components of the PSI of the local events quantified in every sample, coloured by condition, with a tab per quantification route. It shows outlier samples and batch effects; samples need not group by condition, as differential splicing often affects few events. `--skip_psi_pca` turns it off.
 - PSI Concordance: how closely the PSI values of each pair of samples agree. Samples of the same condition should agree most.
 - Significant Events: the significant local events of each contrast by event type and by whether the PSI is higher or lower in the treatment, with a second tab of the percentage of the tested events of each type for the types with at least 10 significant events.
 
@@ -594,10 +595,15 @@ So the second value of `IncLevel1` above belongs to `TREATMENT_REP2`. The `role`
   - `clusterevents/per_isoform/` or `clusterevents/per_local_event/`
     - `{contrast}_*_cluster.clustvec`: Contains the events, their mean psi values per condition, and the clusters association. If an event has no associated cluster, it will be assigned to -1.
     - `{contrast}_*_cluster_scores.log`: Containing information of the clusters found.
+  - `psi_pca/`
+    - `{star_salmon,salmon}.psi_pca.tsv`: The coordinates of each sample on the principal components of the local event PSI.
+    - `{star_salmon,salmon}.psi_pca_variance.tsv`: The fraction of the variance each component explains, and the number of events the PCA used.
 
 </details>
 
 [SUPPA2](https://github.com/comprna/SUPPA) is a tool for studying splicing events at a local and transcript level. There are numerous outputs for SUPPA and these will be saved in the folder of the aligner or pseudo aligner setting used. If `--pseudo_aligner salmon` is used they will be saved in the `salmon/suppa/` folder and if `--aligner star_salmon` has been used they will be saved in the `star_salmon/suppa/` folder. The subsequent results are separated into folders depending on the stage and type of analysis. `events.*` output is saved within the `generate_events/` folder under `per_isoform/` or `per_local_event/` depending on the type of analysis (transcript level or local). PSI values `suppa_isoform.psi` and `suppa_local.psi` are saved within `psi_per_isoform/` and `psi_per_local_event/` respectively. For more details on PSI calculation please see the SUPPA [documentation](https://github.com/comprna/SUPPA#psi-calculation-for-transcripts-and-events). Split files used for differential splicing analysis (PSI and TPM files split by condition), can also be accessed as output in the following folders - `split_files/per_isoform/` or `split_files/per_local_event/` and `split_files/tpms/`. Output from differential splicing analysis at a transcript isoform and local level can also be accessed (`*.dpsi`, `*.psivec`) within `diffsplice/per_isoform/` and `diffsplice/per_local_event/` respectively. Finally, clustering analysis output (`*.clustvec`, `*.log`) can be accessed within `clusterevents/per_isoform/` or `clusterevents/per_local_event/` folders.
+
+The `psi_pca/` tables are a PCA of `suppa_local.psi` across samples, which the PSI PCA section of the MultiQC report plots. It uses the events with a PSI in every sample and, of them, the 500 whose PSI varies most (`--ntop` in the `ext.args` of `SUPPA2QC`), with the PSI centred and not scaled. PSI is computed per event, so the values of different events are not constrained to sum to one, as the isoform shares of a gene are. It needs at least 3 samples.
 
 ## Workflow reporting and genomes
 

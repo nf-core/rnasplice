@@ -402,6 +402,12 @@
                     "fa_icon": "fas fa-fast-forward",
                     "help_text": "RSeQC junction_saturation.py counts the known and novel splice junctions found in growing subsets of the reads of each sample, which MultiQC plots to show whether junction detection has levelled off at the sequencing depth."
                 },
+                "skip_psi_pca": {
+                    "type": "boolean",
+                    "description": "Skip the PCA of SUPPA2 event PSI in the MultiQC report.",
+                    "fa_icon": "fas fa-fast-forward",
+                    "help_text": "The PCA uses the PSI of the SUPPA2 local events quantified in every sample, and shows outlier samples and batch effects in the SUPPA2 section of the MultiQC report. It runs when SUPPA2 computes local event PSI (`--suppa` and `--suppa_per_local_event`)."
+                },
                 "strand_check": {
                     "type": "boolean",
                     "fa_icon": "fas fa-check-square",
