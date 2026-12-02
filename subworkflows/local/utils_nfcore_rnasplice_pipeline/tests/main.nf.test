@@ -8,6 +8,22 @@ nextflow_workflow {
     tag "subworkflows"
     tag "subworkflows/utils_nfcore_rnasplice_pipeline"
 
+    setup {
+        def contrasts = [
+            'contrastsheet_legacy.csv'         : "contrast,treatment,control\nGBR-YRI,GBR,YRI\n",
+            'contrastsheet_new.csv'            : "id,variable,reference,target\nGBR-YRI,condition,YRI,GBR\n",
+            'contrastsheet_new_blocking.csv'   : "id,variable,reference,target,blocking\nGBR-YRI,condition,YRI,GBR,batch\nYRI-GBR,condition,GBR,YRI,NA\n",
+            'contrastsheet_blocking_space.csv' : "id,variable,reference,target,blocking\nGBR-YRI,condition,YRI,GBR,batch; lane\n",
+            'contrastsheet_mixed.csv'          : "id,variable,reference,treatment\nGBR-YRI,condition,YRI,GBR\n",
+            'contrastsheet_variable.csv'       : "id,variable,reference,target\nGBR-YRI,batch,YRI,GBR\n",
+            'contrastsheet_missing_target.csv' : "id,variable,reference,target\nGBR-YRI,condition,YRI,\n",
+            'contrastsheet_dup_id.csv'         : "id,variable,reference,target\nGBR-YRI,condition,YRI,GBR\nGBR-YRI,condition,GBR,YRI\n",
+            'contrastsheet_dup_legacy.csv'     : "contrast,treatment,control\nGBR-YRI,GBR,YRI\nGBR-YRI,YRI,GBR\n",
+        ]
+        new File(launchDir.toString()).mkdirs()
+        contrasts.each { name, content -> new File("${launchDir}/${name}").text = content }
+    }
+
     test("--source is deprecated") {
 
         when {
@@ -51,7 +67,7 @@ nextflow_workflow {
                 input[3] = []
                 input[4] = "${outputDir}"
                 input[5] = params.pipelines_testdata_base_path + 'samplesheet/samplesheet_bam.csv'
-                input[6] = params.pipelines_testdata_base_path + 'samplesheet/validation/contrastsheet_legacy.csv'
+                input[6] = "${launchDir}/contrastsheet_legacy.csv"
                 input[7] = false
                 input[8] = false
                 input[9] = false
@@ -81,7 +97,7 @@ nextflow_workflow {
                 input[3] = []
                 input[4] = "${outputDir}"
                 input[5] = params.pipelines_testdata_base_path + 'samplesheet/samplesheet_bam.csv'
-                input[6] = params.pipelines_testdata_base_path + 'samplesheet/validation/contrastsheet_new.csv'
+                input[6] = "${launchDir}/contrastsheet_new.csv"
                 input[7] = false
                 input[8] = false
                 input[9] = false
@@ -113,7 +129,7 @@ nextflow_workflow {
                 input[3] = []
                 input[4] = "${outputDir}"
                 input[5] = params.pipelines_testdata_base_path + 'samplesheet/validation/samplesheet_genome_bam_blocking.csv'
-                input[6] = params.pipelines_testdata_base_path + 'samplesheet/validation/contrastsheet_new_blocking.csv'
+                input[6] = "${launchDir}/contrastsheet_new_blocking.csv"
                 input[7] = false
                 input[8] = false
                 input[9] = false
@@ -154,7 +170,7 @@ nextflow_workflow {
                 input[3] = []
                 input[4] = "${outputDir}"
                 input[5] = params.pipelines_testdata_base_path + 'samplesheet/validation/samplesheet_genome_bam_constant.csv'
-                input[6] = params.pipelines_testdata_base_path + 'samplesheet/validation/contrastsheet_new_blocking.csv'
+                input[6] = "${launchDir}/contrastsheet_new_blocking.csv"
                 input[7] = false
                 input[8] = false
                 input[9] = false
@@ -193,7 +209,7 @@ nextflow_workflow {
                 input[3] = []
                 input[4] = "${outputDir}"
                 input[5] = params.pipelines_testdata_base_path + 'samplesheet/validation/samplesheet_genome_bam_collision.csv'
-                input[6] = params.pipelines_testdata_base_path + 'samplesheet/validation/contrastsheet_new_blocking.csv'
+                input[6] = "${launchDir}/contrastsheet_new_blocking.csv"
                 input[7] = false
                 input[8] = false
                 input[9] = false
@@ -221,7 +237,7 @@ nextflow_workflow {
                 input[3] = []
                 input[4] = "${outputDir}"
                 input[5] = params.pipelines_testdata_base_path + 'samplesheet/validation/samplesheet_genome_bam_trailing.csv'
-                input[6] = params.pipelines_testdata_base_path + 'samplesheet/validation/contrastsheet_new_blocking.csv'
+                input[6] = "${launchDir}/contrastsheet_new_blocking.csv"
                 input[7] = false
                 input[8] = false
                 input[9] = false
@@ -255,7 +271,7 @@ nextflow_workflow {
                 input[3] = []
                 input[4] = "${outputDir}"
                 input[5] = params.pipelines_testdata_base_path + 'samplesheet/validation/samplesheet_genome_bam_blocking.csv'
-                input[6] = params.pipelines_testdata_base_path + 'samplesheet/validation/contrastsheet_blocking_space.csv'
+                input[6] = "${launchDir}/contrastsheet_blocking_space.csv"
                 input[7] = false
                 input[8] = false
                 input[9] = false
@@ -283,7 +299,7 @@ nextflow_workflow {
                 input[3] = []
                 input[4] = "${outputDir}"
                 input[5] = params.pipelines_testdata_base_path + 'samplesheet/validation/samplesheet_genome_bam_confounded.csv'
-                input[6] = params.pipelines_testdata_base_path + 'samplesheet/validation/contrastsheet_new_blocking.csv'
+                input[6] = "${launchDir}/contrastsheet_new_blocking.csv"
                 input[7] = false
                 input[8] = false
                 input[9] = false
@@ -311,7 +327,7 @@ nextflow_workflow {
                 input[3] = []
                 input[4] = "${outputDir}"
                 input[5] = params.pipelines_testdata_base_path + 'samplesheet/samplesheet_bam.csv'
-                input[6] = params.pipelines_testdata_base_path + 'samplesheet/validation/contrastsheet_new_blocking.csv'
+                input[6] = "${launchDir}/contrastsheet_new_blocking.csv"
                 input[7] = false
                 input[8] = false
                 input[9] = false
@@ -340,7 +356,7 @@ nextflow_workflow {
                 input[3] = []
                 input[4] = "${outputDir}"
                 input[5] = params.pipelines_testdata_base_path + 'samplesheet/samplesheet_bam.csv'
-                input[6] = params.pipelines_testdata_base_path + 'samplesheet/validation/contrastsheet_mixed.csv'
+                input[6] = "${launchDir}/contrastsheet_mixed.csv"
                 input[7] = false
                 input[8] = false
                 input[9] = false
@@ -368,7 +384,7 @@ nextflow_workflow {
                 input[3] = []
                 input[4] = "${outputDir}"
                 input[5] = params.pipelines_testdata_base_path + 'samplesheet/samplesheet_bam.csv'
-                input[6] = params.pipelines_testdata_base_path + 'samplesheet/validation/contrastsheet_variable.csv'
+                input[6] = "${launchDir}/contrastsheet_variable.csv"
                 input[7] = false
                 input[8] = false
                 input[9] = false
@@ -396,7 +412,7 @@ nextflow_workflow {
                 input[3] = []
                 input[4] = "${outputDir}"
                 input[5] = params.pipelines_testdata_base_path + 'samplesheet/samplesheet_bam.csv'
-                input[6] = params.pipelines_testdata_base_path + 'samplesheet/validation/contrastsheet_missing_target.csv'
+                input[6] = "${launchDir}/contrastsheet_missing_target.csv"
                 input[7] = false
                 input[8] = false
                 input[9] = false
@@ -424,7 +440,7 @@ nextflow_workflow {
                 input[3] = []
                 input[4] = "${outputDir}"
                 input[5] = params.pipelines_testdata_base_path + 'samplesheet/samplesheet_bam.csv'
-                input[6] = params.pipelines_testdata_base_path + 'samplesheet/validation/contrastsheet_dup_id.csv'
+                input[6] = "${launchDir}/contrastsheet_dup_id.csv"
                 input[7] = false
                 input[8] = false
                 input[9] = false
@@ -453,7 +469,7 @@ nextflow_workflow {
                 input[3] = []
                 input[4] = "${outputDir}"
                 input[5] = params.pipelines_testdata_base_path + 'samplesheet/samplesheet_bam.csv'
-                input[6] = params.pipelines_testdata_base_path + 'samplesheet/validation/contrastsheet_dup_legacy.csv'
+                input[6] = "${launchDir}/contrastsheet_dup_legacy.csv"
                 input[7] = false
                 input[8] = false
                 input[9] = false
