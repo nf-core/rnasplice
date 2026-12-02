@@ -173,6 +173,15 @@ nextflow_workflow {
                 { assert workflow.out.contrastsheet == [
                     [ contrast: 'GBR-YRI', treatment: 'GBR', control: 'YRI', blocking: 'batch' ],
                     [ contrast: 'YRI-GBR', treatment: 'YRI', control: 'GBR' ]
+                ] },
+                // The design file has the blocking values of every sample, with commas and
+                // whitespace replaced
+                { assert path(workflow.out.design[0]).readLines() == [
+                    'sample,condition,batch',
+                    'ERR188383,GBR,b_1',
+                    'ERR188428,GBR,b_2',
+                    'ERR188454,YRI,b_1',
+                    'ERR204916,YRI,b_2'
                 ] }
             )
         }
@@ -204,6 +213,14 @@ nextflow_workflow {
                 { assert workflow.out.contrastsheet == [
                     [ contrast: 'GBR-YRI', treatment: 'GBR', control: 'YRI' ],
                     [ contrast: 'YRI-GBR', treatment: 'YRI', control: 'GBR' ]
+                ] },
+                // The variable left out of the models is not in the design file
+                { assert path(workflow.out.design[0]).readLines() == [
+                    'sample,condition',
+                    'ERR188383,GBR',
+                    'ERR188428,GBR',
+                    'ERR188454,YRI',
+                    'ERR204916,YRI'
                 ] }
             )
         }
