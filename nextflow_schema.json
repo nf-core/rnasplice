@@ -402,6 +402,12 @@
                     "fa_icon": "fas fa-fast-forward",
                     "help_text": "RSeQC junction_saturation.py counts the known and novel splice junctions found in growing subsets of the reads of each sample, which MultiQC plots to show whether junction detection has levelled off at the sequencing depth."
                 },
+                "skip_isoform_usage_pca": {
+                    "type": "boolean",
+                    "description": "Skip the PCA of isoform usage in the MultiQC report.",
+                    "fa_icon": "fas fa-fast-forward",
+                    "help_text": "Isoform usage is the TPM of each transcript divided by the TPM of its gene, from the tximport transcript TPM table. Its PCA shows whether samples group by condition in their splicing patterns, and which are outliers. It runs for every route that quantifies with Salmon."
+                },
                 "strand_check": {
                     "type": "boolean",
                     "fa_icon": "fas fa-check-square",

@@ -37,6 +37,7 @@ include { aspliReadError                                                  } from
 include { multiqcTsvFromList                                              } from '../subworkflows/local/utils_nfcore_rnasplice_pipeline'
 include { MULTIQC_RNASPLICE                                               } from '../subworkflows/local/multiqc_rnasplice'
 include { checkBamReferenceSequences                                      } from '../subworkflows/local/utils_nfcore_rnasplice_pipeline'
+include { CUSTOM_ISOFORMUSAGEPCA                                          } from '../modules/local/custom/isoformusagepca'
 
 
 /*
@@ -103,6 +104,7 @@ workflow RNASPLICE {
     def ch_rmats_read_outcomes = channel.empty()
     def ch_rmats_summary = channel.empty()
     def ch_splicing_results = channel.empty()
+    def ch_transcript_tpm = channel.empty()
 
     // Each input the samplesheet gives a sample, for the steps that read it
     ch_input_fastq = ch_samplesheet
@@ -580,6 +582,7 @@ workflow RNASPLICE {
         if (params.suppa && !params.suppa_tpm) {
             SUPPATPM_STAR_SALMON(QUANT_TXIMPORT_STAR_SALMON.out.tpm_transcript.map { _meta, tpm -> [[id: 'suppa_tpm'], tpm] })
         }
+        ch_transcript_tpm = ch_transcript_tpm.mix(QUANT_TXIMPORT_STAR_SALMON.out.tpm_transcript.map { _meta, tpm -> [[id: params.aligner], tpm] })
 
         if (params.dexseq_dtu) {
             DRIMSEQ_DEXSEQ_DTU_STAR_SALMON(
@@ -669,6 +672,7 @@ workflow RNASPLICE {
         if (params.suppa && !params.suppa_tpm) {
             SUPPATPM_SALMON(QUANT_TXIMPORT_SALMON.out.tpm_transcript.map { _meta, tpm -> [[id: 'suppa_tpm'], tpm] })
         }
+        ch_transcript_tpm = ch_transcript_tpm.mix(QUANT_TXIMPORT_SALMON.out.tpm_transcript.map { _meta, tpm -> [[id: params.pseudo_aligner], tpm] })
 
         if (params.dexseq_dtu) {
             DRIMSEQ_DEXSEQ_DTU_SALMON(
@@ -747,17 +751,25 @@ workflow RNASPLICE {
             .mix(ISOFORMSWITCHANALYZER.out.isoformswitchanalyzer_isoformFeatures.map { csv -> [[kind: 'isa_features', route: isa_route, id: ''], csv] })
     }
 
+    def ch_sample_conditions = ch_samples
+        .map { id, condition -> "${id},${condition}" }
+        .collectFile(name: 'sample_conditions.csv', seed: 'sample,condition\n', newLine: true, sort: true)
+
     // The sheets give the conditions of each contrast for the design check, and the gene
     // annotation maps the gene names some tools report to gene IDs
     ch_splicing_results = ch_splicing_results
         .mix(ch_contrastsheet_file.map { csv -> [[kind: 'contrasts', route: '', id: ''], csv] })
-        .mix(
-            ch_samples
-                .map { id, condition -> "${id},${condition}" }
-                .collectFile(name: 'sample_conditions.csv', seed: 'sample,condition\n', newLine: true, sort: true)
-                .map { csv -> [[kind: 'samplesheet', route: '', id: ''], csv] }
-        )
+        .mix(ch_sample_conditions.map { csv -> [[kind: 'samplesheet', route: '', id: ''], csv] })
         .mix(splicingResults(ch_gene_annotation, 'gene_annotation'))
+
+    //
+    // MODULE: PCA of isoform usage, for each route that ran tximport, as a section of the
+    // MultiQC report where samples group by splicing pattern rather than gene expression
+    //
+    if (!params.skip_isoform_usage_pca) {
+        CUSTOM_ISOFORMUSAGEPCA(ch_transcript_tpm, ch_sample_conditions.first())
+        ch_multiqc_files = ch_multiqc_files.mix(CUSTOM_ISOFORMUSAGEPCA.out.multiqc)
+    }
 
     //
     // Module: Generate stranded coverage bigWig files for visualisation in genome browsers

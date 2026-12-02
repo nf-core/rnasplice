@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: "custom_isoformusagepca"
+description: PCA of isoform usage, the TPM of each transcript divided by the TPM of its
+  gene, as a MultiQC scatter plot with the samples coloured by condition
+keywords:
+  - isoform usage
+  - pca
+  - splicing
+  - multiqc
+tools:
+  - "r-base":
+      description: "R is a free software environment for statistical computing and
+        graphics. The module runs a base R script, with `prcomp` for the PCA."
+      homepage: "https://www.r-project.org/"
+      documentation: "https://cran.r-project.org/manuals.html"
+      licence: ["GPL-2.0-or-later"]
+      identifier: biotools:r
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing run information, whose id names the route
+          e.g. `[ id:'star_salmon' ]`
+    - tpm:
+        type: file
+        description: |
+          Transcript TPM table of tximport, with the columns `tx`, `gene_id` and one
+          column per sample
+        pattern: "*.{tsv,txt}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3475" # TSV
+  - conditions:
+      type: file
+      description: |
+        CSV with the columns `sample` and `condition`, to colour the samples by
+        condition. Samples missing from it are coloured as `unknown`
+      pattern: "*.csv"
+      ontologies:
+        - edam: "http://edamontology.org/format_3752" # CSV
+
+output:
+  pca:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing run information
+      - "*.isoform_usage_pca.tsv":
+          type: file
+          description: |
+            Sample, condition and the coordinates of each sample on the principal
+            components. Not written with fewer than 3 samples or 2 variable isoforms
+          pattern: "*.isoform_usage_pca.tsv"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  variance:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing run information
+      - "*.isoform_usage_pca_variance.tsv":
+          type: file
+          description: Fraction of the variance each principal component explains
+          pattern: "*.isoform_usage_pca_variance.tsv"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  multiqc:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing run information
+      - "*_mqc.json":
+          type: file
+          description: |
+            MultiQC custom content, a scatter plot of the first two principal
+            components under the Splicing parent section
+          pattern: "*_mqc.json"
+          ontologies:
+            - edam: http://edamontology.org/format_3464 # JSON
+  versions:
+    - versions.yml:
+        type: file
+        description: File containing software versions
+        pattern: "versions.yml"
+        ontologies:
+          - edam: http://edamontology.org/format_3750 # YAML
+topics:
+  versions:
+    - versions.yml:
+        type: file
+        description: File containing software versions
+        pattern: "versions.yml"
+        ontologies:
+          - edam: http://edamontology.org/format_3750 # YAML
+authors:
+  - "@piplus2"
+maintainers:
+  - "@piplus2"

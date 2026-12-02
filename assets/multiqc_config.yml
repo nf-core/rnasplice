@@ -24,18 +24,22 @@ report_section_order:
     order: 0
   splicing_design_check:
     order: 1
-  differential_splicing:
+  isoform_usage_pca_star_salmon:
     order: 2
-  splicing_method_agreement:
+  isoform_usage_pca_salmon:
     order: 3
-  splicing_pvalue_histograms:
+  differential_splicing:
     order: 4
-  suppa_psi_concordance:
+  splicing_method_agreement:
     order: 5
-  suppa_significant_events:
+  splicing_pvalue_histograms:
     order: 6
-  leafcutter_cluster_test_outcomes:
+  suppa_psi_concordance:
     order: 7
+  suppa_significant_events:
+    order: 8
+  leafcutter_cluster_test_outcomes:
+    order: 9
 
 export_plots: true
 disable_version_detection: true

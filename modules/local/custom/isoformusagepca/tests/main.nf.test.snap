@@ -1,0 +1,60 @@
+{
+    "four samples - two conditions - stub": {
+        "content": [
+            {
+                "multiqc": [
+                    [
+                        {
+                            "id": "star_salmon"
+                        },
+                        "star_salmon.isoform_usage_pca_mqc.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "pca": [
+                    [
+                        {
+                            "id": "star_salmon"
+                        },
+                        "star_salmon.isoform_usage_pca.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "variance": [
+                    [
+                        {
+                            "id": "star_salmon"
+                        },
+                        "star_salmon.isoform_usage_pca_variance.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,c13824c4f1662afed2d10762baa0e04c"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-02T11:42:16.53112975",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "four samples - two conditions": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "star_salmon"
+                    },
+                    "star_salmon.isoform_usage_pca_variance.tsv:md5,bf88271d944b6819901036394eb50cda"
+                ]
+            ],
+            [
+                "versions.yml:md5,c13824c4f1662afed2d10762baa0e04c"
+            ]
+        ],
+        "timestamp": "2026-12-02T11:42:05.414998379",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}

@@ -1,0 +1,130 @@
+// nf-core modules test custom/isoformusagepca
+nextflow_process {
+
+    name "Test Process CUSTOM_ISOFORMUSAGEPCA"
+    script "../main.nf"
+    process "CUSTOM_ISOFORMUSAGEPCA"
+
+    tag "modules"
+    tag "modules_local"
+    tag "custom"
+    tag "custom/isoformusagepca"
+
+    // A transcript TPM table as tximport writes it, with four samples in two conditions.
+    // G1 and G2 switch isoforms between the conditions, G3 has one isoform and G4 is below
+    // 1 TPM in a sample, so only the isoforms of G1 and G2 enter the PCA
+    setup {
+        file("${outputDir}/transcript_tpm.tsv").text = [
+            [ 'tx', 'gene_id', 'A1', 'B1', 'A2', 'B2' ],
+            [ 'T1a', 'G1', '90', '10', '80', '20' ],
+            [ 'T1b', 'G1', '10', '90', '20', '80' ],
+            [ 'T2a', 'G2', '30', '5', '25', '10' ],
+            [ 'T2b', 'G2', '10', '30', '15', '30' ],
+            [ 'T2c', 'G2', '10', '15', '10', '10' ],
+            [ 'T3a', 'G3', '50', '100', '60', '90' ],
+            [ 'T4a', 'G4', '0.2', '0.1', '5', '5' ],
+            [ 'T4b', 'G4', '0.1', '0.3', '5', '5' ],
+        ].collect { row -> row.join('\t') }.join('\n') + '\n'
+
+        file("${outputDir}/sample_conditions.csv").text = 'sample,condition\nA1,A\nA2,A\nB1,B\nB2,B\n'
+    }
+
+    test("four samples - two conditions") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'star_salmon' ],
+                    file("${outputDir}/transcript_tpm.tsv", checkIfExists: true)
+                ]
+                input[1] = file("${outputDir}/sample_conditions.csv", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.pca[0][1]).readLines()*.split('\t')
+            def pca = lines.drop(1).collect { row -> [ lines[0], row ].transpose().collectEntries() }
+            def pc1 = pca.collectEntries { row -> [ row.sample, row.PC1 as double ] }
+            def json = path(process.out.multiqc[0][1]).json
+            assertAll(
+                { assert process.success },
+                { assert pca.collect { row -> row.condition } == [ 'A', 'B', 'A', 'B' ] },
+                // The conditions switch isoforms, so PC1 separates them
+                { assert Math.signum(pc1.A1) == Math.signum(pc1.A2) },
+                { assert Math.signum(pc1.B1) == Math.signum(pc1.B2) },
+                { assert Math.signum(pc1.A1) != Math.signum(pc1.B1) },
+                { assert json.id == 'isoform_usage_pca_star_salmon' },
+                { assert json.parent_id == 'splicing' },
+                { assert json.plot_type == 'scatter' },
+                { assert json.data.keySet() == [ 'A1', 'B1', 'A2', 'B2' ] as Set },
+                // Only the five isoforms of G1 and G2 are used
+                { assert json.description.contains('for the 5 most variable isoforms of the 2 genes') },
+                { assert snapshot(
+                    process.out.variance,
+                    process.out.versions
+                ).match() }
+            )
+        }
+
+    }
+
+    test("two samples - no PCA") {
+
+        setup {
+            file("${outputDir}/two_samples.tsv").text = [
+                [ 'tx', 'gene_id', 'A1', 'B1' ],
+                [ 'T1a', 'G1', '90', '10' ],
+                [ 'T1b', 'G1', '10', '90' ],
+            ].collect { row -> row.join('\t') }.join('\n') + '\n'
+        }
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'salmon' ],
+                    file("${outputDir}/two_samples.tsv", checkIfExists: true)
+                ]
+                input[1] = file("${outputDir}/sample_conditions.csv", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.pca == [] },
+                { assert process.out.multiqc == [] }
+            )
+        }
+
+    }
+
+    test("four samples - two conditions - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'star_salmon' ],
+                    file("${outputDir}/transcript_tpm.tsv", checkIfExists: true)
+                ]
+                input[1] = file("${outputDir}/sample_conditions.csv", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+}
