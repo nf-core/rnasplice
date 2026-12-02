@@ -194,6 +194,7 @@ include { RNASPLICE               } from './workflows/rnasplice'
 include { PIPELINE_INITIALISATION } from './subworkflows/local/utils_nfcore_rnasplice_pipeline'
 include { PIPELINE_COMPLETION     } from './subworkflows/local/utils_nfcore_rnasplice_pipeline'
 include { parseSamplesheet        } from './subworkflows/local/utils_nfcore_rnasplice_pipeline'
+include { getBlockingValues       } from './subworkflows/local/utils_nfcore_rnasplice_pipeline'
 include { PREPARE_GENOME          } from './subworkflows/local/prepare_genome'
 
 /*
@@ -211,7 +212,7 @@ workflow NFCORE_RNASPLICE {
     input                 // string: path to the samplesheet
     ch_contrastsheet      // channel: [ contrast, treatment, control ], the parsed contrasts
     ch_contrastsheet_file // channel: path(contrastsheet.csv), for the processes that read it
-    ch_blocking_values    // channel: [ sample: [ column: value ] ], the blocking variables of the contrasts
+    blocking_values       // map: sample -> column -> value, the blocking variables of the contrasts
 
     main:
 
@@ -244,7 +245,7 @@ workflow NFCORE_RNASPLICE {
         ch_samplesheet_file,
         ch_contrastsheet,
         ch_contrastsheet_file,
-        ch_blocking_values,
+        blocking_values,
         input_routes,
         PREPARE_GENOME.out.fasta,
         PREPARE_GENOME.out.fai,
@@ -296,7 +297,7 @@ workflow {
         params.input,
         PIPELINE_INITIALISATION.out.contrastsheet,
         PIPELINE_INITIALISATION.out.contrastsheet_file,
-        PIPELINE_INITIALISATION.out.blocking_values,
+        getBlockingValues(params.contrasts, params.input),
     )
 
     //

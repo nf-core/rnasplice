@@ -18,7 +18,7 @@ workflow LEAFCUTTER {
     ch_fasta // channel: [ val(meta), path(fasta), path(fai) ]
     ch_gtf // channel: [ val(meta), path(gtf) ]
     ch_contrastsheet // channel: [ contrast:, treatment:, control:, blocking: (when set) ]
-    ch_blocking_values // channel: [ sample: [ column: value ] ], the blocking variables of the contrasts
+    blocking_values    // map: sample -> column -> value, the blocking variables of the contrasts
     min_samples_per_condition // integer: fewest samples each condition of a contrast needs for leafcutter-ds to test it
 
     main:
@@ -97,8 +97,7 @@ workflow LEAFCUTTER {
     // clustered, so such a contrast is left out with a warning rather than failing the run
     ch_ds_contrasts = ch_contrastsheet
         .combine(ch_condition_samples)
-        .combine(ch_blocking_values)
-        .map { row, samples, blocking_values ->
+        .map { row, samples ->
             [row.treatment, row.control].each { condition ->
                 if (!samples.containsKey(condition)) {
                     error("LeafCutter contrast '${row.contrast}': condition '${condition}' has no sample in the samplesheet")
