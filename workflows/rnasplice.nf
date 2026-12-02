@@ -74,7 +74,7 @@ workflow RNASPLICE {
     ch_samplesheet_file // channel: file(samplesheet), for the processes that read it
     ch_contrastsheet // channel: [ contrast, treatment, control ], the parsed contrasts
     ch_contrastsheet_file // channel: file(contrastsheet), for the processes that read it
-    ch_blocking_values // channel: [ sample: [ column: value ] ], the blocking variables of the contrasts
+    blocking_values // map: sample -> column -> value, the blocking variables of the contrasts
     input_routes // map: how each part of the pipeline gets its input, see `getInputRoutes`
     ch_fasta // channel: path of genome fasta
     ch_fai // channel: [ val(meta), path(fai) ], the genome fasta index
@@ -433,7 +433,7 @@ workflow RNASPLICE {
                 ch_gtf,
                 ch_genome_bam,
                 ch_contrastsheet,
-                ch_blocking_values,
+                blocking_values,
                 ch_gene_annotation,
             )
             ch_splicing_results = ch_splicing_results

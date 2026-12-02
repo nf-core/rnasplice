@@ -50,7 +50,7 @@ nextflow_workflow {
                     [ [ id:'ERR204916', condition:'YRI', single_end:false, strandedness:'unstranded' ], file(params.pipelines_testdata_base_path + 'testdata/ERR204916.Aligned.out.bam', checkIfExists: true) ],
                 )
                 input[2] = channel.of([ contrast:'GBR-YRI', treatment:'GBR', control:'YRI' ])
-                input[3] = channel.value([:])
+                input[3] = [:]
                 input[4] = GENEANNOTATION_TABLES.out.gene.first()
                 """
             }
@@ -85,6 +85,37 @@ nextflow_workflow {
 
     }
 
+    test("human chrX - blocking variable") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.value(file(params.pipelines_testdata_base_path + 'reference/genes_chrX.gtf', checkIfExists: true))
+                input[1] = channel.of(
+                    [ [ id:'ERR188383', condition:'GBR', single_end:false, strandedness:'unstranded' ], file(params.pipelines_testdata_base_path + 'testdata/ERR188383.Aligned.out.bam', checkIfExists: true) ],
+                    [ [ id:'ERR188428', condition:'GBR', single_end:false, strandedness:'unstranded' ], file(params.pipelines_testdata_base_path + 'testdata/ERR188428.Aligned.out.bam', checkIfExists: true) ],
+                    [ [ id:'ERR188454', condition:'YRI', single_end:false, strandedness:'unstranded' ], file(params.pipelines_testdata_base_path + 'testdata/ERR188454.Aligned.out.bam', checkIfExists: true) ],
+                    [ [ id:'ERR204916', condition:'YRI', single_end:false, strandedness:'unstranded' ], file(params.pipelines_testdata_base_path + 'testdata/ERR204916.Aligned.out.bam', checkIfExists: true) ],
+                )
+                input[2] = channel.of([ contrast:'GBR-YRI', treatment:'GBR', control:'YRI', blocking:'batch' ])
+                input[3] = [ ERR188383: [ batch:'b_1' ], ERR188428: [ batch:'b_2' ], ERR188454: [ batch:'b_1' ], ERR204916: [ batch:'b_2' ] ]
+                input[4] = GENEANNOTATION_TABLES.out.gene.first()
+                """
+            }
+        }
+
+        then {
+            // The edgeR module stops when the design cannot be fitted, so a successful run
+            // means the blocking column reached the sample sheet it reads
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.results.size() == 1 },
+                { assert path(workflow.out.results[0][1]).readLines().size() > 1 }
+            )
+        }
+
+    }
+
     test("human chrX - stub") {
 
         options "-stub"
@@ -98,7 +129,7 @@ nextflow_workflow {
                     [ [ id:'ERR188428', condition:'GBR', single_end:false, strandedness:'unstranded' ], file(params.pipelines_testdata_base_path + 'testdata/ERR188428.Aligned.out.bam', checkIfExists: true) ],
                 )
                 input[2] = channel.of([ contrast:'GBR-YRI', treatment:'GBR', control:'YRI' ])
-                input[3] = channel.value([:])
+                input[3] = [:]
                 input[4] = GENEANNOTATION_TABLES.out.gene.first()
                 """
             }
