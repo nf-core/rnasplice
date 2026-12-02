@@ -341,8 +341,6 @@
                 "salmon/tximport/tximport.tx2gene.tsv"
             ],
             [
-                "isoformswitchanalyzer_summary.csv:md5,10a3f006cf38d35c3f4415f258b70cc9",
-                "isoformswitchanalyzer_summary.csv:md5,074341c35ff7d2dd8ebbbf6a559b2a07",
                 "GBR-YRI.dexseq.model.txt:md5,6c2c87bc0652f3876723a21308363b47",
                 "YRI-GBR.dexseq.model.txt:md5,6c2c87bc0652f3876723a21308363b47",
                 "local_GBR-YRI_groups.txt:md5,e9636d1c0a5cb00df8cedc61642a5d52",
@@ -356,7 +354,7 @@
                 "tximport.tx2gene.tsv": "3119539c2d1e8c9db5f7686cea5a1321"
             }
         ],
-        "timestamp": "2026-12-01T23:11:41.959758983",
+        "timestamp": "2026-12-02T14:51:24.567328232",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"
