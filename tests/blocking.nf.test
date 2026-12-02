@@ -14,10 +14,9 @@ nextflow_pipeline {
         }
 
         then {
-            // IsoformSwitchAnalyzeR is left out of the checks of the switches it calls: the 4
-            // samples leave the blocked contrast one residual degree of freedom, so its switches
-            // sit at the significance threshold and the Salmon quantification, which is not
-            // reproducible between runs, decides whether one is called, with its plots and counts
+            // The switch counts and plots of IsoformSwitchAnalyzeR are left out: the Salmon
+            // quantification varies between runs and the blocked contrast sits at the
+            // significance threshold
 
             // stable_path: All files + folders in ${params.outdir}/ with a stable path
             def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}', 'isoformswitchanalyzer/*/results/**'])

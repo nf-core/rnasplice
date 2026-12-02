@@ -741,16 +741,16 @@ workflow RNASPLICE {
         // The Salmon directories of all the samples, sorted so that the task hash does not
         // depend on the order the quantifications finished in. The module picks the samples
         // of each contrast
-        ch_isa_samples = ch_design
-            .combine(ch_salmon_results.toSortedList { a, b -> a[0].id <=> b[0].id }.map { results -> [results.collect { _meta, dir -> dir }] })
-            .map { design, dirs -> [[id: 'samples'], design, dirs] }
-            .first()
+        ch_isa_salmon = ch_salmon_results
+            .toSortedList { a, b -> a[0].id <=> b[0].id }
+            .map { results -> results.collect { _meta, dir -> dir } }
 
         ISOFORMSWITCHANALYZER(
             ch_contrastsheet.map { row ->
                 [row.blocking ? [id: row.contrast, blocking: row.blocking] : [id: row.contrast], row.control, row.treatment]
             },
-            ch_isa_samples,
+            ch_design,
+            ch_isa_salmon,
             ch_gtf,
             ch_transcript_fasta,
             params.isoformswitchanalyzer_alpha,
