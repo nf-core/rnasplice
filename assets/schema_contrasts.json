@@ -52,7 +52,8 @@
             },
             "blocking": {
                 "type": "string",
-                "errorMessage": "Blocking must be a string",
+                "pattern": "^[^;\\s]+(;[^;\\s]+)*$",
+                "errorMessage": "Blocking must be samplesheet column names separated by semicolons, without spaces",
                 "meta": ["blocking"]
             }
         },
