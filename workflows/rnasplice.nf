@@ -74,7 +74,7 @@ workflow RNASPLICE {
     ch_samplesheet_file // channel: file(samplesheet), for the processes that read it
     ch_contrastsheet // channel: [ contrast, treatment, control ], the parsed contrasts
     ch_contrastsheet_file // channel: file(contrastsheet), for the processes that read it
-    blocking_values // map: sample -> column -> value, the blocking variables of the contrasts
+    ch_design // channel: path(design.csv), the condition and blocking variables of each sample
     input_routes // map: how each part of the pipeline gets its input, see `getInputRoutes`
     ch_fasta // channel: path of genome fasta
     ch_fai // channel: [ val(meta), path(fai) ], the genome fasta index
@@ -138,6 +138,10 @@ workflow RNASPLICE {
     // to read, and taking them from here is what keeps it from parsing --input again.
     //
     ch_samples = ch_samplesheet.map { row -> [ row[0].id, row[0].condition ] }
+
+    // The condition and blocking variables of each sample as a map, for the methods that need
+    // them as values rather than as a file
+    ch_blocking_values = ch_design.map { design -> design.splitCsv(header: true, quote: '"').collectEntries { row -> [row.sample, row] } }
 
     ch_samplesheet_tuple = ch_samplesheet_file.map { samplesheet -> [ [ id: 'samplesheet' ], samplesheet ] }
 
@@ -418,7 +422,7 @@ workflow RNASPLICE {
                 ch_genome_bam,
                 ch_dexseq_gff,
                 params.gff_dexseq as boolean,
-                ch_samplesheet_file,
+                ch_design,
                 ch_contrastsheet,
                 ch_gene_annotation,
             )
@@ -433,7 +437,7 @@ workflow RNASPLICE {
                 ch_gtf,
                 ch_genome_bam,
                 ch_contrastsheet,
-                blocking_values,
+                ch_design,
                 ch_gene_annotation,
             )
             ch_splicing_results = ch_splicing_results
@@ -496,7 +500,7 @@ workflow RNASPLICE {
                 ch_fasta.combine(ch_fai).map { fasta, _meta, fai -> [[id: fasta.baseName], fasta, fai] }.first(),
                 ch_gtf.map { gtf -> [[id: gtf.baseName], gtf] }.first(),
                 ch_contrastsheet,
-                blocking_values,
+                ch_blocking_values,
                 Math.max(params.leafcutter_ds_min_samples_per_intron, params.leafcutter_ds_min_samples_per_group),
             )
             ch_leafcutter_strand_summary = LEAFCUTTER.out.strand_summary
@@ -589,7 +593,7 @@ workflow RNASPLICE {
             DRIMSEQ_DEXSEQ_DTU_STAR_SALMON(
                 QUANT_TXIMPORT_STAR_SALMON.out.merged_transcript_rds.map { _meta, rds -> rds },
                 QUANT_TXIMPORT_STAR_SALMON.out.tx2gene.map { _meta, tx2gene -> tx2gene },
-                ch_samplesheet_file,
+                ch_design,
                 ch_contrastsheet,
                 ch_gene_annotation,
                 params.stager_alpha,
@@ -678,7 +682,7 @@ workflow RNASPLICE {
             DRIMSEQ_DEXSEQ_DTU_SALMON(
                 QUANT_TXIMPORT_SALMON.out.merged_transcript_rds.map { _meta, rds -> rds },
                 QUANT_TXIMPORT_SALMON.out.tx2gene.map { _meta, tx2gene -> tx2gene },
-                ch_samplesheet_file,
+                ch_design,
                 ch_contrastsheet,
                 ch_gene_annotation,
                 params.stager_alpha,
@@ -739,9 +743,9 @@ workflow RNASPLICE {
         // The Salmon directories of all the samples, sorted so that the task hash does not
         // depend on the order the quantifications finished in. The module picks the samples
         // of each contrast
-        ch_isa_samples = ch_samplesheet_file
+        ch_isa_samples = ch_design
             .combine(ch_salmon_results.toSortedList { a, b -> a[0].id <=> b[0].id }.map { results -> [results.collect { _meta, dir -> dir }] })
-            .map { samplesheet, dirs -> [[id: 'samples'], samplesheet, dirs] }
+            .map { design, dirs -> [[id: 'samples'], design, dirs] }
             .first()
 
         ISOFORMSWITCHANALYZER(

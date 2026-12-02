@@ -38,8 +38,9 @@ input:
           Groovy Map with the samples, e.g. `[ id:'samples' ]`
     - samplesheet:
         type: file
-        description: Comma-separated sample sheet with `sample` and `condition` columns and
-          any blocking variables. Only the samples of the two conditions are used
+        description: Comma-separated design file with `sample` and `condition` columns and
+          any blocking variables, whose values are used as given. Only the samples of the
+          two conditions are used
         pattern: "*.csv"
         ontologies:
           - edam: "http://edamontology.org/format_3752" # CSV

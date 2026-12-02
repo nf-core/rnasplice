@@ -345,7 +345,7 @@ for (condition in c(reference, target)) {
 
 for (column in blocking_columns) {
 
-    design[[column]] <- paste0(column, "_", gsub("[[:space:],]+", "_", trimws(design[[column]])))
+    design[[column]] <- paste0(column, "_", design[[column]])
 
 }
 
