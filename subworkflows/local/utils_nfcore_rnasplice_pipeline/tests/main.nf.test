@@ -252,7 +252,7 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.failed },
-                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains("Blocking column 'batch' has the values 'b 1', 'b_1'") } }
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains("Blocking column 'batch' has the values 'b 1' and 'b_1'") } }
             )
         }
 

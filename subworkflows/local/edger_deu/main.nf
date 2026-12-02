@@ -64,7 +64,7 @@ workflow EDGER_DEU {
             return suffixes[0]
         }
 
-    ch_edger_samplesheet = ch_design
+    ch_edger_design = ch_design
         .map { design -> [[id: 'edger_exon'], design] }
 
     //
@@ -72,15 +72,12 @@ workflow EDGER_DEU {
     //
 
     ch_diffsplice_input = ch_contrastsheet
-        .combine(ch_edger_samplesheet.join(CSVTK_JOIN.out.out_file))
+        .combine(ch_edger_design.join(CSVTK_JOIN.out.out_file))
         .combine(ch_count_col_suffix)
-        .multiMap { row, _meta, samplesheet, counts, count_col_suffix ->
-            def meta = [id: row.contrast, count_col_suffix: count_col_suffix]
-            if (row.blocking) {
-                meta.blocking = row.blocking
-            }
+        .multiMap { row, _meta, design, counts, count_col_suffix ->
+            def meta = [id: row.contrast, count_col_suffix: count_col_suffix] + (row.blocking ? [blocking: row.blocking] : [:])
             contrast: [meta, 'condition', row.control, row.treatment, '', '']
-            counts: [meta, samplesheet, counts]
+            counts: [meta, design, counts]
         }
 
     EDGER_DIFFSPLICE(
