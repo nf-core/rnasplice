@@ -18,7 +18,13 @@ nextflow_process {
                 file("\${index}/Genome").text = 'legacy Genome\\n'
                 file("\${index}/SA").text = 'legacy SA\\n'
                 file("\${index}/chrNameLength.txt").text = 'chr1\\t1000\\n'
-                file("\${index}/genomeParameters.txt").text = 'versionGenome\\t20201\\ngenomeFastaFiles\\tgenome.fa\\ngenomeSAindexNbases\\t14\\nsjdbGTFfile\\tgenes.gtf\\nsjdbOverhang\\t100\\n'
+                file("\${index}/genomeParameters.txt").text = [
+                    'versionGenome\\t20201',
+                    'genomeFastaFiles\\tgenome.fa',
+                    'genomeSAindexNbases\\t14',
+                    'sjdbGTFfile\\tgenes.gtf',
+                    'sjdbOverhang\\t100'
+                ].join('\\n') + '\\n'
                 input[0] = channel.of([ [ id:'test' ], index ])
                 """
             }
@@ -59,7 +65,15 @@ nextflow_process {
                 file("\${index}/Genome").text = 'modern Genome\\n'
                 file("\${index}/SA").text = 'modern SA\\n'
                 file("\${index}/chrNameLength.txt").text = 'chr1\\t1000\\n'
-                file("\${index}/genomeParameters.txt").text = 'versionGenome\\t2.7.4a\\ngenomeType\\tFull\\ngenomeFastaFiles\\tgenome.fa\\ngenomeSAindexNbases\\t14\\ngenomeTransformType\\tNone\\ngenomeTransformVCF\\t-\\nsjdbOverhang\\t100\\n'
+                file("\${index}/genomeParameters.txt").text = [
+                    'versionGenome\\t2.7.4a',
+                    'genomeType\\tFull',
+                    'genomeFastaFiles\\tgenome.fa',
+                    'genomeSAindexNbases\\t14',
+                    'genomeTransformType\\tNone',
+                    'genomeTransformVCF\\t-',
+                    'sjdbOverhang\\t100'
+                ].join('\\n') + '\\n'
                 input[0] = channel.of([ [ id:'test' ], index ])
                 """
             }
@@ -86,10 +100,7 @@ nextflow_process {
                 """
                 def index = file("${outputDir}/legacy_index")
                 index.mkdirs()
-                file("\${index}/Genome").text = 'legacy Genome\\n'
-                file("\${index}/SA").text = 'legacy SA\\n'
-                file("\${index}/chrNameLength.txt").text = 'chr1\\t1000\\n'
-                file("\${index}/genomeParameters.txt").text = 'versionGenome\\t20201\\ngenomeFastaFiles\\tgenome.fa\\ngenomeSAindexNbases\\t14\\nsjdbGTFfile\\tgenes.gtf\\nsjdbOverhang\\t100\\n'
+                [ 'Genome', 'SA', 'chrNameLength.txt', 'genomeParameters.txt' ].each { name -> file("\${index}/\${name}").text = '' }
                 input[0] = channel.of([ [ id:'test' ], index ])
                 """
             }
