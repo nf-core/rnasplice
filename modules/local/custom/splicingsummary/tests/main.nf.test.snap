@@ -265,6 +265,45 @@
             "nextflow": "26.10.6"
         }
     },
+    "IsoformSwitchAnalyzeR table of a contrast without switches": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "splicing_summary"
+                        },
+                        [
+                            "splicing_design_check_mqc.json:md5,e8f4bfe93ba6d27b62a16fddaf100626",
+                            "splicing_verdict_mqc.json:md5,6cca2c84efe99f63f749e8779d634932"
+                        ]
+                    ]
+                ],
+                "1": [
+                    "versions.yml:md5,d501bbbcae57b225d614f462f6da9784"
+                ],
+                "sections": [
+                    [
+                        {
+                            "id": "splicing_summary"
+                        },
+                        [
+                            "splicing_design_check_mqc.json:md5,e8f4bfe93ba6d27b62a16fddaf100626",
+                            "splicing_verdict_mqc.json:md5,6cca2c84efe99f63f749e8779d634932"
+                        ]
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,d501bbbcae57b225d614f462f6da9784"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-01T23:57:25.770460531",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.10.6"
+        }
+    },
     "malformed table": {
         "content": [
             {
