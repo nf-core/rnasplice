@@ -245,6 +245,7 @@
                 "salmon/suppa/generate_events/per_local_event/merged_events/genes_chrX.ioe",
                 "salmon/suppa/psi_pca",
                 "salmon/suppa/psi_pca/salmon.psi_pca.tsv",
+                "salmon/suppa/psi_pca/salmon.psi_pca_loadings.tsv",
                 "salmon/suppa/psi_pca/salmon.psi_pca_variance.tsv",
                 "salmon/suppa/psi_per_isoform",
                 "salmon/suppa/psi_per_isoform/suppa_tpm.psi_isoform.psi",
@@ -358,7 +359,7 @@
                 "tximport.tx2gene.tsv": "3119539c2d1e8c9db5f7686cea5a1321"
             }
         ],
-        "timestamp": "2026-12-02T16:46:43.676404145",
+        "timestamp": "2026-12-02T18:51:06.243031114",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

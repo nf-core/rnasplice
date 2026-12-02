@@ -262,7 +262,9 @@ nextflow_process {
                 // Condition names are escaped for the legend, and a sample without one is grey
                 { assert pca.data[0].S3.group == "&lt;b&gt;tr't&lt;/b&gt;" },
                 { assert pca.data[0].S3.color == '#56B4E9' },
-                { assert pca.data[0].S4 == [x: 0.45, y: -0.02, color: '#999999', group: 'unknown'] }
+                { assert pca.data[0].S4 == [x: 0.45, y: -0.02, color: '#999999', group: 'no condition'] },
+                // The Salmon table lists S3 first, and S3 keeps the colour of its condition
+                { assert pca.data[1].S3.color == '#56B4E9' }
             )
         }
 

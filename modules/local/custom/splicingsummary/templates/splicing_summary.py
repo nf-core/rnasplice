@@ -738,17 +738,17 @@ def write_concordance(section, run, calls, counts):
     )
 
 
-def pca_colours(run, samples):
-    """A colour per condition, in samplesheet order, and grey for a sample without one."""
-    conditions = list(dict.fromkeys(run.condition_of.get(sample) for sample in samples))
+def pca_colours(run):
+    """A colour per condition, in samplesheet order so that every tab has the same, and grey
+    for a sample without one."""
     palette = CONFIG["condition_colours"]
     colours = {
         condition: palette[index % len(palette)]
-        for index, condition in enumerate(c for c in conditions if c is not None)
+        for index, condition in enumerate(dict.fromkeys(run.condition_of.values()))
     }
     return lambda sample: (
         colours.get(run.condition_of.get(sample), CONFIG["unknown_condition_colour"]),
-        run.condition_of.get(sample, "unknown"),
+        run.condition_of.get(sample, "no condition"),
     )
 
 
@@ -761,11 +761,11 @@ def write_psi_pca(section, run, calls, counts):
     if not routes:
         return
     datasets, labels, events = [], [], []
+    colour = pca_colours(run)
     for route in routes:
         coordinates = run.psi_pca[route]["psi_pca"].set_index("sample").apply(numbers)
         variance = run.psi_pca[route]["psi_pca_variance"]
         explained = numbers(variance["variance_explained"]).tolist()
-        colour = pca_colours(run, coordinates.index)
         points = {}
         for sample, row in coordinates.iterrows():
             color, condition = colour(sample)

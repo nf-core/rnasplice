@@ -464,22 +464,24 @@ sections:
     section_name: PSI PCA
     parent: suppa2
     plot_type: scatter
-    description: "Principal components of the PSI of the SUPPA2 local events with a PSI in every sample, using the most variable ones ({events}). PSI is centred and not scaled. Points are coloured by condition."
+    description: "Principal components of the PSI of the SUPPA2 local events ({events}), computed as in psichomics. Points are coloured by condition."
     helptext: |-
       PSI (percent spliced in) is the share of an event's expression that comes from its
-      alternative form, between 0 and 1. Each event has its own PSI, so, unlike the shares
-      of the isoforms of a gene, the values of different events are not tied to sum to one.
-      PCA of PSI is the usual sample-level view of splicing, as in psichomics and MARVEL.
+      alternative form, between 0 and 1. The PCA follows psichomics
+      (Saraiva-Agostinho and Barbosa-Morais, 2019), whose `performPCA` and
+      `calculateLoadingsContribution` functions it uses:
 
-      The PCA uses the SUPPA2 local events with a PSI in every sample, and of them the
-      ones whose PSI varies most across samples (500 by default, set with `--ntop` in the
-      `ext.args` of `SUPPA2QC`). The PSI is centred but not scaled, so events with
-      larger changes weigh more. The coordinates and the variance of each component are
-      published with the SUPPA2 results. Each tab is one quantification route.
+      1. The PSI of an event in a sample is missing where the TPM of its transcripts sum to
+         less than `--psi_pca_min_tpm` (1 by default), as psichomics does with `minReads`
+         on junction reads.
+      2. Events with missing PSI in more than `--psi_pca_missing_fraction` of the samples
+         (5% by default, rounded) are left out, and the missing values of the others are
+         replaced with the median PSI of the event.
+      3. The PSI is centred, not scaled.
 
-      SUPPA2 computes PSI for the events above `--psiperevent_total_filter` TPM, the same
-      filter as for its differential analysis; the PCA applies no further expression
-      filter.
+      Each tab is one quantification route. The coordinates, the variance of each
+      component and the contribution of each event to PC1 and PC2 are published with the
+      SUPPA2 results.
     pconfig: { id: suppa_psi_pca_plot, title: "SUPPA2: PSI PCA", showlegend: true, xsuffix: "", ysuffix: "" }
 
   suppa_psi_concordance:

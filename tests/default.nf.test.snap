@@ -934,6 +934,7 @@
                 "salmon/suppa/generate_events/per_local_event/merged_events/genes_chrX.ioe",
                 "salmon/suppa/psi_pca",
                 "salmon/suppa/psi_pca/salmon.psi_pca.tsv",
+                "salmon/suppa/psi_pca/salmon.psi_pca_loadings.tsv",
                 "salmon/suppa/psi_pca/salmon.psi_pca_variance.tsv",
                 "salmon/suppa/psi_per_isoform",
                 "salmon/suppa/psi_per_isoform/suppa_tpm.psi_isoform.psi",
@@ -1327,6 +1328,7 @@
                 "star_salmon/suppa/generate_events/per_local_event/merged_events/genes_chrX.ioe",
                 "star_salmon/suppa/psi_pca",
                 "star_salmon/suppa/psi_pca/star_salmon.psi_pca.tsv",
+                "star_salmon/suppa/psi_pca/star_salmon.psi_pca_loadings.tsv",
                 "star_salmon/suppa/psi_pca/star_salmon.psi_pca_variance.tsv",
                 "star_salmon/suppa/psi_per_isoform",
                 "star_salmon/suppa/psi_per_isoform/suppa_tpm.psi_isoform.psi",
@@ -1524,7 +1526,7 @@
                 "ERR204916_sorted.bam": "1f2abfcbb9697c56744ffb5fcfeb9f17"
             }
         ],
-        "timestamp": "2026-12-02T16:33:27.885873583",
+        "timestamp": "2026-12-02T18:37:48.129032033",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

@@ -8,11 +8,13 @@ process SUPPA2QC {
         : 'community.wave.seqera.io/library/r-base:4.6.1--6b3d11d3288917a6'}"
 
     input:
-    tuple val(meta), path(psi) // SUPPA2 PSI matrix: event IDs as row names, a column per sample
+    // SUPPA2 local event PSI, the transcript TPM it was computed from, and the events (.ioe)
+    tuple val(meta), path(psi), path(tpm), path(ioe)
 
     output:
     tuple val(meta), path("*.psi_pca.tsv")         , emit: pca     , optional: true
     tuple val(meta), path("*.psi_pca_variance.tsv"), emit: variance, optional: true
+    tuple val(meta), path("*.psi_pca_loadings.tsv"), emit: loadings, optional: true
     // An Rscript template can't use an eval output, so the script writes its versions.yml
     path "versions.yml"                            , emit: versions, topic: versions
 
@@ -32,6 +34,7 @@ process SUPPA2QC {
 
     touch ${prefix}.psi_pca.tsv
     touch ${prefix}.psi_pca_variance.tsv
+    touch ${prefix}.psi_pca_loadings.tsv
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

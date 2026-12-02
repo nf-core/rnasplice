@@ -17,11 +17,29 @@
                             "id": "star_salmon",
                             "route": "STAR"
                         },
-                        "star_salmon.psi_pca_variance.tsv:md5,9b1631bf73fb363727e013e1d66e1264"
+                        "star_salmon.psi_pca_variance.tsv:md5,8e8a8aad4846808844dd1709543fc0dc"
                     ]
                 ],
                 "2": [
+                    [
+                        {
+                            "id": "star_salmon",
+                            "route": "STAR"
+                        },
+                        "star_salmon.psi_pca_loadings.tsv:md5,8d65c01972da1f4a8e65d8bd4c5f5253"
+                    ]
+                ],
+                "3": [
                     "versions.yml:md5,e981b8716e4d5786dcb025b420bd9721"
+                ],
+                "loadings": [
+                    [
+                        {
+                            "id": "star_salmon",
+                            "route": "STAR"
+                        },
+                        "star_salmon.psi_pca_loadings.tsv:md5,8d65c01972da1f4a8e65d8bd4c5f5253"
+                    ]
                 ],
                 "pca": [
                     [
@@ -38,7 +56,7 @@
                             "id": "star_salmon",
                             "route": "STAR"
                         },
-                        "star_salmon.psi_pca_variance.tsv:md5,9b1631bf73fb363727e013e1d66e1264"
+                        "star_salmon.psi_pca_variance.tsv:md5,8e8a8aad4846808844dd1709543fc0dc"
                     ]
                 ],
                 "versions": [
@@ -51,7 +69,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-02T16:23:11.567154764",
+        "timestamp": "2026-12-02T18:26:14.701017071",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
@@ -79,7 +97,25 @@
                     ]
                 ],
                 "2": [
+                    [
+                        {
+                            "id": "star_salmon",
+                            "route": "STAR"
+                        },
+                        "star_salmon.psi_pca_loadings.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "3": [
                     "versions.yml:md5,e981b8716e4d5786dcb025b420bd9721"
+                ],
+                "loadings": [
+                    [
+                        {
+                            "id": "star_salmon",
+                            "route": "STAR"
+                        },
+                        "star_salmon.psi_pca_loadings.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
                 ],
                 "pca": [
                     [
@@ -104,7 +140,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-02T16:23:28.333542194",
+        "timestamp": "2026-12-02T18:26:37.25990361",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

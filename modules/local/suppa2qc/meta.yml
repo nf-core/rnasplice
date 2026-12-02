@@ -1,5 +1,5 @@
 name: "suppa2qc"
-description: PCA of the PSI of SUPPA2 events across samples, over the events with a PSI in every sample and the most variable PSI
+description: PCA of the PSI of SUPPA2 local events across samples, following psichomics
 keywords:
   - psi
   - pca
@@ -7,7 +7,7 @@ keywords:
   - suppa
 tools:
   - "r-base":
-      description: "R is a free software environment for statistical computing and graphics. The module runs a base R script, with `prcomp` for the PCA."
+      description: "R is a free software environment for statistical computing and graphics. The module runs a base R script with the PCA functions of psichomics (MIT licence), `performPCA` and `calculateLoadingsContribution`, copied into it."
       homepage: "https://www.r-project.org/"
       documentation: "https://cran.r-project.org/manuals.html"
       tool_dev_url: "https://svn.r-project.org/R/"
@@ -29,6 +29,22 @@ input:
         pattern: "*.{psi,tsv,txt}"
         ontologies:
           - edam: "http://edamontology.org/format_3475" # TSV
+    - tpm:
+        type: file
+        description: |
+          Transcript TPM of every sample that SUPPA2 computed the PSI from: a header
+          with one field less than the rows, whose first field is the transcript ID
+        pattern: "*.{tpm,tsv,txt}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3475" # TSV
+    - ioe:
+        type: file
+        description: |
+          SUPPA2 local events (`generateEvents`, merged), with the columns `event_id`
+          and `total_transcripts`, to sum the TPM of each event
+        pattern: "*.ioe"
+        ontologies:
+          - edam: "http://edamontology.org/format_3475" # TSV
 
 output:
   pca:
@@ -41,7 +57,7 @@ output:
           type: file
           description: |
             The coordinates of each sample on the principal components. Not written
-            with fewer than 3 samples or 2 variable events
+            with fewer than 3 samples or 2 events left for the PCA
           pattern: "*.psi_pca.tsv"
           ontologies:
             - edam: "http://edamontology.org/format_3475" # TSV
@@ -57,6 +73,21 @@ output:
             The fraction of the variance each principal component explains, and the
             number of events the PCA used
           pattern: "*.psi_pca_variance.tsv"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  loadings:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing route information
+            e.g. `[ id:'star_salmon', route:'STAR' ]`
+      - "*.psi_pca_loadings.tsv":
+          type: file
+          description: |
+            The loadings of each event on PC1 and PC2 and its contribution to them, as
+            psichomics `calculateLoadingsContribution` computes them, ranked by the
+            contribution to both
+          pattern: "*.psi_pca_loadings.tsv"
           ontologies:
             - edam: "http://edamontology.org/format_3475" # TSV
   versions:

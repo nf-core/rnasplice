@@ -926,6 +926,7 @@
                 "star_salmon/suppa/generate_events/per_local_event/merged_events/genes_chrX.ioe",
                 "star_salmon/suppa/psi_pca",
                 "star_salmon/suppa/psi_pca/star_salmon.psi_pca.tsv",
+                "star_salmon/suppa/psi_pca/star_salmon.psi_pca_loadings.tsv",
                 "star_salmon/suppa/psi_pca/star_salmon.psi_pca_variance.tsv",
                 "star_salmon/suppa/psi_per_isoform",
                 "star_salmon/suppa/psi_per_isoform/suppa_tpm.psi_isoform.psi",
@@ -1077,7 +1078,7 @@
                 "ERR204916_sorted.bam": "46024b92c7c6c2a2883ad998f41b46b9"
             }
         ],
-        "timestamp": "2026-12-02T16:51:41.091669297",
+        "timestamp": "2026-12-02T18:56:01.13661068",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
