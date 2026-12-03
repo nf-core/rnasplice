@@ -14,8 +14,12 @@ nextflow_pipeline {
         }
 
         then {
+            // The switch counts and plots of IsoformSwitchAnalyzeR are left out: the Salmon
+            // quantification varies between runs and the blocked contrast sits at the
+            // significance threshold
+
             // stable_path: All files + folders in ${params.outdir}/ with a stable path
-            def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+            def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}', 'isoformswitchanalyzer/*/results/**'])
 
             // stable_content: All files in ${params.outdir}/ with stable content
             def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
