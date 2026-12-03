@@ -19,6 +19,8 @@ nextflow_workflow {
             'contrastsheet_missing_target.csv' : "id,variable,reference,target\nGBR-YRI,condition,YRI,\n",
             'contrastsheet_dup_id.csv'         : "id,variable,reference,target\nGBR-YRI,condition,YRI,GBR\nGBR-YRI,condition,GBR,YRI\n",
             'contrastsheet_dup_legacy.csv'     : "contrast,treatment,control\nGBR-YRI,GBR,YRI\nGBR-YRI,YRI,GBR\n",
+            'contrastsheet_misspelt.csv'       : "id,variable,reference,target\nGBR-YRI,condition,YRI,GRB\n",
+            'contrastsheet_misspelt_blocking.csv' : "id,variable,reference,target,blocking\nGBR-YRI,condition,YRI,GRB,batch\n",
         ]
         contrasts.each { name, content -> new File("${launchDir}/${name}").text = content }
     }
@@ -310,6 +312,62 @@ nextflow_workflow {
             assertAll(
                 { assert workflow.failed },
                 { assert (workflow.stdout + workflow.stderr).any { line -> line.contains("blocking column 'batch' is confounded with the condition") } }
+            )
+        }
+
+    }
+
+    test("contrastsheet - condition missing from the samplesheet fails") {
+
+        when {
+            workflow {
+                """
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = "${outputDir}"
+                input[5] = params.pipelines_testdata_base_path + 'samplesheet/validation/samplesheet_genome_bam_blocking.csv'
+                input[6] = "${launchDir}/contrastsheet_misspelt.csv"
+                input[7] = false
+                input[8] = false
+                input[9] = false
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains("Contrast 'GBR-YRI': no sample of the samplesheet has the condition 'GRB'") } }
+            )
+        }
+
+    }
+
+    test("contrastsheet - condition missing from the samplesheet fails before the blocking checks") {
+
+        when {
+            workflow {
+                """
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = "${outputDir}"
+                input[5] = params.pipelines_testdata_base_path + 'samplesheet/validation/samplesheet_genome_bam_blocking.csv'
+                input[6] = "${launchDir}/contrastsheet_misspelt_blocking.csv"
+                input[7] = false
+                input[8] = false
+                input[9] = false
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.failed },
+                { assert (workflow.stdout + workflow.stderr).any { line -> line.contains("Contrast 'GBR-YRI': no sample of the samplesheet has the condition 'GRB'") } }
             )
         }
 

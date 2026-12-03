@@ -185,4 +185,138 @@ nextflow_function {
 
     }
 
+    test("variable nested in another is kept") {
+
+        when {
+            function {
+                """
+                input[0] = 'GBR-YRI'
+                input[1] = 'batch;donor'
+                input[2] = [
+                    [ sample:'a', condition:'GBR', batch:'1', donor:'A' ],
+                    [ sample:'b', condition:'YRI', batch:'1', donor:'A' ],
+                    [ sample:'c', condition:'GBR', batch:'2', donor:'B' ],
+                    [ sample:'d', condition:'YRI', batch:'2', donor:'B' ],
+                    [ sample:'e', condition:'GBR', batch:'3', donor:'C' ],
+                    [ sample:'f', condition:'YRI', batch:'3', donor:'C' ],
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == ['batch', 'donor'] }
+            )
+        }
+
+    }
+
+    test("variable nested in another with no residual degrees of freedom fails") {
+
+        when {
+            function {
+                """
+                input[0] = 'GBR-YRI'
+                input[1] = 'batch;donor'
+                input[2] = [
+                    [ sample:'a', condition:'GBR', batch:'1', donor:'A' ],
+                    [ sample:'b', condition:'YRI', batch:'1', donor:'A' ],
+                    [ sample:'c', condition:'GBR', batch:'2', donor:'B' ],
+                    [ sample:'d', condition:'YRI', batch:'2', donor:'C' ],
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.failed },
+                { assert function.stdout.any { line -> line.contains("leave no residual degrees of freedom") } }
+            )
+        }
+
+    }
+
+    test("variables jointly confounded with the condition fail") {
+
+        when {
+            function {
+                """
+                input[0] = 'GBR-YRI'
+                input[1] = 'batch;donor'
+                input[2] = [
+                    [ sample:'a', condition:'GBR', batch:'1', donor:'A' ],
+                    [ sample:'b', condition:'GBR', batch:'1', donor:'A' ],
+                    [ sample:'c', condition:'GBR', batch:'1', donor:'A' ],
+                    [ sample:'d', condition:'YRI', batch:'1', donor:'B' ],
+                    [ sample:'e', condition:'YRI', batch:'1', donor:'B' ],
+                    [ sample:'f', condition:'YRI', batch:'2', donor:'A' ],
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.failed },
+                { assert function.stdout.any { line -> line.contains("are confounded with the condition") } }
+            )
+        }
+
+    }
+
+    test("exon cannot be a blocking variable") {
+
+        when {
+            function {
+                """
+                input[0] = 'GBR-YRI'
+                input[1] = 'batch;exon'
+                input[2] = [
+                    [ sample:'a', condition:'GBR', batch:'1', exon:'x' ],
+                    [ sample:'b', condition:'GBR', batch:'2', exon:'y' ],
+                    [ sample:'c', condition:'YRI', batch:'1', exon:'x' ],
+                    [ sample:'d', condition:'YRI', batch:'2', exon:'y' ],
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.failed },
+                { assert function.stdout.any { line -> line.contains("the blocking columns cannot include exon") } }
+            )
+        }
+
+    }
+
+    test("sampleID cannot be a blocking variable") {
+
+        when {
+            function {
+                """
+                input[0] = 'GBR-YRI'
+                input[1] = 'batch;sampleID'
+                input[2] = [
+                    [ sample:'a', condition:'GBR', batch:'1', sampleID:'x' ],
+                    [ sample:'b', condition:'GBR', batch:'2', sampleID:'y' ],
+                    [ sample:'c', condition:'YRI', batch:'1', sampleID:'x' ],
+                    [ sample:'d', condition:'YRI', batch:'2', sampleID:'y' ],
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.failed },
+                { assert function.stdout.any { line -> line.contains("the blocking columns cannot include sampleID") } }
+            )
+        }
+
+    }
+
 }
