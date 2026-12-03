@@ -115,7 +115,7 @@ class Genes:
 class Run:
     genes: Genes = field(default_factory=Genes)
     contrasts: dict = field(default_factory=dict)
-    blocking: dict = field(default_factory=dict)
+    blocked: set = field(default_factory=set)
     condition_of: dict = field(default_factory=dict)
     frames: list = field(default_factory=list)
     general_stats: dict = field(default_factory=lambda: defaultdict(dict))
@@ -128,6 +128,10 @@ class Run:
 
     def samples(self, condition):
         return {sample for sample, of in self.condition_of.items() if of == condition}
+
+    def replicated(self):
+        """Whether a condition of the run has two or more samples."""
+        return max(Counter(self.condition_of.values()).values(), default=0) >= 2
 
     def sizes(self):
         """Samples of the treatment and control of each contrast whose conditions are in the samplesheet."""
@@ -282,7 +286,11 @@ def contrastsheet(run, label, path):
         row.contrast: Contrast(row.treatment, row.control) for row in table.itertuples()
     }
     if "blocking" in table:
-        run.blocking |= dict(zip(table["contrast"], table["blocking"]))
+        run.blocked |= {
+            name
+            for name, blocking in zip(table["contrast"], table["blocking"])
+            if blocking
+        }
     present = set(run.condition_of.values())
     for name, pair in contrasts.items():
         for condition in pair:
@@ -596,13 +604,13 @@ def write_verdict(section, run, calls, counts):
     emit(section, content)
 
 
-def design_problems(section, run, analysis, name, n_treatment, n_control):
+def design_problems(section, run, analysis, blocked, n_treatment, n_control):
     """What an analysis cannot run in a contrast, where it runs below documented guidance, and the evidence that applies to it."""
     smallest, pair = min(n_treatment, n_control), (n_treatment, n_control)
     sizes = {"n_treatment": n_treatment, "n_control": n_control}
     spec, cannot, below, evidence = CONFIG["design_analyses"][analysis], [], [], []
-    if spec.get("variance") == "run" and not run.blocking.get(name):
-        if max(Counter(run.condition_of.values()).values(), default=0) < 2:
+    if spec.get("variance") == "run" and not blocked:
+        if not run.replicated():
             cannot.append(say(section, "variance_run"))
     elif spec.get("variance") and smallest < 2:
         cannot.append(say(section, "variance", **sizes))
@@ -674,7 +682,7 @@ def write_design_check(section, run, calls, counts):
             row["splices"] = np.median(splices) / 1e6
         for analysis, label in analyses.items():
             cannot, below, evidence = design_problems(
-                section, run, analysis, name, n_treatment, n_control
+                section, run, analysis, name in run.blocked, n_treatment, n_control
             )
             details = [
                 say(section, key, items="; ".join(items))

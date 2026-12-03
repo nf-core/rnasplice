@@ -61,10 +61,7 @@ workflow MULTIQC_RNASPLICE {
     def ch_sample_merge_config = ch_fastq_meta
         .map { meta -> [meta.id as String, meta.single_end as boolean] }
         .toSortedList { a, b -> a[0] <=> b[0] }
-        .map { samples ->
-            def paired = samples.findAll { _id, single_end -> !single_end }.collect { id, _single_end -> id }
-            multiqcSampleMergeYaml(paired, samples.collect { id, _single_end -> id })
-        }
+        .map { samples -> multiqcSampleMergeYaml(samples.collectEntries()) }
         .collectFile(name: 'multiqc_sample_merge.yml')
 
     def ch_files = ch_multiqc_files
@@ -108,8 +105,10 @@ workflow MULTIQC_RNASPLICE {
 // MultiQC would merge that sample's own rows into it. The lookbehind is fixed-length, so each
 // ID gets its own pattern, escaped for a regex in a single-quoted YAML string
 //
-def multiqcSampleMergeYaml(paired_ids, all_ids) {
-    def ids = paired_ids.findAll { id -> !([id + "_1", id + "_2"].any { read -> read in all_ids }) }
+def multiqcSampleMergeYaml(single_end_by_id) {
+    def ids = single_end_by_id
+        .findAll { id, single_end -> !single_end && !single_end_by_id.containsKey(id + '_1') && !single_end_by_id.containsKey(id + '_2') }
+        .keySet()
     if (!ids) {
         return 'table_sample_merge: {}\n'
     }

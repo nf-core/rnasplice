@@ -12,8 +12,7 @@ nextflow_function {
         when {
             function {
                 """
-                input[0] = [ 'S1', 'S.2' ]
-                input[1] = [ 'S1', 'S.2', 'S3' ]
+                input[0] = [ S1: false, 'S.2': false, S3: true ]
                 """
             }
         }
@@ -43,8 +42,7 @@ nextflow_function {
         when {
             function {
                 """
-                input[0] = [ 'S1', 'S1_1', 'S2' ]
-                input[1] = [ 'S1', 'S1_1', 'S2', 'S2_2' ]
+                input[0] = [ S1: false, S1_1: false, S2: false, S2_2: true ]
                 """
             }
         }
@@ -70,8 +68,7 @@ nextflow_function {
         when {
             function {
                 """
-                input[0] = []
-                input[1] = [ 'S1' ]
+                input[0] = [ S1: true ]
                 """
             }
         }
