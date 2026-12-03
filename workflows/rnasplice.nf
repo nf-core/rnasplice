@@ -778,10 +778,15 @@ workflow RNASPLICE {
             .mix(SUPPA2QC.out.loadings.map { meta, tsv -> [[kind: 'psi_pca_loadings', route: meta.route, id: ''], tsv] })
     }
 
-    // The sheets give the conditions of each contrast for the design check, and the gene
-    // annotation maps the gene names some tools report to gene IDs
+    // The sheets give the conditions and blocking of each contrast for the design check, and
+    // the gene annotation maps the gene names some tools report to gene IDs
     ch_splicing_results = ch_splicing_results
-        .mix(ch_contrastsheet_file.map { csv -> [[kind: 'contrasts', route: '', id: ''], csv] })
+        .mix(
+            ch_contrastsheet
+                .map { row -> "${row.contrast},${row.treatment},${row.control},${row.blocking ?: ''}" }
+                .collectFile(name: 'contrasts.csv', seed: 'contrast,treatment,control,blocking\n', newLine: true, sort: 'index')
+                .map { csv -> [[kind: 'contrasts', route: '', id: ''], csv] }
+        )
         .mix(
             ch_samples
                 .map { id, condition -> "${id},${condition}" }

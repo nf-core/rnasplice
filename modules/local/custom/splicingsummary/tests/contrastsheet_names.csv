@@ -1,0 +1,3 @@
+contrast,treatment,control,blocking
+low_quality_vs_high_quality,low_quality,high_quality,
+low_quality_vs_high_quality_batch,low_quality,high_quality,batch

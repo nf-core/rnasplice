@@ -57,6 +57,12 @@ def parse_args():
         "suppa_correction": "gene-corrected"
         if args["suppa_gene_correction"]
         else "uncorrected",
+        "suppa_pvalues": CONFIG["suppa_pvalues"][
+            "gene-corrected" if args["suppa_gene_correction"] else args["suppa_method"]
+        ],
+        "rmats_effect": CONFIG["rmats_effect"][
+            "paired" if args["rmats_paired_stats"] else "unpaired"
+        ].format_map(args),
         "flags": "-g {g} -i {i} -c {c}".format(**leafcutter),
         "leafcutter_default_flags": CONFIG["leafcutter_default_flags"],
         "leafcutter_below_defaults": any(
@@ -109,6 +115,7 @@ class Genes:
 class Run:
     genes: Genes = field(default_factory=Genes)
     contrasts: dict = field(default_factory=dict)
+    blocking: dict = field(default_factory=dict)
     condition_of: dict = field(default_factory=dict)
     frames: list = field(default_factory=list)
     general_stats: dict = field(default_factory=lambda: defaultdict(dict))
@@ -222,6 +229,10 @@ def emit(section_id, data, ctx=None, plot_type=None, **extra):
     pconfig = extra.pop("pconfig", section.get("pconfig"))
     if pconfig and plot_type != "html":
         content["pconfig"] = pconfig
+    if isinstance(data, dict):
+        # MultiQC cleans the keys of a dict as sample names, which can shorten contrast and
+        # gene names and merge rows; it leaves the datasets of a list as they are
+        data = [data]
     dump(section_id, content | extra | {"data": data})
 
 
@@ -266,10 +277,12 @@ def samplesheet(run, label, path):
 
 @parses("contrasts")
 def contrastsheet(run, label, path):
+    table = read_table(path, sep=",")
     contrasts = {
-        row.contrast: Contrast(row.treatment, row.control)
-        for row in read_table(path, sep=",").itertuples()
+        row.contrast: Contrast(row.treatment, row.control) for row in table.itertuples()
     }
+    if "blocking" in table:
+        run.blocking |= dict(zip(table["contrast"], table["blocking"]))
     present = set(run.condition_of.values())
     for name, pair in contrasts.items():
         for condition in pair:
@@ -597,12 +610,15 @@ def write_verdict(section, run, calls, counts):
     emit(section, content)
 
 
-def design_problems(section, run, analysis, n_treatment, n_control):
+def design_problems(section, run, analysis, name, n_treatment, n_control):
     """What an analysis cannot run in a contrast, where it runs below documented guidance, and the evidence that applies to it."""
     smallest, pair = min(n_treatment, n_control), (n_treatment, n_control)
     sizes = {"n_treatment": n_treatment, "n_control": n_control}
     spec, cannot, below, evidence = CONFIG["design_analyses"][analysis], [], [], []
-    if smallest < 2 and spec.get("variance"):
+    if spec.get("variance") == "run" and not run.blocking.get(name):
+        if max(Counter(run.condition_of.values()).values(), default=0) < 2:
+            cannot.append(say(section, "variance_run"))
+    elif spec.get("variance") and smallest < 2:
         cannot.append(say(section, "variance", **sizes))
     if spec.get("paired") and ARGS[spec["paired"]] and n_treatment != n_control:
         cannot.append(say(section, spec["paired"], **sizes))
@@ -672,7 +688,7 @@ def write_design_check(section, run, calls, counts):
             row["splices"] = np.median(splices) / 1e6
         for analysis, label in analyses.items():
             cannot, below, evidence = design_problems(
-                section, run, analysis, n_treatment, n_control
+                section, run, analysis, name, n_treatment, n_control
             )
             details = [
                 say(section, key, items="; ".join(items))
@@ -728,10 +744,7 @@ def write_concordance(section, run, calls, counts):
         ctx["few"] = say(section, "few")
     emit(
         section,
-        correlation.where(correlation.notna(), None)
-        .set_axis(names, axis=0)
-        .set_axis(names, axis=1)
-        .to_dict(orient="index"),
+        correlation.where(correlation.notna(), None).to_numpy().tolist(),
         ctx,
         xcats=names,
         ycats=names,
@@ -1054,19 +1067,18 @@ def write_agreement(section, run, calls, counts):
         kind="stable",
     )
     sizes, maximum = genes.groupby("contrast").size(), LIMITS["agreement_max_genes"]
+    shown = genes.groupby("contrast").head(maximum)
+    shared_name = shown.duplicated(["contrast", "name"], keep=False)
     table = {}
-    for gene in genes.groupby("contrast").head(maximum).itertuples():
-        table[f"{gene.name} ({gene.contrast})"] = {
+    for gene, shared in zip(shown.itertuples(), shared_name):
+        name = f"{gene.name} [{gene.gene}]" if shared else gene.name
+        table[f"{name} ({gene.contrast})"] = {
             "gene_id": gene.gene,
             "n_families": gene.n_families,
             "n_methods": gene.n_methods,
             "families": ", ".join(gene.families),
             "methods": ", ".join(gene.methods),
-        }
-        if two_routes:
-            table[f"{gene.name} ({gene.contrast})"]["both_routes"] = (
-                ", ".join(gene.both) or "No"
-            )
+        } | ({"both_routes": ", ".join(gene.both) or "No"} if two_routes else {})
     contrasts = set(primary["contrast"])
     reverse = [
         say(

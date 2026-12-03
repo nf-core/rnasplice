@@ -82,7 +82,7 @@ nextflow_process {
                 { assert sections('suppa_significant_events').subMap(['parent_id', 'parent_name', 'section_name']) == [parent_id: 'splicing_suppa2', parent_name: 'SUPPA2', section_name: 'Significant Events'] },
                 { assert sections('leafcutter_cluster_test_outcomes').parent_id == 'splicing_leafcutter' },
                 { assert sections('differential_splicing').helptext },
-                { assert sections('differential_splicing').data == [
+                { assert sections('differential_splicing').data[0] == [
                     'A-B': [
                         dexseq_deu_exon_bins: 1, dexseq_deu_exon_bins_tested: 2,
                         dexseq_deu_genes: 1, dexseq_deu_genes_tested: 2,
@@ -113,27 +113,27 @@ nextflow_process {
                     'rMATS JC events',
                 ] },
                 { assert sections('suppa_significant_events').description.contains('gene-corrected p < 0.05, |dPSI| > 0.05') },
-                { assert sections('suppa_significant_events').data == [
+                { assert sections('suppa_significant_events').data[0] == [
                     'A-B': ['Skipped exon: higher in treatment': 1, 'Retained intron: higher in treatment': 1],
                 ] },
-                { assert sections('leafcutter_cluster_test_outcomes').data == [
+                { assert sections('leafcutter_cluster_test_outcomes').data[0] == [
                     'A-B': [significant: 1, not_significant: 1, not_enough_samples: 1],
                 ] },
                 { assert sections('leafcutter_cluster_test_outcomes').description.contains('-g 3') },
-                { assert sections('splicing_design_check').data.keySet().toList() == [
+                { assert sections('splicing_design_check').data[0].keySet().toList() == [
                     'A-B | DEXSeq DEU', 'A-B | edgeR DEU', 'A-B | DEXSeq DTU + stageR', 'A-B | SUPPA2',
                     'A-B | IsoformSwitchAnalyzeR', 'A-B | LeafCutter', 'A-B | ASpli', 'A-B | rMATS',
                 ] },
-                { assert sections('splicing_design_check').data['A-B | SUPPA2'].subMap(['status', 'details']) == [
+                { assert sections('splicing_design_check').data[0]['A-B | SUPPA2'].subMap(['status', 'details']) == [
                     status: 'Cannot run', details: 'Cannot run: needs replicates to estimate variance (1 and 1 samples).',
                 ] },
-                { assert sections('splicing_design_check').data['A-B | IsoformSwitchAnalyzeR'].status == 'Runs below documented guidance' },
-                { assert sections('splicing_design_check').data['A-B | IsoformSwitchAnalyzeR'].evidence.contains('Love et al. 2018') },
-                { assert sections('splicing_design_check').data['A-B | ASpli'].status == 'Meets tool requirements' },
+                { assert sections('splicing_design_check').data[0]['A-B | IsoformSwitchAnalyzeR'].status == 'Runs below documented guidance' },
+                { assert sections('splicing_design_check').data[0]['A-B | IsoformSwitchAnalyzeR'].evidence.contains('Love et al. 2018') },
+                { assert sections('splicing_design_check').data[0]['A-B | ASpli'].status == 'Meets tool requirements' },
                 { assert sections('differential_splicing').description.contains('(MultiQC/MultiQC#3749)') },
                 { assert sections('splicing_pvalue_histograms').plot_type == 'html' },
-                { assert sections('splicing_pvalue_histograms').data.contains('Not shown: SUPPA2 (gene-corrected p-values are not uniform under the null); too few tested features (under 100): DEXSeq DEU exon bins with 2,') },
-                { assert sections('splicing_method_agreement').data == [
+                { assert sections('splicing_pvalue_histograms').data.contains('Not shown: SUPPA2 (gene-corrected p-values, which are not uniform under the null); too few tested features (under 100): DEXSeq DEU exon bins with 2,') },
+                { assert sections('splicing_method_agreement').data[0] == [
                     'GENE1 (A-B)': [
                         gene_id: 'G1',
                         n_families: 4,
@@ -170,7 +170,7 @@ nextflow_process {
         }
 
         then {
-            def design = path(process.out.sections[0][1].find { section -> section.toString().endsWith('/splicing_design_check_mqc.json') }).json.data['A-B | LeafCutter']
+            def design = path(process.out.sections[0][1].find { section -> section.toString().endsWith('/splicing_design_check_mqc.json') }).json.data[0]['A-B | LeafCutter']
             assert process.success
             assertAll(
                 { assert design.subMap(['n_treatment', 'n_control', 'status']) == [n_treatment: 4, n_control: 4, status: 'Cannot run'] },
@@ -211,10 +211,11 @@ nextflow_process {
                 { assert sections('splicing_pvalue_histograms').data[0]['edgeR DEU exons'].values().every { percent -> percent == 5.0 } },
                 { assert sections('suppa_psi_concordance').description.startsWith('Spearman correlation of PSI between samples (60 events quantified in every sample, mean PSI 0.05-0.95).') },
                 { assert sections('suppa_psi_concordance').xcats == ['S1 (A)', 'S2 (A)', 'S3 (B)'] },
+                { assert sections('suppa_psi_concordance').ycats == ['S1 (A)', 'S2 (A)', 'S3 (B)'] },
                 { assert sections('suppa_psi_concordance').data == [
-                    'S1 (A)': ['S1 (A)': 1.0, 'S2 (A)': 1.0, 'S3 (B)': -1.0],
-                    'S2 (A)': ['S1 (A)': 1.0, 'S2 (A)': 1.0, 'S3 (B)': -1.0],
-                    'S3 (B)': ['S1 (A)': -1.0, 'S2 (A)': -1.0, 'S3 (B)': 1.0],
+                    [1.0, 1.0, -1.0],
+                    [1.0, 1.0, -1.0],
+                    [-1.0, -1.0, 1.0],
                 ] },
                 { assert snapshot(process.out).match() }
             )
@@ -272,12 +273,12 @@ nextflow_process {
                 // Top events: the first 10 of STAR, then Salmon, as ranked
                 { assert top.parent_id == 'splicing_suppa2' },
                 { assert top.plot_type == 'table' },
-                { assert top.data.keySet() as List == (1..10).collect { rank -> "STAR + Salmon #${rank}".toString() } + [ 'Salmon #1', 'Salmon #2' ] },
+                { assert top.data[0].keySet() as List == (1..10).collect { rank -> "STAR + Salmon #${rank}".toString() } + [ 'Salmon #1', 'Salmon #2' ] },
                 // Pooled genes are split and named; an event type the config lacks keeps its code
-                { assert top.data['STAR + Salmon #1'].gene == 'GENE1, GENE2' },
-                { assert top.data['STAR + Salmon #1'].event_type == 'Skipped exon' },
-                { assert top.data['STAR + Salmon #3'].event_type == 'XX' },
-                { assert top.data['Salmon #1'] == [gene: 'G5', event_type: "Alternative 3' splice site", event_id: 'G5;A3:chr2:500-600:500-700:+', pc1: 40.0, pc2: 98.0, pc1_pc2: 54.5] },
+                { assert top.data[0]['STAR + Salmon #1'].gene == 'GENE1, GENE2' },
+                { assert top.data[0]['STAR + Salmon #1'].event_type == 'Skipped exon' },
+                { assert top.data[0]['STAR + Salmon #3'].event_type == 'XX' },
+                { assert top.data[0]['Salmon #1'] == [gene: 'G5', event_type: "Alternative 3' splice site", event_id: 'G5;A3:chr2:500-600:500-700:+', pc1: 40.0, pc2: 98.0, pc1_pc2: 54.5] },
                 { assert top.description.startsWith('The 10 events') }
             )
         }
@@ -318,7 +319,7 @@ nextflow_process {
                     'suppa_significant_events_mqc.json',
                 ] },
                 { assert sections('splicing_verdict').data.contains('Could not summarise rMATS summary (A-B_bad_summary.txt): KeyError: &#x27;TotalEventsJC&#x27;. Its results are left out of this report.') },
-                { assert sections('differential_splicing').data == [
+                { assert sections('differential_splicing').data[0] == [
                     'A-B': [suppa2_star_events: 2, suppa2_star_events_tested: 3, suppa2_star_events_effect: 0.4],
                 ] },
                 { assert snapshot(process.out).match() }
@@ -350,15 +351,15 @@ nextflow_process {
 
         then {
             def sections = { name -> path(process.out.sections[0][1].find { section -> section.toString().endsWith("/${name}_mqc.json") }).json }
-            def isoforms = { contrast -> sections('differential_splicing').data[contrast].subMap(['isoformswitchanalyzer_star_isoforms', 'isoformswitchanalyzer_star_isoforms_tested']) }
+            def isoforms = { contrast -> sections('differential_splicing').data[0][contrast].subMap(['isoformswitchanalyzer_star_isoforms', 'isoformswitchanalyzer_star_isoforms_tested']) }
             assert process.success
             assertAll(
-                { assert sections('differential_splicing').data.keySet() == ['a_reverse', 'treated', 'treated_batch'] as Set },
+                { assert sections('differential_splicing').data[0].keySet() == ['a_reverse', 'treated', 'treated_batch'] as Set },
                 { assert isoforms('treated') == [isoformswitchanalyzer_star_isoforms: 1, isoformswitchanalyzer_star_isoforms_tested: 2] },
                 { assert isoforms('treated_batch') == [isoformswitchanalyzer_star_isoforms: 1, isoformswitchanalyzer_star_isoforms_tested: 2] },
                 { assert isoforms('a_reverse') == [isoformswitchanalyzer_star_isoforms: 1, isoformswitchanalyzer_star_isoforms_tested: 1] },
-                { assert sections('differential_splicing').data['a_reverse'].reciprocal == 'treated' },
-                { assert sections('leafcutter_cluster_test_outcomes').data.keySet() == ['treated', 'a_reverse (reverse of treated)'] as Set },
+                { assert sections('differential_splicing').data[0]['a_reverse'].reciprocal == 'treated' },
+                { assert sections('leafcutter_cluster_test_outcomes').data[0].keySet() == ['treated', 'a_reverse (reverse of treated)'] as Set },
                 { assert snapshot(process.out).match() }
             )
         }
@@ -392,6 +393,62 @@ nextflow_process {
             assertAll(
                 { assert verdict.data == '<div class="alert alert-warning">Could not summarise the contrastsheet (contrastsheet_missing.csv): ValueError: condition &#x27;C&#x27; of contrast &#x27;C-B&#x27; has no sample in the samplesheet. Its results are left out of this report.</div>' },
                 { assert !process.out.sections[0][1].any { section -> section.toString().endsWith('/splicing_design_check_mqc.json') } },
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
+    test("contrast and gene names, blocking and analysis settings") {
+
+        config "./names.config"
+
+        when {
+            process {
+                """
+                def results = [
+                    [ [ kind:'edger_genes'    , route:''    , id:'low_quality_vs_high_quality'       ], 'names.edger.diffsplice.simes.tsv' ],
+                    [ [ kind:'edger_genes'    , route:''    , id:'low_quality_vs_high_quality_batch' ], 'names.edger.diffsplice.simes.tsv' ],
+                    [ [ kind:'leafcutter_ds'  , route:''    , id:'low_quality_vs_high_quality'       ], 'names_cluster_significance.txt'   ],
+                    [ [ kind:'suppa_events'   , route:'STAR', id:'low_quality_vs_high_quality'       ], 'local_A-B.dpsi'                   ],
+                    [ [ kind:'contrasts'      , route:''    , id:''                                  ], 'contrastsheet_names.csv'          ],
+                    [ [ kind:'samplesheet'    , route:''    , id:''                                  ], 'sample_conditions_names.csv'      ],
+                    [ [ kind:'gene_annotation', route:''    , id:''                                  ], 'gene_annotation_names.tsv'        ],
+                ]
+                input[0] = [
+                    [ id:'splicing_summary' ],
+                    results.collect { label, _name -> label },
+                    results.collect { _label, name -> file("${moduleTestDir}/\${name}", checkIfExists: true) },
+                ]
+                input[1] = file("${projectDir}/assets/multiqc_splicing_sections.yml", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            def sections = { name -> path(process.out.sections[0][1].find { section -> section.toString().endsWith("/${name}_mqc.json") }).json }
+            def design = sections('splicing_design_check').data[0]
+            assert process.success
+            assertAll(
+                // Table and bar data are lists, as MultiQC cleans the keys of a dict as sample names
+                { assert sections('differential_splicing').data[0].keySet() == ['low_quality_vs_high_quality', 'low_quality_vs_high_quality_batch'] as Set },
+                { assert sections('leafcutter_cluster_test_outcomes').data[0].keySet() == ['low_quality_vs_high_quality'] as Set },
+                { assert sections('splicing_method_agreement').data[0].keySet() == [
+                    'Accs (low_quality_vs_high_quality)',
+                    'Accsl (low_quality_vs_high_quality)',
+                    'Dup [G3] (low_quality_vs_high_quality)',
+                    'Dup [G4] (low_quality_vs_high_quality)',
+                ] as Set },
+                { assert sections('splicing_method_agreement').data[0]['Dup [G4] (low_quality_vs_high_quality)'].gene_id == 'G4' },
+                { assert sections('differential_splicing').helptext.contains("with no |dPSI| cutoff, and the test's null hypothesis of |dPSI| <= 0.01 (--rmats_splice_diff_cutoff)") },
+                { assert sections('suppa_significant_events').description.contains('uncorrected p < 0.05') },
+                { assert sections('splicing_pvalue_histograms').data.contains('Not shown: SUPPA2 (empirical p-values, which run from 0 to 0.5)') },
+                // edgeR fits all the samples of the run unless the contrast has blocking
+                { assert design['low_quality_vs_high_quality | edgeR DEU'].status == 'Meets tool requirements' },
+                { assert design['low_quality_vs_high_quality_batch | edgeR DEU'].subMap(['status', 'details']) == [
+                    status: 'Cannot run', details: 'Cannot run: needs replicates to estimate variance (1 and 2 samples).',
+                ] },
+                { assert design['low_quality_vs_high_quality | SUPPA2'].status == 'Cannot run' },
                 { assert snapshot(process.out).match() }
             )
         }
