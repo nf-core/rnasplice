@@ -54,7 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - #367 - Pass the workflow summary and methods description to MultiQC once instead of twice (by @pinin4fjords)
 - #368 - Fail at startup when the contrastsheet repeats an `id` (or deprecated `contrast`). Rows with the same id were merged into one rMATS run, which failed with "given 2 times in input", or overwrote each other's DEXSeq results without an error (by @pinin4fjords)
 - #377 - Clear the Nextflow warnings of the test runs, make the outdir pre-commit hook executable, and find the BAM files the pipeline tests snapshot with `getAllFilesFromDir` (by @pinin4fjords)
-- #XXX - With transcriptome BAM input and no genome BAM files, publish only the SAMtools statistics of the transcriptome BAM files, not sorted copies of them named as genome alignments. Warn that `--strand_check` is ignored when there are no genome BAM files (by @pinin4fjords)
+- #399 - With transcriptome BAM input and no genome BAM files, publish only the SAMtools statistics of the transcriptome BAM files, not sorted copies of them named as genome alignments. Warn that `--strand_check` is ignored when there are no genome BAM files (by @pinin4fjords)
 
 ## v2.0.1 - Fenix Reborn - [2026-11-27]
 
