@@ -124,9 +124,9 @@ trimgalore/*fastq.gz_trimming_report.txt
 **/*.shelve.*
 
 # IsoformSwitchAnalyzeR
-isoformswitchanalyzer/isoformswitchanalyzer_isoformfeatures.csv
+isoformswitchanalyzer/*/isoformswitchanalyzer_isoformfeatures.csv
 # The summary counts genes at the significance threshold, which varies between Salmon runs
-isoformswitchanalyzer/isoformswitchanalyzer_summary.csv
+isoformswitchanalyzer/*/isoformswitchanalyzer_summary.csv
 
 # leafcutter-ds statistics differ between machines, the tests snapshot their stable columns
 **/leafcutter/*_{cluster_significance,effect_sizes}.txt

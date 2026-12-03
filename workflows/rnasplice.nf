@@ -467,6 +467,7 @@ workflow RNASPLICE {
             RMATS(
                 ch_samples,
                 ch_contrastsheet,
+                ch_design_rows,
                 ch_genome_bam,
                 ch_gtf.map { gtf -> [[:], gtf] },
                 ch_rmats_read_len,
@@ -752,19 +753,28 @@ workflow RNASPLICE {
     // With both Salmon routes, the pseudo-aligned results replace the STAR ones above, so
     // IsoformSwitchAnalyzeR reads those
     if (params.isoformswitchanalyzer && (input_routes.star_salmon || input_routes.pseudo_salmon || input_routes.salmon_results)) {
+        // The Salmon directories of all the samples, sorted so that the task hash does not
+        // depend on the order the quantifications finished in. The module picks the samples
+        // of each contrast
+        ch_isa_salmon = ch_salmon_results
+            .toSortedList { a, b -> a[0].id <=> b[0].id }
+            .map { results -> results.collect { _meta, dir -> dir } }
+
         ISOFORMSWITCHANALYZER(
-            ch_salmon_results.collect { it -> it[1] },
+            ch_contrastsheet.map { row ->
+                [row.blocking ? [id: row.contrast, blocking: row.blocking] : [id: row.contrast], row.control, row.treatment]
+            },
+            ch_design,
+            ch_isa_salmon,
             ch_gtf,
             ch_transcript_fasta,
-            ch_samplesheet_file,
-            ch_contrastsheet_file,
             params.isoformswitchanalyzer_alpha,
             params.isoformswitchanalyzer_dIF,
         )
         // The Salmon results of the Salmon route replace those of the STAR route when both run
         def isa_route = input_routes.pseudo_salmon || input_routes.salmon_results ? 'Salmon' : 'STAR'
         ch_splicing_results = ch_splicing_results
-            .mix(ISOFORMSWITCHANALYZER.out.isoformswitchanalyzer_isoformFeatures.map { csv -> [[kind: 'isa_features', route: isa_route, id: ''], csv] })
+            .mix(ISOFORMSWITCHANALYZER.out.isoformswitchanalyzer_isoformFeatures.map { meta, csv -> [[kind: 'isa_features', route: isa_route, id: meta.id], csv] })
     }
 
     //
@@ -888,8 +898,7 @@ def splicingResults(ch_results, kind, route = '') {
 
 //
 // SUPPA2 names its contrasts after their conditions, so the contrastsheet gives their names.
-// SUPPA2 and IsoformSwitchAnalyzeR ignore blocking, so contrasts with the same conditions
-// share their results
+// SUPPA2 ignores blocking, so contrasts with the same conditions share their results
 //
 def suppaContrastResults(ch_dpsi, ch_contrastsheet, kind, route) {
     return ch_dpsi
