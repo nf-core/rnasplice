@@ -1,5 +1,0 @@
-cluster	status	loglr	df	p	p.adjust	genes
-chr1:clu_1_+	Success	8	1	0.0001	0.0002	G1
-chr1:clu_2_+	Success	8	1	0.0001	0.0002	G2
-chr1:clu_3_+	Success	8	1	0.0001	0.0002	G3
-chr1:clu_4_+	Success	8	1	0.0001	0.0002	G4

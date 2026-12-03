@@ -443,20 +443,37 @@ nextflow_process {
         when {
             process {
                 """
+                def tables = [
+                    'names.edger.diffsplice.simes.tsv': [ 'Geneid\\tChr\\tStrand\\tNExons\\tP.Value\\tFDR' ] + (1..4).collect { i -> "G\${i}\\t1\\t+\\t2\\t0.001\\t0.002" },
+                    'names_cluster_significance.txt'  : [ 'cluster\\tstatus\\tloglr\\tdf\\tp\\tp.adjust\\tgenes' ] + (1..4).collect { i -> "chr1:clu_\${i}_+\\tSuccess\\t8\\t1\\t0.0001\\t0.0002\\tG\${i}" },
+                    'contrastsheet_names.csv'         : [
+                        'contrast,treatment,control,blocking',
+                        'low_quality_vs_high_quality,low_quality,high_quality,',
+                        'low_quality_vs_high_quality_batch,low_quality,high_quality,batch',
+                    ],
+                    'sample_conditions_names.csv'     : [ 'sample,condition', 'S1,low_quality', 'S2,high_quality', 'S3,high_quality' ],
+                    'gene_annotation_names.tsv'       : [ 'gene_id\\tgene_name', 'G1\\tAccs', 'G2\\tAccsl', 'G3\\tDup', 'G4\\tDup' ],
+                ]
                 def results = [
                     [ [ kind:'edger_genes'    , route:''    , id:'low_quality_vs_high_quality'       ], 'names.edger.diffsplice.simes.tsv' ],
                     [ [ kind:'edger_genes'    , route:''    , id:'low_quality_vs_high_quality_batch' ], 'names.edger.diffsplice.simes.tsv' ],
                     [ [ kind:'leafcutter_ds'  , route:''    , id:'low_quality_vs_high_quality'       ], 'names_cluster_significance.txt'   ],
-                    [ [ kind:'suppa_events'   , route:'STAR', id:'low_quality_vs_high_quality'       ], 'testdata/splicingsummary/local_A-B.dpsi' ],
+                    [ [ kind:'suppa_events'   , route:'STAR', id:'low_quality_vs_high_quality'       ], 'local_A-B.dpsi'                   ],
                     [ [ kind:'contrasts'      , route:''    , id:''                                  ], 'contrastsheet_names.csv'          ],
                     [ [ kind:'samplesheet'    , route:''    , id:''                                  ], 'sample_conditions_names.csv'      ],
                     [ [ kind:'gene_annotation', route:''    , id:''                                  ], 'gene_annotation_names.tsv'        ],
                 ]
-                input[0] = [
-                    [ id:'splicing_summary' ],
-                    results.collect { label, _name -> label },
-                    results.collect { _label, name -> file(name.contains('/') ? params.pipelines_testdata_base_path + name : "${moduleTestDir}/\${name}", checkIfExists: true) },
-                ]
+                input[0] = channel.fromList(tables.collect { name, lines -> [ name, lines.join('\\n') + '\\n' ] })
+                    .collectFile { name, text -> [ name, text ] }
+                    .collect()
+                    .map { files ->
+                        def by_name = files.collectEntries { table -> [ table.name, table ] }
+                        [
+                            [ id:'splicing_summary' ],
+                            results.collect { label, _name -> label },
+                            results.collect { _label, name -> by_name[name] ?: file(params.pipelines_testdata_base_path + 'testdata/splicingsummary/' + name, checkIfExists: true) },
+                        ]
+                    }
                 input[1] = file("${projectDir}/assets/multiqc_splicing_sections.yml", checkIfExists: true)
                 """
             }
