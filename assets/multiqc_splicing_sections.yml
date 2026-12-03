@@ -490,6 +490,13 @@ sections:
       the PSI of events of the same gene can be correlated, and a gene with more events
       weighs more in the PCA. As in psichomics, all events are kept.
 
+      The TPM filter removes events with little expression overall, but keeps expressed
+      events whose PSI is 0 or 1 in some samples, where one of their forms isn't
+      expressed. On the 0 to 1 scale these vary the most, so they tend to lead the components
+      and the Top Events table. Alternative first and last exon events (AF, AL) often do,
+      and their PSI is also the most exposed to 5' and 3' coverage bias, so check the top
+      events before reading a component as a splicing difference.
+
       Each tab is one quantification route. The coordinates, the variance of each
       component and the contribution of each event to PC1 and PC2, with its gene and event
       type, are published with the SUPPA2 results; PSI PCA: Top Events lists the events

@@ -158,6 +158,7 @@
                     "subread": "flattenGTF Version 2.0.1"
                 },
                 "SUPPA2QC": {
+                    "psichomics": "1.38.1",
                     "r-base": "4.6.1"
                 },
                 "SUPPATPM_STAR_SALMON": {

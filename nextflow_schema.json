@@ -404,9 +404,9 @@
                 },
                 "skip_psi_pca": {
                     "type": "boolean",
-                    "description": "Skip the PCA of SUPPA2 event PSI in the MultiQC report.",
+                    "description": "Skip the PCA of SUPPA2 event PSI: its MultiQC sections and the tables in `psi_pca/`.",
                     "fa_icon": "fas fa-fast-forward",
-                    "help_text": "The PCA of the PSI of the SUPPA2 local events follows psichomics, and is plotted in the SUPPA2 section of the MultiQC report. It runs when SUPPA2 computes local event PSI (`--suppa` and `--suppa_per_local_event`)."
+                    "help_text": "The PCA of the PSI of the SUPPA2 local events follows psichomics. It is plotted in the SUPPA2 section of the MultiQC report, and its coordinates, variance and event loadings are published in `<route>/suppa/psi_pca/`. It runs when SUPPA2 computes local event PSI (`--suppa` and `--suppa_per_local_event`)."
                 },
                 "psi_pca_min_tpm": {
                     "type": "number",

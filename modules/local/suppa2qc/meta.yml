@@ -13,6 +13,14 @@ tools:
       tool_dev_url: "https://svn.r-project.org/R/"
       licence: ["GPL-2.0-or-later"]
       identifier: biotools:r
+  - "psichomics":
+      description: "Quantification and analysis of alternative splicing. Not installed: its `performPCA` and `calculateLoadingsContribution` functions, from release 1.38.1, are copied into the module's R script, and that release is reported as its version."
+      homepage: "https://bioconductor.org/packages/psichomics"
+      documentation: "https://nuno-agostinho.github.io/psichomics/"
+      tool_dev_url: "https://github.com/nuno-agostinho/psichomics"
+      doi: "10.1093/nar/gky888"
+      licence: ["MIT"]
+      identifier: biotools:psichomics
 
 input:
   - - meta:

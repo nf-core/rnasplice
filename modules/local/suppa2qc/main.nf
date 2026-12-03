@@ -39,6 +39,7 @@ process SUPPA2QC {
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         r-base: \$(R --version 2>&1 | head -n 1 | sed 's/^.*version //; s/ .*\$//')
+        psichomics: "1.38.1"
     END_VERSIONS
     """
 }

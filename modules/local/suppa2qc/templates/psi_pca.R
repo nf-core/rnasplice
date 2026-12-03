@@ -5,7 +5,8 @@
 #   1. a PSI is missing where its event has too little expression in a sample, as with the
 #      minReads of psichomics::quantifySplicing, here in TPM, the unit SUPPA2 works in;
 #   2. events with more missing values than allowed are dropped, and the missing values of
-#      the others are replaced with the median PSI of the event (psichomics::performPCA);
+#      the others are replaced with the median PSI of the event (psichomics::performPCA).
+#      Events with no PSI in any sample are dropped first, as they have no median;
 #   3. the PSI is centred, not scaled;
 #   4. the contribution of each event to PC1 and PC2 is computed as in
 #      psichomics::calculateLoadingsContribution.
@@ -117,7 +118,12 @@ skip <- function(reason) {
 
 # Written first, as the script stops early when there is too little data for a PCA
 writeLines(
-    c('"${task.process}":', paste0("    r-base: ", R.version[["major"]], ".", R.version[["minor"]])),
+    c(
+        '"${task.process}":',
+        paste0("    r-base: ", R.version[["major"]], ".", R.version[["minor"]]),
+        # Not installed: the release the PCA functions above were copied from
+        '    psichomics: "1.38.1"'
+    ),
     "versions.yml"
 )
 
@@ -136,6 +142,9 @@ if (file.size("$psi") == 0) {
 
 # SUPPA2 writes 'nan' for an event it can't quantify, and releases before 2.0 wrote -1
 psi <- read_suppa("$psi")
+if (nrow(psi) == 0) {
+    skip("the PSI matrix has no events")
+}
 psi[psi < 0] <- NA
 tpm <- read_suppa("$tpm")
 events <- read.delim("$ioe", colClasses = "character")
@@ -168,8 +177,11 @@ psi[!expressed] <- NA
 ## PCA                              ##
 ######################################
 
-# psichomics takes the samples as rows
+# psichomics takes the samples as rows. An event with no PSI in any sample has no median
+# to fill with, and would stop prcomp where the missing values allowed reach the number of
+# samples, so it is dropped first
 data <- t(psi)
+data <- data[, colSums(!is.na(data)) > 0, drop = FALSE]
 missing_values <- round(missing_fraction * nrow(data))
 pca <- performPCA(data, center = TRUE, scale. = FALSE, missingValues = missing_values)
 used <- if (is.null(pca)) 0 else nrow(pca[["rotation"]])
