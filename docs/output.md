@@ -287,6 +287,8 @@ The Splicing section has these parts, in this order:
 
 The SUPPA2 section has these parts:
 
+- PSI PCA: the first two principal components of the PSI of the local events, computed as in [psichomics](https://bioconductor.org/packages/psichomics), coloured by condition, with a tab per quantification route. `--skip_psi_pca` turns it off, along with the `psi_pca/` tables.
+- PSI PCA: Top Events: the 10 events with the largest contribution to PC1 and PC2 in each route, with their gene and event type.
 - PSI Concordance: how closely the PSI values of each pair of samples agree. Samples of the same condition should agree most.
 - Significant Events: the significant local events of each contrast by event type and by whether the PSI is higher or lower in the treatment, with a second tab of the percentage of the tested events of each type for the types with at least 10 significant events.
 
@@ -589,10 +591,16 @@ So the second value of `IncLevel1` above belongs to `TREATMENT_REP2`. The `role`
   - `clusterevents/per_isoform/` or `clusterevents/per_local_event/`
     - `{contrast}_*_cluster.clustvec`: Contains the events, their mean psi values per condition, and the clusters association. If an event has no associated cluster, it will be assigned to -1.
     - `{contrast}_*_cluster_scores.log`: Containing information of the clusters found.
+  - `psi_pca/`
+    - `{star_salmon,salmon}.psi_pca.tsv`: The coordinates of each sample on the principal components of the local event PSI.
+    - `{star_salmon,salmon}.psi_pca_variance.tsv`: The fraction of the variance each component explains, and the number of events the PCA used.
+    - `{star_salmon,salmon}.psi_pca_loadings.tsv`: The loadings of each event on PC1 and PC2 and its contribution to them, ranked by the contribution to both.
 
 </details>
 
 [SUPPA2](https://github.com/comprna/SUPPA) is a tool for studying splicing events at a local and transcript level. There are numerous outputs for SUPPA and these will be saved in the folder of the aligner or pseudo aligner setting used. If `--pseudo_aligner salmon` is used they will be saved in the `salmon/suppa/` folder and if `--aligner star_salmon` has been used they will be saved in the `star_salmon/suppa/` folder. The subsequent results are separated into folders depending on the stage and type of analysis. `events.*` output is saved within the `generate_events/` folder under `per_isoform/` or `per_local_event/` depending on the type of analysis (transcript level or local). PSI values `suppa_isoform.psi` and `suppa_local.psi` are saved within `psi_per_isoform/` and `psi_per_local_event/` respectively. For more details on PSI calculation please see the SUPPA [documentation](https://github.com/comprna/SUPPA#psi-calculation-for-transcripts-and-events). Split files used for differential splicing analysis (PSI and TPM files split by condition), can also be accessed as output in the following folders - `split_files/per_isoform/` or `split_files/per_local_event/` and `split_files/tpms/`. Output from differential splicing analysis at a transcript isoform and local level can also be accessed (`*.dpsi`, `*.psivec`) within `diffsplice/per_isoform/` and `diffsplice/per_local_event/` respectively. Finally, clustering analysis output (`*.clustvec`, `*.log`) can be accessed within `clusterevents/per_isoform/` or `clusterevents/per_local_event/` folders.
+
+The `psi_pca/` tables are a PCA of `suppa_local.psi` across samples, which the PSI PCA section of the MultiQC report plots. It follows [psichomics](https://bioconductor.org/packages/psichomics) and uses its `performPCA` and `calculateLoadingsContribution` functions. The PSI of an event in a sample is missing where the TPM of its transcripts sum to less than `--psi_pca_min_tpm` (1 by default), as psichomics does with `minReads` on junction reads. Events with missing PSI in more than `--psi_pca_missing_fraction` of the samples (5% by default, rounded) are left out, and the missing values of the others are replaced with the median PSI of the event. The PSI is centred and not scaled. The loadings table ranks the events by their contribution to PC1 and PC2, as `calculateLoadingsContribution` does. It needs at least 3 samples.
 
 ## Workflow reporting and genomes
 

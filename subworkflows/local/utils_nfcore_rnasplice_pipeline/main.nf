@@ -169,8 +169,11 @@ workflow PIPELINE_INITIALISATION {
     }
 
     def design_columns = ['sample', 'condition'] + contrast_rows.collectMany { row -> blockingColumns(row.blocking) }.unique()
+    def design_rows = rows_by_sample.collect { sample, sample_row ->
+        design_columns.collect { column -> column == 'sample' ? sample : sample_row[column] }
+    }
     ch_design = channel
-        .fromList(rows_by_sample.collect { sample, sample_row -> design_columns.collect { column -> column == 'sample' ? sample : sample_row[column] } })
+        .fromList(design_rows)
         .collectFile(name: 'design.csv', seed: design_columns.join(','), newLine: true, sort: true) { row -> row.join(',') }
         .first()
 
@@ -581,20 +584,20 @@ def resolveBlockingVariables(contrast_id, blocking, sample_rows) {
 // one sample of the second, such as a donor. Returns the sample ids of the two conditions
 // sorted by that variable, or null when the blocking variables are not a pairing
 //
-def pairSamplesByBlocking(blocking, ids1, ids2, blocking_values) {
+def pairSamplesByBlocking(blocking, ids1, ids2, design_rows) {
     def columns = blockingColumns(blocking)
     if (columns.size() != 1) {
         return null
     }
     def column = columns[0]
-    def values1 = ids1.collect { id -> blocking_values[id][column] }
-    def values2 = ids2.collect { id -> blocking_values[id][column] }
+    def values1 = ids1.collect { id -> design_rows[id][column] }
+    def values2 = ids2.collect { id -> design_rows[id][column] }
     if (values1.toSet().size() != ids1.size() || values1.toSorted() != values2.toSorted()) {
         return null
     }
     return [
-        ids1: ids1.toSorted { id -> blocking_values[id][column] },
-        ids2: ids2.toSorted { id -> blocking_values[id][column] },
+        ids1: ids1.toSorted { id -> design_rows[id][column] },
+        ids2: ids2.toSorted { id -> design_rows[id][column] },
     ]
 }
 

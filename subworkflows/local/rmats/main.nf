@@ -12,7 +12,7 @@ workflow RMATS {
     take:
     ch_samples // channel: [ val(sample_id), val(condition) ], in samplesheet order
     ch_contrastsheet // channel: [ contrast:, treatment:, control:, blocking: (when set) ]
-    ch_blocking_values // channel: [ sample: [ column: value ] ], the blocking variables of the contrasts
+    ch_design_rows // channel: [ sample: [ column: value ] ], the design row of each sample, with its condition and the blocking variables of the contrasts
     ch_bam // channel: [ val(meta), path(bam) ], meta.condition is required
     ch_gtf // channel: [ val(meta), path(gtf) ]
     rmats_read_len // value channel: val(read_length), --readLength of both rMATS steps
@@ -68,8 +68,8 @@ workflow RMATS {
     ch_contrast_samples = ch_contrastsheet
         .combine(ch_condition_samples)
         .filter { _row, by_condition -> by_condition.size() > 1 }
-        .combine(ch_blocking_values)
-        .map { row, by_condition, blocking_values ->
+        .combine(ch_design_rows)
+        .map { row, by_condition, design_rows ->
             [row.treatment, row.control].each { condition ->
                 if (!by_condition.containsKey(condition)) {
                     error("rMATS contrast '${row.contrast}': condition '${condition}' has no sample in the samplesheet")
@@ -82,7 +82,7 @@ workflow RMATS {
             // rMATS has no covariates, but a blocking variable that pairs the samples selects
             // its paired model, which matches them by position, so they go in that order
             if (row.blocking) {
-                def pairing = pairSamplesByBlocking(row.blocking, ids1, ids2, blocking_values)
+                def pairing = pairSamplesByBlocking(row.blocking, ids1, ids2, design_rows)
                 if (pairing) {
                     ids1 = pairing.ids1
                     ids2 = pairing.ids2

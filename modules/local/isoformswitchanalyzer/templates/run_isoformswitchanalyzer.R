@@ -339,27 +339,19 @@ for (condition in c(reference, target)) {
 
 }
 
-# Prefix the values with the column name, as numeric values would be read as continuous
-
-for (column in blocking_columns) {
-
-    design[[column]] <- paste0(column, "_", design[[column]])
-
-}
-
 colnames(design)[1] <- "sampleID"
 
+# The design, as the switch test receives it
 
-# Load the Salmon output of the samples of the contrast
+print(design, row.names = FALSE)
 
-salmonQuant <- importIsoformExpression(
-    parentDir = salmon_output,
-    ignoreAfterPeriod = ignore_tx_version,
-    showProgress = FALSE,
-    quiet = TRUE
-)
 
-missing_samples <- setdiff(design[["sampleID"]], colnames(salmonQuant\$counts))
+# Load the Salmon output of the samples of the contrast only, so that the abundances are
+# normalised across the tested samples
+
+quant_files <- setNames(file.path(salmon_output, design[["sampleID"]], "quant.sf"), design[["sampleID"]])
+
+missing_samples <- names(quant_files)[!file.exists(quant_files)]
 
 if (length(missing_samples) > 0) {
 
@@ -367,9 +359,12 @@ if (length(missing_samples) > 0) {
 
 }
 
-salmonQuant\$counts <- salmonQuant\$counts[, c("isoform_id", design[["sampleID"]])]
-
-salmonQuant\$abundance <- salmonQuant\$abundance[, c("isoform_id", design[["sampleID"]])]
+salmonQuant <- importIsoformExpression(
+    sampleVector = quant_files,
+    ignoreAfterPeriod = ignore_tx_version,
+    showProgress = FALSE,
+    quiet = TRUE
+)
 
 
 # IsoformSwitchAnalyzeR reports condition_2 minus condition_1, so the reference goes
