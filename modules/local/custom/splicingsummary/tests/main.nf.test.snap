@@ -323,7 +323,7 @@
                             "id": "splicing_summary"
                         },
                         [
-                            "splicing_design_check_mqc.json:md5,e8f4bfe93ba6d27b62a16fddaf100626",
+                            "splicing_design_check_mqc.json:md5,5fde15f91b75594422255a810aa8ba4a",
                             "splicing_verdict_mqc.json:md5,6cca2c84efe99f63f749e8779d634932"
                         ]
                     ]
@@ -337,7 +337,7 @@
                             "id": "splicing_summary"
                         },
                         [
-                            "splicing_design_check_mqc.json:md5,e8f4bfe93ba6d27b62a16fddaf100626",
+                            "splicing_design_check_mqc.json:md5,5fde15f91b75594422255a810aa8ba4a",
                             "splicing_verdict_mqc.json:md5,6cca2c84efe99f63f749e8779d634932"
                         ]
                     ]
@@ -347,7 +347,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-12-01T23:57:25.770460531",
+        "timestamp": "2026-12-03T20:15:31.476125277",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"
