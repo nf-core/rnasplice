@@ -158,11 +158,13 @@ workflow SUPPA {
         .combine(SPLITFILES_TPM.out.split.map { meta, tpm -> [meta.condition, tpm] }, by: 0)
         .map { condition, level, psi, tpm -> [[level, condition], tpm, psi] }
 
-    // The events, and the files of the treatment and of the control, of each contrast:
-    // [ meta, events, tpm1, psi1, tpm2, psi2 ]
+    // The events, and the files of the treatment and of the control, of each pair of
+    // conditions: [ meta, events, tpm1, psi1, tpm2, psi2 ]. SUPPA ignores blocking, so
+    // contrasts that differ only in their blocking variables are one test, whose results
+    // are named after the conditions
     ch_diffsplice = ch_level_events
         .filter { level, _events -> level == 'local' ? diffsplice_local_event : diffsplice_transcript_event }
-        .combine(ch_contrastsheet)
+        .combine(ch_contrastsheet.map { contrast -> [treatment: contrast.treatment, control: contrast.control] }.unique())
         .map { level, events, contrast ->
             def meta = [
                 id: "${level}_${contrast.treatment}-${contrast.control}".toString(),

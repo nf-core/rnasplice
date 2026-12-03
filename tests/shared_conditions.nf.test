@@ -1,0 +1,60 @@
+nextflow_pipeline {
+
+    name "Test pipeline with two contrasts of the same conditions"
+    script "../main.nf"
+    profile "test_salmon_results"
+    tag "pipeline"
+
+    // SUPPA2 ignores blocking, so contrasts that differ only in their blocking variables share
+    // one diffSplice test of their conditions, and the summary reports it once for each
+
+    test("-profile test_salmon_results - contrasts with the same conditions") {
+
+        setup {
+            new File("${launchDir}/contrastsheet_shared_conditions.csv").text =
+                "id,variable,reference,target\nGBR-YRI,condition,YRI,GBR\nGBR-YRI_copy,condition,YRI,GBR\nYRI-GBR,condition,GBR,YRI\n"
+        }
+
+        when {
+            params {
+                outdir = "$outputDir"
+                contrasts = "${launchDir}/contrastsheet_shared_conditions.csv"
+                dexseq_dtu = false
+                isoformswitchanalyzer = false
+                rmats = false
+                sashimi_plot = false
+            }
+        }
+
+        then {
+            def tasks = { name -> workflow.trace.tasks().findAll { task -> task.name.tokenize(' ')[0].tokenize(':').last() == name }.size() }
+
+            def table = path("$outputDir/multiqc/multiqc_data/multiqc_differential_splicing_table.txt").readLines()*.split('\t')
+            def summary = table.drop(1).collectEntries { row -> [ row[0], [ table[0], row ].transpose().collectEntries() ] }
+            def suppa_columns = table[0].findAll { column -> column.startsWith('suppa') }
+
+            // An event is tested when diffSplice gives it both a dPSI and a p-value
+            def tested = { level ->
+                def dpsi = getAllFilesFromDir(params.outdir, include: [ "**/${level}_GBR-YRI.dpsi" ])[0]
+                dpsi.readLines().drop(1).count { line -> line.split('\t').drop(1).every { field -> field.isBigDecimal() } }
+            }
+
+            assertAll(
+                { assert workflow.success },
+                { assert tasks('SUPPA_DIFFSPLICE') == 4 },
+                { assert suppa_columns },
+                { assert suppa_columns.every { column -> summary['GBR-YRI'][column] == summary['GBR-YRI_copy'][column] } },
+                { assert summary['GBR-YRI_copy'].findAll { column, _value -> column.startsWith('suppa') && column.endsWith('_tested') }.collect { _column, value -> value as int }.sort() == [ tested('local'), tested('transcript') ].sort() }
+            )
+        }
+
+        cleanup {
+            if (System.getenv("CI") == "true") {
+                if (System.getenv("NFT_PROFILE")?.contains("docker")) {
+                    "docker system prune -a -f --volumes".execute()
+                }
+                new File("${launchDir}").deleteDir()
+            }
+        }
+    }
+}
