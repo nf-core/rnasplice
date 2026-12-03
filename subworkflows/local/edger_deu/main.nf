@@ -75,7 +75,7 @@ workflow EDGER_DEU {
         .combine(ch_edger_design.join(CSVTK_JOIN.out.out_file))
         .combine(ch_count_col_suffix)
         .multiMap { row, _meta, design, counts, count_col_suffix ->
-            def meta = [id: row.contrast, count_col_suffix: count_col_suffix] + (row.blocking ? [blocking: row.blocking] : [:])
+            def meta = row.blocking ? [id: row.contrast, count_col_suffix: count_col_suffix, blocking: row.blocking] : [id: row.contrast, count_col_suffix: count_col_suffix]
             contrast: [meta, 'condition', row.control, row.treatment, '', '']
             counts: [meta, design, counts]
         }

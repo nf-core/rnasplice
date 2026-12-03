@@ -117,6 +117,10 @@
   > McCarthy DJ, Chen Y, Smyth GK (2012). “Differential expression analysis of multifactor RNA-Seq experiments with respect to biological variation.” Nucleic Acids Research, 40(10), 4288-4297. doi: 10.1093/nar/gks042.
   > Chen Y, Lun AAT, Smyth GK (2016). “From reads to genes to pathways: differential expression analysis of RNA-Seq experiments using Rsubread and the edgeR quasi-likelihood pipeline.” F1000Research, 5, 1438. doi: 10.12688/f1000research.8987.2.
 
+- [psichomics](https://bioconductor.org/packages/psichomics)
+
+  > Saraiva-Agostinho N, Barbosa-Morais NL (2019). "psichomics: graphical application for alternative splicing quantification and analysis." Nucleic Acids Research, 47(2), e7. doi: 10.1093/nar/gky888.
+
 - [StageR](bioconductor.org/packages/release/bioc/html/stageR.html)
 
   > Van den Berge K, Clement L (2022). stageR: stageR: stage-wise analysis of high throughput gene expression data in R. R package version 1.18.0.

@@ -407,15 +407,25 @@
             [
                 [
                     "GBR-YRI",
-                    "GBR-YRI_groups.txt:md5,e7324924fedba60087f4cf4e3e3fb5a0"
+                    [
+                        "ERR188383\tGBR\tbatch_1\tlane_x",
+                        "ERR188428\tGBR\tbatch_2\tlane_y",
+                        "ERR188454\tYRI\tbatch_1\tlane_y",
+                        "ERR204916\tYRI\tbatch_2\tlane_x"
+                    ]
                 ],
                 [
                     "YRI-GBR",
-                    "YRI-GBR_groups.txt:md5,7ee034f6756b6e516ad338bbda15cc21"
+                    [
+                        "ERR188454\tYRI",
+                        "ERR204916\tYRI",
+                        "ERR188383\tGBR",
+                        "ERR188428\tGBR"
+                    ]
                 ]
             ]
         ],
-        "timestamp": "2026-12-02T10:26:38.408500085",
+        "timestamp": "2026-12-03T15:33:44.246324137",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"
