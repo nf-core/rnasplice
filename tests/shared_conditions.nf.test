@@ -35,12 +35,14 @@ nextflow_pipeline {
 
             // An event is tested when diffSplice gives it both a dPSI and a p-value
             def tested = { level ->
-                def dpsi = getAllFilesFromDir(params.outdir, include: [ "**/${level}_GBR-YRI.dpsi" ])[0]
+                def dpsi = getAllFilesFromDir(params.outdir, include: [ "**/${level}_GBR-YRI.dpsi".toString() ])[0]
                 dpsi.readLines().drop(1).count { line -> line.split('\t').drop(1).every { field -> field.isBigDecimal() } }
             }
 
             assertAll(
                 { assert workflow.success },
+                // Remove Nextflow version to prevent cross-version testing failures
+                { assert snapshot(removeNextflowVersion("$outputDir/pipeline_info/nf_core_rnasplice_software_mqc_versions.yml")).match() },
                 { assert tasks('SUPPA_DIFFSPLICE') == 4 },
                 { assert suppa_columns },
                 { assert suppa_columns.every { column -> summary['GBR-YRI'][column] == summary['GBR-YRI_copy'][column] } },
