@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - #384 - Publish a `{contrast}{_paired}.samples.tsv` table with each rMATS contrast, naming the sample, condition, role and BAM file behind each `SAMPLE_1` and `SAMPLE_2` position, and fix the swapped condition labels and mixed strandedness in the paired samplesheet example of the usage docs. Closes #366 (by @piplus2)
 - #387 - Use the contrastsheet `blocking` column in edgeR DEU: the blocking variables are added to the design matrix, `~ 0 + condition + batch`. A contrast with blocking variables is fitted on the samples of its two conditions, so with more than two conditions it is fitted on fewer samples than a contrast without them. Part of #362 (by @pinin4fjords)
 - #388 - Use the contrastsheet `blocking` column in LeafCutter differential splicing, as confounders in the groups file. Part of #362 (by @pinin4fjords)
+- #398 - Add a PCA of SUPPA2 local event PSI, computed as in psichomics, to the SUPPA2 section of the MultiQC report, one tab per route, coloured by condition. Coordinates, variance and event loadings are published in `<route>/suppa/psi_pca/`; `--psi_pca_min_tpm` and `--psi_pca_missing_fraction` set the filters, and `--skip_psi_pca` turns it off. Closes #397 (by @piplus2)
 
 ### Changed
 
@@ -37,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - #376 - Replace the vendored `utils_nextflow_pipeline`, `utils_nfcore_pipeline` and `utils_nfschema_plugin` subworkflows with the `nf-core-utils@0.7.0` plugin, as in nf-core/rnaseq, and remove the unused `custom/dumpsoftwareversions` module. The completion email is skipped on Seqera Platform launches unless `--force_completion_email` is set (by @pinin4fjords)
 - #378 - Replace local modules with nf-core ones (tximport, edgeR exon usage, STAR alignment, GTF and FASTA preparation). edgeR 4 changes the edgeR results tables, file names and R objects, tximport writes SummarizedExperiment objects, and DRIMSeq (1.38.0) reads them. A GTF sharing no sequence with the genome FASTA stops the run. See the PR for the full list of output changes (by @pinin4fjords)
 - #386 - Redraw the metro map with nf-metro 3.2.0 from `assets/metro_map.mmd`, adding strandedness inference, the RSeQC strand check, Salmon quantification of the reads and an entry point for each samplesheet input type. The README shows an animated version, and `docs/dev/metro_map.md` describes how to regenerate it (by @pinin4fjords)
+- #387 - A `condition` with a comma or a quote in the samplesheet is rejected, and the contrastsheet `blocking` column must hold semicolon-separated column names without spaces (by @pinin4fjords)
 - #395 - Create the STAR index inputs of the `genomeparamsupgrade` tests in the tests and read the inputs of the `stager` test from nf-core/test-datasets, so that these tests do not store test data in the repository (by @pinin4fjords)
 
 ### Deprecated

@@ -169,8 +169,11 @@ workflow PIPELINE_INITIALISATION {
     }
 
     def design_columns = ['sample', 'condition'] + contrast_rows.collectMany { row -> blockingColumns(row.blocking) }.unique()
+    def design_rows = rows_by_sample.collect { sample, sample_row ->
+        design_columns.collect { column -> column == 'sample' ? sample : sample_row[column] }
+    }
     ch_design = channel
-        .fromList(rows_by_sample.collect { sample, sample_row -> design_columns.collect { column -> column == 'sample' ? sample : sample_row[column] } })
+        .fromList(design_rows)
         .collectFile(name: 'design.csv', seed: design_columns.join(','), newLine: true, sort: true) { row -> row.join(',') }
         .first()
 
