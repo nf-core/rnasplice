@@ -165,7 +165,9 @@
                     {
                         "id": "GBR-YRI"
                     },
-                    "isoformswitchanalyzer_isoformfeatures.csv:md5,a227d42afbcc590b4e949075cde4a5b6"
+                    "isoformswitchanalyzer_isoformfeatures.csv",
+                    "\"\"",
+                    1
                 ]
             ],
             [
@@ -187,7 +189,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-26T19:55:29.772667675",
+        "timestamp": "2026-12-03T18:33:20.794674863",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"

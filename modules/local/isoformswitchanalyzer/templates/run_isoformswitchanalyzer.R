@@ -141,7 +141,14 @@ isoformSwitchAnalysisPart1 <- function(
         }
 
         if (nrow(switchAnalyzeRlist\$isoformSwitchAnalysis) == 0) {
-            stop('No isoform switches were identified with the current cutoffs.')
+            stop(structure(
+                class = c('noSwitches', 'error', 'condition'),
+                list(
+                    message = 'No isoform switches were identified with the current cutoffs.',
+                    call = NULL,
+                    switchList = switchAnalyzeRlist
+                )
+            ))
         }
     }
 
@@ -341,6 +348,47 @@ for (condition in c(reference, target)) {
 
 colnames(design)[1] <- "sampleID"
 
+# The switch test builds a formula from the covariate names, so they must be syntactic
+
+colnames(design) <- make.names(colnames(design), unique = TRUE)
+
+# The switch test needs a full rank design. A blocking column that adds nothing beyond the
+# condition and the blocking columns before it (a donor nested in a batch, a batch that
+# coincides with the condition) is dropped. The condition is never dropped
+
+model_matrix <- model.matrix(~ condition, data = data.frame(condition = factor(design[["condition"]])))
+
+redundant <- character(0)
+
+for (column in colnames(design)[-(1:2)]) {
+
+    levels_in_column <- unique(design[[column]])
+
+    candidate <- if (length(levels_in_column) > 1) {
+        cbind(model_matrix, model.matrix(~ value, data = data.frame(value = factor(design[[column]])))[, -1, drop = FALSE])
+    } else {
+        NULL
+    }
+
+    if (is.null(candidate) || qr(candidate)\$rank < ncol(candidate)) {
+        redundant <- c(redundant, column)
+    } else {
+        model_matrix <- candidate
+    }
+
+}
+
+if (length(redundant) > 0) {
+
+    warning(paste0(
+        "Dropping blocking columns that are linearly dependent on the condition and the earlier blocking columns: ",
+        paste(redundant, collapse = ", ")
+    ))
+
+    design <- design[, !(colnames(design) %in% redundant), drop = FALSE]
+
+}
+
 # The design, as the switch test receives it
 
 print(design, row.names = FALSE)
@@ -388,6 +436,18 @@ SwitchList <- importRdata(
 )
 
 
+write_results <- function(switch_list) {
+
+    write.csv(extractSwitchSummary(
+        switch_list,
+        filterForConsequences = FALSE
+        ),
+        "isoformswitchanalyzer_summary.csv"
+    )
+
+    write.csv(switch_list\$isoformFeatures, "isoformswitchanalyzer_isoformfeatures.csv")
+}
+
 tryCatch({
 
     # Run IsoromSwitchAnalyzR
@@ -400,19 +460,15 @@ tryCatch({
         dIFcutoff = dIFcutoff
     )
 
+    write_results(SwitchList)
 
-    # Save summary
+}, noSwitches = function(e) {
 
-    write.csv(extractSwitchSummary(
-        SwitchList,
-        filterForConsequences = FALSE
-        ),
-        "isoformswitchanalyzer_summary.csv"
-    )
+    # The test ran and found nothing: report the tested isoforms with no switches
 
-    # Save isoformFeatures as csv
+    SwitchList <<- e\$switchList
 
-    write.csv(SwitchList\$isoformFeatures, "isoformswitchanalyzer_isoformfeatures.csv")
+    write_results(SwitchList)
 
 }, error = function(e) {
 

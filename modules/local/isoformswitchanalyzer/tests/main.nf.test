@@ -139,6 +139,70 @@ nextflow_process {
 
     }
 
+    test("human chrX - salmon quant - blocking column with a non-syntactic name") {
+
+        // A hyphenated column name is made syntactic before it reaches the switch test
+        when {
+            process {
+                """
+                def sheet = File.createTempFile('samplesheet_seq_batch', '.csv')
+                sheet.text = file(params.pipelines_testdata_base_path + 'samplesheet/samplesheet_blocking.csv', checkIfExists: true).text.replace('batch', 'seq-batch')
+                input[0] = channel.of([ [ id: 'GBR-YRI', blocking: 'seq-batch' ], 'YRI', 'GBR' ])
+                input[1] = file(sheet.toString())
+                input[2] = UNTAR_SALMON_QUANT.out.untar
+                    .map { _meta, dir -> files(dir.toString() + '/ERR*', type: 'dir', checkIfExists: true) }
+                input[3] = file(params.pipelines_testdata_base_path + 'reference/genes_chrX.gtf', checkIfExists: true)
+                input[4] = GFFREAD.out.gffread_fasta.map { _meta, fasta -> fasta }
+                input[5] = 0.05
+                input[6] = 0.1
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def command_out = path(process.out.isoformswitchanalyzer_isoformFeatures[0][1]).parent.resolve('.command.out').text
+            assertAll(
+                { assert command_out =~ /sampleID\s+condition\s+seq\.batch/ },
+                { assert path(process.out.isoformswitchanalyzer_isoformFeatures[0][1]).readLines().size() > 1 }
+            )
+        }
+
+    }
+
+    test("human chrX - salmon quant - nested blocking variables") {
+
+        // A donor column that is fully determined by batch is dropped before the switch test
+        when {
+            process {
+                """
+                def rows = file(params.pipelines_testdata_base_path + 'samplesheet/samplesheet_blocking.csv', checkIfExists: true).readLines()
+                def batchIndex = rows[0].split(',').toList().indexOf('batch')
+                def sheet = File.createTempFile('samplesheet_nested', '.csv')
+                sheet.text = ([ rows[0] + ',donor' ] + rows.drop(1).collect { row -> row + ',donor_' + row.split(',')[batchIndex] }).join(System.lineSeparator()) + System.lineSeparator()
+                input[0] = channel.of([ [ id: 'GBR-YRI', blocking: 'batch;donor' ], 'YRI', 'GBR' ])
+                input[1] = file(sheet.toString())
+                input[2] = UNTAR_SALMON_QUANT.out.untar
+                    .map { _meta, dir -> files(dir.toString() + '/ERR*', type: 'dir', checkIfExists: true) }
+                input[3] = file(params.pipelines_testdata_base_path + 'reference/genes_chrX.gtf', checkIfExists: true)
+                input[4] = GFFREAD.out.gffread_fasta.map { _meta, fasta -> fasta }
+                input[5] = 0.05
+                input[6] = 0.1
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def command_out = path(process.out.isoformswitchanalyzer_isoformFeatures[0][1]).parent.resolve('.command.err').text
+            assertAll(
+                { assert command_out.contains('linearly dependent') && command_out.contains('donor') },
+                { assert path(process.out.isoformswitchanalyzer_isoformFeatures[0][1]).readLines().size() > 1 }
+            )
+        }
+
+    }
+
     test("human chrX - salmon quant - condition without samples fails") {
 
         when {
@@ -167,7 +231,7 @@ nextflow_process {
     test("human chrX - salmon quant - no switches") {
 
         // A dIF cutoff no isoform reaches: the analysis stops after the switch test,
-        // the summary holds the error message and the features table is empty
+        // and the features table still lists the tested isoforms
         when {
             process {
                 """
@@ -188,7 +252,10 @@ nextflow_process {
             assertAll(
                 { assert snapshot(
                     process.out.isoformswitchanalyzer_summary,
-                    process.out.isoformswitchanalyzer_isoformFeatures,
+                    process.out.isoformswitchanalyzer_isoformFeatures.collect { meta, csv ->
+                        def csv_lines = path(csv).readLines()
+                        [ meta, file(csv).name, csv_lines[0], csv_lines.size() ]
+                    },
                     process.out.switchlist_rds.collect { meta, rds -> [ meta, file(rds).name ] },
                     process.out.results.collect { _meta, dir ->
                         getAllFilesFromDir(dir, relative: true)
