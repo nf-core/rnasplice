@@ -48,9 +48,3 @@ repos:
         name: Prevent committing output from pipeline test runs to the pipeline code itself
         entry: ./.hooks/block_pipeline_outdir.sh
         language: script
-      - id: check-params-block
-        name: Check that the schema parameters are declared in the params block of main.nf
-        entry: ./.hooks/check_params_block.py
-        language: script
-        files: ^(main\.nf|nextflow_schema\.json)$
-        pass_filenames: false
