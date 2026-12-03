@@ -30,8 +30,17 @@ input:
   - ch_contrastsheet:
       type: map
       description: |
-        The input channel containing the parsed contrasts, one per item
-        Structure: [ contrast, treatment, control ]
+        The input channel containing the parsed contrastsheet, one row per contrast.
+        `EDGER_DIFFSPLICE` runs once per contrast, with the contrast name as its id. The
+        optional blocking holds samplesheet columns to adjust for, separated by semicolons
+        Structure: [ contrast: val(contrast), treatment: val(condition), control: val(condition), blocking: val(columns) ]
+  - ch_design:
+      type: file
+      description: |
+        The input channel containing the design file, with the condition and the blocking
+        variables of each sample
+        Structure: path(csv)
+      pattern: "*.csv"
   - ch_gene_annotation:
       type: file
       description: |
