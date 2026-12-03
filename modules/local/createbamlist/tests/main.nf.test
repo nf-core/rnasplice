@@ -19,6 +19,7 @@ nextflow_process {
                 """
                 input[0] = [
                     'GBR-YRI',
+                    true,
                     'GBR',
                     [ 'ERR188428', 'ERR188383' ],
                     [
@@ -64,6 +65,7 @@ nextflow_process {
                 """
                 input[0] = [
                     'GBR_profiling',
+                    false,
                     'GBR',
                     [ 'ERR188383' ],
                     file(params.pipelines_testdata_base_path + 'testdata/ERR188383.Aligned.out.bam', checkIfExists: true),
@@ -100,6 +102,7 @@ nextflow_process {
                 """
                 input[0] = [
                     'GBR-YRI',
+                    false,
                     'GBR',
                     [ 'ERR188383', 'ERR188428' ],
                     [
@@ -135,6 +138,7 @@ nextflow_process {
                 """
                 input[0] = [
                     'GBR_profiling',
+                    false,
                     'GBR',
                     [ 'ERR188383' ],
                     file(params.pipelines_testdata_base_path + 'testdata/ERR188383.Aligned.out.bam', checkIfExists: true),

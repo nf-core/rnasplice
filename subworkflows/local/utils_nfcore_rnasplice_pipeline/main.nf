@@ -140,7 +140,7 @@ workflow PIPELINE_INITIALISATION {
     }
 
     if (contrast_rows.any { row -> row.blocking }) {
-        log.warn("The contrastsheet 'blocking' column is used by DEXSeq DEU (--dexseq_exon), DEXSeq DTU (--dexseq_dtu), edgeR DEU (--edger_exon) and LeafCutter (--leafcutter) only, the other methods ignore it")
+        log.warn("The contrastsheet 'blocking' column is used by DEXSeq DEU (--dexseq_exon), DEXSeq DTU (--dexseq_dtu), edgeR DEU (--edger_exon), LeafCutter (--leafcutter) and IsoformSwitchAnalyzeR (--isoformswitchanalyzer), and by rMATS (--rmats) for the contrasts it pairs, the other methods ignore it")
     }
 
     // The design file is what the methods read in place of the samplesheet. It is built here
@@ -576,6 +576,29 @@ def resolveBlockingVariables(contrast_id, blocking, sample_rows) {
         error("Contrast '${contrast_id}': the blocking columns ${kept.join(', ')} leave no residual degrees of freedom with ${sample_rows.size()} samples")
     }
     return kept
+}
+
+//
+// The samples of a contrast in the order that pairs them, when its blocking variable is a
+// paired design: a single variable that matches every sample of the first condition with
+// one sample of the second, such as a donor. Returns the sample ids of the two conditions
+// sorted by that variable, or null when the blocking variables are not a pairing
+//
+def pairSamplesByBlocking(blocking, ids1, ids2, design_rows) {
+    def columns = blockingColumns(blocking)
+    if (columns.size() != 1) {
+        return null
+    }
+    def column = columns[0]
+    def values1 = ids1.collect { id -> design_rows[id][column] }
+    def values2 = ids2.collect { id -> design_rows[id][column] }
+    if (values1.toSet().size() != ids1.size() || values1.toSorted() != values2.toSorted()) {
+        return null
+    }
+    return [
+        ids1: ids1.toSorted { id -> design_rows[id][column] },
+        ids2: ids2.toSorted { id -> design_rows[id][column] },
+    ]
 }
 
 //

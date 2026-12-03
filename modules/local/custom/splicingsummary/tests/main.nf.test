@@ -31,7 +31,7 @@ nextflow_process {
                     [ [ kind:'dexseq_dtu_transcripts', route:'STAR', id:'A-B' ], 'A-B.dtu.dexseq.results.tsv'    ],
                     [ [ kind:'dexseq_dtu_genes'      , route:'STAR', id:'A-B' ], 'A-B.dtu.gene_qvalues.tsv'      ],
                     [ [ kind:'stager'                , route:'STAR', id:'A-B' ], 'getAdjustedPValues.A-B.tsv'    ],
-                    [ [ kind:'isa_features'          , route:'STAR', id:''    ], 'isoformfeatures.csv'           ],
+                    [ [ kind:'isa_features'          , route:'STAR', id:'A-B' ], 'isoformfeatures.csv'           ],
                     [ [ kind:'leafcutter_ds'         , route:''    , id:'A-B' ], 'A-B_cluster_significance.txt'  ],
                     [ [ kind:'aspli_bins'            , route:''    , id:'A-B' ], 'A-B.bins_du.tsv'               ],
                     [ [ kind:'aspli_clusters'        , route:''    , id:'A-B' ], 'A-B.locale_clusters.tsv'       ],
@@ -44,7 +44,7 @@ nextflow_process {
                 input[0] = [
                     [ id:'splicing_summary' ],
                     results.collect { label, _name -> label },
-                    results.collect { _label, name -> file("${moduleTestDir}/\${name}", checkIfExists: true) },
+                    results.collect { _label, name -> file(params.pipelines_testdata_base_path + 'testdata/splicingsummary/' + name, checkIfExists: true) },
                 ]
                 input[1] = file("${projectDir}/assets/multiqc_splicing_sections.yml", checkIfExists: true)
                 """
@@ -162,7 +162,7 @@ nextflow_process {
                 input[0] = [
                     [ id:'splicing_summary' ],
                     results.collect { label, _name -> label },
-                    results.collect { _label, name -> file("${moduleTestDir}/\${name}", checkIfExists: true) },
+                    results.collect { _label, name -> file(params.pipelines_testdata_base_path + 'testdata/splicingsummary/' + name, checkIfExists: true) },
                 ]
                 input[1] = file("${projectDir}/assets/multiqc_splicing_sections.yml", checkIfExists: true)
                 """
@@ -194,7 +194,7 @@ nextflow_process {
                 input[0] = [
                     [ id:'splicing_summary' ],
                     results.collect { label, _name -> label },
-                    results.collect { _label, name -> file("${moduleTestDir}/\${name}", checkIfExists: true) },
+                    results.collect { _label, name -> file(params.pipelines_testdata_base_path + 'testdata/splicingsummary/' + name, checkIfExists: true) },
                 ]
                 input[1] = file("${projectDir}/assets/multiqc_splicing_sections.yml", checkIfExists: true)
                 """
@@ -241,7 +241,11 @@ nextflow_process {
                 input[0] = [
                     [ id:'splicing_summary' ],
                     results.collect { label, _name -> label },
-                    results.collect { _label, name -> file("${moduleTestDir}/\${name}", checkIfExists: true) },
+                    results.collect { _label, name ->
+                        name == 'gene_annotation.tsv'
+                            ? file(params.pipelines_testdata_base_path + 'testdata/splicingsummary/' + name, checkIfExists: true)
+                            : file("${moduleTestDir}/\${name}", checkIfExists: true)
+                    },
                 ]
                 input[1] = file("${projectDir}/assets/multiqc_splicing_sections.yml", checkIfExists: true)
                 """
@@ -300,7 +304,7 @@ nextflow_process {
                 input[0] = [
                     [ id:'splicing_summary' ],
                     results.collect { label, _name -> label },
-                    results.collect { _label, name -> file("${moduleTestDir}/\${name}", checkIfExists: true) },
+                    results.collect { _label, name -> file(params.pipelines_testdata_base_path + 'testdata/splicingsummary/' + name, checkIfExists: true) },
                 ]
                 input[1] = file("${projectDir}/assets/multiqc_splicing_sections.yml", checkIfExists: true)
                 """
@@ -334,7 +338,9 @@ nextflow_process {
             process {
                 """
                 def results = [
-                    [ [ kind:'isa_features' , route:'STAR', id:''          ], 'isoformfeatures_shared.csv'   ],
+                    [ [ kind:'isa_features' , route:'STAR', id:'treated'       ], 'isoformfeatures_treated.csv'  ],
+                    [ [ kind:'isa_features' , route:'STAR', id:'treated_batch' ], 'isoformfeatures_treated.csv'  ],
+                    [ [ kind:'isa_features' , route:'STAR', id:'a_reverse'     ], 'isoformfeatures_reverse.csv'  ],
                     [ [ kind:'leafcutter_ds', route:''    , id:'treated'   ], 'A-B_cluster_significance.txt' ],
                     [ [ kind:'leafcutter_ds', route:''    , id:'a_reverse' ], 'A-B_cluster_significance.txt' ],
                     [ [ kind:'contrasts'    , route:''    , id:''          ], 'contrastsheet_shared.csv'     ],
@@ -342,7 +348,7 @@ nextflow_process {
                 input[0] = [
                     [ id:'splicing_summary' ],
                     results.collect { label, _name -> label },
-                    results.collect { _label, name -> file("${moduleTestDir}/\${name}", checkIfExists: true) },
+                    results.collect { _label, name -> file(params.pipelines_testdata_base_path + 'testdata/splicingsummary/' + name, checkIfExists: true) },
                 ]
                 input[1] = file("${projectDir}/assets/multiqc_splicing_sections.yml", checkIfExists: true)
                 """
@@ -380,7 +386,7 @@ nextflow_process {
                 input[0] = [
                     [ id:'splicing_summary' ],
                     results.collect { label, _name -> label },
-                    results.collect { _label, name -> file("${moduleTestDir}/\${name}", checkIfExists: true) },
+                    results.collect { _label, name -> file(params.pipelines_testdata_base_path + 'testdata/splicingsummary/' + name, checkIfExists: true) },
                 ]
                 input[1] = file("${projectDir}/assets/multiqc_splicing_sections.yml", checkIfExists: true)
                 """
@@ -399,6 +405,37 @@ nextflow_process {
 
     }
 
+    test("IsoformSwitchAnalyzeR table of a contrast without switches") {
+
+        when {
+            process {
+                """
+                def results = [
+                    [ [ kind:'contrasts'   , route:''    , id:'A-B' ], 'contrastsheet.csv'          ],
+                    [ [ kind:'samplesheet' , route:''    , id:''    ], 'sample_conditions.csv'      ],
+                    [ [ kind:'isa_features', route:'STAR', id:'A-B' ], 'isoformfeatures_empty.csv'  ],
+                ]
+                input[0] = [
+                    [ id:'splicing_summary' ],
+                    results.collect { label, _name -> label },
+                    results.collect { _label, name -> file(params.pipelines_testdata_base_path + 'testdata/splicingsummary/' + name, checkIfExists: true) },
+                ]
+                input[1] = file("${projectDir}/assets/multiqc_splicing_sections.yml", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            def verdict = path(process.out.sections[0][1].find { section -> section.toString().endsWith('/splicing_verdict_mqc.json') }).json
+            assert process.success
+            assertAll(
+                { assert !verdict.data.contains('Could not summarise') },
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
     test("contrast and gene names, blocking and analysis settings") {
 
         config "./names.config"
@@ -410,7 +447,7 @@ nextflow_process {
                     [ [ kind:'edger_genes'    , route:''    , id:'low_quality_vs_high_quality'       ], 'names.edger.diffsplice.simes.tsv' ],
                     [ [ kind:'edger_genes'    , route:''    , id:'low_quality_vs_high_quality_batch' ], 'names.edger.diffsplice.simes.tsv' ],
                     [ [ kind:'leafcutter_ds'  , route:''    , id:'low_quality_vs_high_quality'       ], 'names_cluster_significance.txt'   ],
-                    [ [ kind:'suppa_events'   , route:'STAR', id:'low_quality_vs_high_quality'       ], 'local_A-B.dpsi'                   ],
+                    [ [ kind:'suppa_events'   , route:'STAR', id:'low_quality_vs_high_quality'       ], 'testdata/splicingsummary/local_A-B.dpsi' ],
                     [ [ kind:'contrasts'      , route:''    , id:''                                  ], 'contrastsheet_names.csv'          ],
                     [ [ kind:'samplesheet'    , route:''    , id:''                                  ], 'sample_conditions_names.csv'      ],
                     [ [ kind:'gene_annotation', route:''    , id:''                                  ], 'gene_annotation_names.tsv'        ],
@@ -418,7 +455,7 @@ nextflow_process {
                 input[0] = [
                     [ id:'splicing_summary' ],
                     results.collect { label, _name -> label },
-                    results.collect { _label, name -> file("${moduleTestDir}/\${name}", checkIfExists: true) },
+                    results.collect { _label, name -> file(name.contains('/') ? params.pipelines_testdata_base_path + name : "${moduleTestDir}/\${name}", checkIfExists: true) },
                 ]
                 input[1] = file("${projectDir}/assets/multiqc_splicing_sections.yml", checkIfExists: true)
                 """
@@ -465,7 +502,7 @@ nextflow_process {
                 input[0] = [
                     [ id:'splicing_summary' ],
                     [ [ kind:'suppa_events', route:'STAR', id:'A-B' ] ],
-                    [ file("${moduleTestDir}/local_A-B.dpsi", checkIfExists: true) ],
+                    [ file(params.pipelines_testdata_base_path + 'testdata/splicingsummary/local_A-B.dpsi', checkIfExists: true) ],
                 ]
                 input[1] = file("${projectDir}/assets/multiqc_splicing_sections.yml", checkIfExists: true)
                 """

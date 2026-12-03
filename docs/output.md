@@ -502,17 +502,12 @@ Finally, this portion of the pipeline will run [stageR](https://bioconductor.org
 <details markdown="1">
 <summary>Output files</summary>
 
-- `isoformswitchanalyzer/`
+- `isoformswitchanalyzer/{contrast}/`
   - `results/`
-    - `Condition1_vs_Condition2/`
+    - `Control_vs_Treatment/`
       - `01_switch_plot_gene1.pdf`
       - `02_switch_plot_gene2.pdf`
       - `03_switch_plot_gene3.pdf`
-    - `Condition2_vs_Condition3/`
-      - `01_switch_plot_gene4.pdf`
-      - `02_switch_plot_gene5.pdf`
-      - `03_switch_plot_gene6.pdf`
-    - `...`
     - `common_switch_consequences.pdf`
   - `isoformswitchanalyzer_isoformfeatures.csv`
   - `isoformswitchanalyzer_summary.csv`
@@ -520,7 +515,7 @@ Finally, this portion of the pipeline will run [stageR](https://bioconductor.org
 
 </details>
 
-If [IsoformSwitchAnalyzeR](https://www.bioconductor.org/packages/release/bioc/html/IsoformSwitchAnalyzeR.html) finds genes with isoform switches, it produces plots visualizing these switches. A separate set of switch plots is created for each contrast if that contrast contains significant switches, in a folder named `{control}_vs_{treatment}`, and `common_switch_consequences.pdf` summarises the consequences of the switches across all contrasts. Further two .csv files are created, a summary and the main results. In the main results, `condition_1` is the control and `condition_2` the treatment, so `dIF` and the log2 fold changes are treatment minus control. The .rds of the main R list is also returned.
+If [IsoformSwitchAnalyzeR](https://www.bioconductor.org/packages/release/bioc/html/IsoformSwitchAnalyzeR.html) finds genes with isoform switches, it produces plots visualizing these switches. IsoformSwitchAnalyzeR runs once per contrast, in `isoformswitchanalyzer/{contrast}/`, so that the blocking variables of the contrast can enter the switch test as covariates. The switch plots are in a folder named `{control}_vs_{treatment}` if the contrast contains significant switches, and `common_switch_consequences.pdf` summarises the consequences of its switches. Further two .csv files are created, a summary and the main results. In the main results, `condition_1` is the control and `condition_2` the treatment, so `dIF` and the log2 fold changes are treatment minus control. The .rds of the main R list is also returned.
 
 ## Event-based analysis
 
@@ -534,7 +529,7 @@ If [IsoformSwitchAnalyzeR](https://www.bioconductor.org/packages/release/bioc/ht
   - `prep/{sample}_read_outcomes_by_bam.txt`: Number of reads of each sample used by rMATS, and how many were dropped for each reason (clipped, not paired, unexpected length and so on).
   - `bamlist/{condition}_bamlist.txt`: Comma separated list of the BAM files of each condition, as given to rMATS.
   - `{contrast}{_paired}.samples.tsv`: Table of the samples of the contrast, naming the sample behind each value of the per-sample rMATS columns (see [Which sample is which](#which-sample-is-which)).
-  - `{contrast}{_paired}/*`: Folder containing the results of differential alternative splicing of the contrast in .txt files. A suffix `_paired` is added to the folder name if the paired analysis option is used.
+  - `{contrast}{_paired}/*`: Folder containing the results of differential alternative splicing of the contrast in .txt files. A suffix `_paired` is added to the folder name if the contrast is tested with the paired model, with `--rmats_paired_stats` or because a blocking variable pairs its samples.
   - `{contrast}{_paired}.log`: Log file of the rMATS post step of the contrast.
 
 </details>
@@ -553,7 +548,7 @@ ENSG00000147140  NONO        45,38,51      5,7,4         20,18,25      22,19,21 
 Two things tell you whose values these are:
 
 - Group: the target (treatment) condition of the contrast is passed to rMATS as `--b1`, so it is `SAMPLE_1` (and `IncLevel1`), and the reference (control) condition is `--b2`, so it is `SAMPLE_2` (and `IncLevel2`). `IncLevelDifference` is the average of `IncLevel1` minus the average of `IncLevel2`, so it is treatment minus control, as in the SUPPA2 and DEXSeq results. In a single condition run there is only `SAMPLE_1`.
-- Position: within each group, the values follow the order of the samples in the samplesheet, which is the order of the BAM files in `bamlist/`.
+- Position: within each group, the values follow the order of the samples of the contrast in `{contrast}{_paired}.samples.tsv`, which is the order of the BAM files of its bam lists. A contrast paired by a blocking variable lists its samples in the order of that variable, and the `bamlist/` files of contrasts that share a condition overwrite each other, so use the samples table.
 
 `{contrast}{_paired}.samples.tsv` spells this out, one row per sample:
 
