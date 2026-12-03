@@ -240,7 +240,11 @@ nextflow_process {
                 input[0] = [
                     [ id:'splicing_summary' ],
                     results.collect { label, _name -> label },
-                    results.collect { _label, name -> file("${moduleTestDir}/\${name}", checkIfExists: true) },
+                    results.collect { _label, name ->
+                        name == 'gene_annotation.tsv'
+                            ? file(params.pipelines_testdata_base_path + 'testdata/splicingsummary/' + name, checkIfExists: true)
+                            : file("${moduleTestDir}/\${name}", checkIfExists: true)
+                    },
                 ]
                 input[1] = file("${projectDir}/assets/multiqc_splicing_sections.yml", checkIfExists: true)
                 """
