@@ -1,0 +1,88 @@
+nextflow_function {
+
+    name "Test Function multiqcSampleMergeYaml"
+    script "../main.nf"
+    function "multiqcSampleMergeYaml"
+
+    tag "subworkflows"
+    tag "subworkflows/multiqc_rnasplice"
+
+    test("paired-end samples") {
+
+        when {
+            function {
+                """
+                input[0] = [ 'S1', 'S.2' ]
+                input[1] = [ 'S1', 'S.2', 'S3' ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == '''table_sample_merge:
+  "Read 1":
+    - type: regex
+      pattern: '(?<=^S1)_1$'
+    - type: regex
+      pattern: '(?<=^S\\.2)_1$'
+  "Read 2":
+    - type: regex
+      pattern: '(?<=^S1)_2$'
+    - type: regex
+      pattern: '(?<=^S\\.2)_2$'
+''' }
+            )
+        }
+
+    }
+
+    test("sample named after a read of another sample") {
+
+        when {
+            function {
+                """
+                input[0] = [ 'S1', 'S1_1', 'S2' ]
+                input[1] = [ 'S1', 'S1_1', 'S2', 'S2_2' ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == '''table_sample_merge:
+  "Read 1":
+    - type: regex
+      pattern: '(?<=^S1_1)_1$'
+  "Read 2":
+    - type: regex
+      pattern: '(?<=^S1_1)_2$'
+''' }
+            )
+        }
+
+    }
+
+    test("no paired-end sample") {
+
+        when {
+            function {
+                """
+                input[0] = []
+                input[1] = [ 'S1' ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == 'table_sample_merge: {}\n' }
+            )
+        }
+
+    }
+
+}

@@ -57,13 +57,14 @@ workflow MULTIQC_RNASPLICE {
     )
 
     // FastQC and Trim Galore report each read of a paired-end sample apart, as `<id>_1` and
-    // `<id>_2`, and General Stats groups them under the sample. Only paired-end sample IDs are
-    // matched, so that a sample whose own ID ends in `_1` is not taken for a read of another
+    // `<id>_2`, and General Stats groups them under the sample
     def ch_sample_merge_config = ch_fastq_meta
-        .filter { meta -> !meta.single_end }
-        .map { meta -> meta.id as String }
-        .toSortedList()
-        .map { ids -> multiqcSampleMergeYaml(ids) }
+        .map { meta -> [meta.id as String, meta.single_end as boolean] }
+        .toSortedList { a, b -> a[0] <=> b[0] }
+        .map { samples ->
+            def paired = samples.findAll { _id, single_end -> !single_end }.collect { id, _single_end -> id }
+            multiqcSampleMergeYaml(paired, samples.collect { id, _single_end -> id })
+        }
         .collectFile(name: 'multiqc_sample_merge.yml')
 
     def ch_files = ch_multiqc_files
@@ -103,10 +104,12 @@ workflow MULTIQC_RNASPLICE {
 
 //
 // MultiQC `table_sample_merge` config that groups `<id>_1` and `<id>_2` under each paired-end
-// sample. The lookbehind is fixed-length, so each ID gets its own pattern, escaped for a
-// regex in a single-quoted YAML string
+// sample. A sample whose `<id>_1` or `<id>_2` is the ID of another sample is left out, as
+// MultiQC would merge that sample's own rows into it. The lookbehind is fixed-length, so each
+// ID gets its own pattern, escaped for a regex in a single-quoted YAML string
 //
-def multiqcSampleMergeYaml(ids) {
+def multiqcSampleMergeYaml(paired_ids, all_ids) {
+    def ids = paired_ids.findAll { id -> !([id + "_1", id + "_2"].any { read -> read in all_ids }) }
     if (!ids) {
         return 'table_sample_merge: {}\n'
     }
