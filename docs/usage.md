@@ -223,7 +223,7 @@ Blocking variables are always treated as categorical, so numeric donor IDs are n
 
 - A variable with a single value in the contrast is left out of the model, with a warning.
 - Variables confounded with `condition`, alone or together, stop the pipeline with an error.
-- Variables that leave no residual degrees of freedom stop the pipeline with an error. They are counted from the rank of the design, so a variable nested in another, such as donor within batch, is not counted twice. edgeR drops the design columns that such a variable repeats, with a warning.
+- Variables that leave no residual degrees of freedom stop the pipeline with an error. They are counted from the rank of the design, so a variable nested in another, such as donor within batch, is not counted twice. edgeR drops the design columns that such a variable repeats, and IsoformSwitchAnalyzeR drops a blocking column that adds nothing to the condition and the columns before it, both with a warning.
 
 ### Deprecated column names
 
