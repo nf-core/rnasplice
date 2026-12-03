@@ -64,6 +64,10 @@
                 "GUNZIP_FASTA": {
                     "gunzip": "1.13"
                 },
+                "ISOFORMSWITCHANALYZER": {
+                    "bioconductor-isoformswitchanalyzer": "2.12.0",
+                    "r-base": "4.5.3"
+                },
                 "LEAFCUTTER_CLUSTERREGTOOLS": {
                     "leafcutter": "2.0.3"
                 },
@@ -169,6 +173,17 @@
                 "fastqc/ERR204916_2_fastqc.zip",
                 "genome",
                 "genome/index",
+                "isoformswitchanalyzer",
+                "isoformswitchanalyzer/GBR-YRI",
+                "isoformswitchanalyzer/GBR-YRI/isoformswitchanalyzer_isoformfeatures.csv",
+                "isoformswitchanalyzer/GBR-YRI/isoformswitchanalyzer_summary.csv",
+                "isoformswitchanalyzer/GBR-YRI/results",
+                "isoformswitchanalyzer/GBR-YRI/switchlist.rds",
+                "isoformswitchanalyzer/YRI-GBR",
+                "isoformswitchanalyzer/YRI-GBR/isoformswitchanalyzer_isoformfeatures.csv",
+                "isoformswitchanalyzer/YRI-GBR/isoformswitchanalyzer_summary.csv",
+                "isoformswitchanalyzer/YRI-GBR/results",
+                "isoformswitchanalyzer/YRI-GBR/switchlist.rds",
                 "multiqc",
                 "multiqc/multiqc_data",
                 "multiqc/multiqc_data/fastqc_raw-status-check-heatmap.txt",
@@ -852,7 +867,7 @@
                 "ERR204916_sorted.bam": "1f2abfcbb9697c56744ffb5fcfeb9f17"
             }
         ],
-        "timestamp": "2026-12-02T10:07:31.517050435",
+        "timestamp": "2026-12-02T10:09:28.970222309",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"
