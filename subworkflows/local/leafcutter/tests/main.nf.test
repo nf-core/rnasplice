@@ -164,6 +164,8 @@ nextflow_workflow {
                     [ id:'genome' ],
                     file(params.pipelines_testdata_base_path + 'reference/genes_chrX.gtf', checkIfExists: true)
                 ])
+                // Exercises the groups file format only: batch and lane leave no residual degrees of
+                // freedom on four samples, so the pipeline initialisation would reject this design
                 input[4] = channel.of(
                     [ contrast:'GBR-YRI', treatment:'GBR', control:'YRI', blocking:'batch;lane' ],
                     [ contrast:'YRI-GBR', treatment:'YRI', control:'GBR' ]
@@ -182,7 +184,7 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.success },
-                { assert snapshot(workflow.out.groups).match() }
+                { assert snapshot(workflow.out.groups.collect { contrast, txt -> [ contrast, path(txt).readLines() ] }).match() }
             )
         }
 

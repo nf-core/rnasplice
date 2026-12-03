@@ -17,7 +17,7 @@ workflow LEAFCUTTER {
     ch_fasta // channel: [ val(meta), path(fasta), path(fai) ]
     ch_gtf // channel: [ val(meta), path(gtf) ]
     ch_contrastsheet // channel: [ contrast:, treatment:, control:, blocking: (when set) ]
-    ch_blocking_values // channel: [ sample: [ column: value ] ], the blocking variables of the contrasts
+    ch_design_rows // channel: [ sample: [ column: value ] ], the design row of each sample, with its condition and the blocking variables of the contrasts
     min_samples_per_condition // integer: fewest samples each condition of a contrast needs for leafcutter-ds to test it
 
     main:
@@ -96,8 +96,8 @@ workflow LEAFCUTTER {
     // clustered, so such a contrast is left out with a warning rather than failing the run
     ch_ds_contrasts = ch_contrastsheet
         .combine(ch_condition_samples)
-        .combine(ch_blocking_values)
-        .map { row, samples, blocking_values ->
+        .combine(ch_design_rows)
+        .map { row, samples, design_rows ->
             [row.treatment, row.control].each { condition ->
                 if (!samples.containsKey(condition)) {
                     error("LeafCutter contrast '${row.contrast}': condition '${condition}' has no sample in the samplesheet")
@@ -109,7 +109,10 @@ workflow LEAFCUTTER {
             // as leafcutter-ds reads numeric values as continuous
             def blocking = row.blocking?.tokenize(';') ?: []
             def groups_text = groups.collectMany { condition, ids ->
-                ids.collect { id -> ([id, condition] + blocking.collect { column -> "${column}_${blocking_values[id][column]}" }).join('\t') + '\n' }
+                ids.collect { id ->
+                    def confounders = blocking.collect { column -> "${column}_${design_rows[id][column]}" }
+                    ([id, condition] + confounders).join('\t') + '\n'
+                }
             }.join('')
             return [[id: row.contrast, treatment: row.treatment, control: row.control], groups, groups_text]
         }

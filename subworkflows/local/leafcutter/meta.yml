@@ -43,6 +43,12 @@ input:
         Structure: [ val(meta3), path(gtf) ]
       pattern: "*.gtf"
 output:
+  - ch_design_rows:
+      type: map
+      description: |
+        Channel containing the design row of each sample, with its condition and the blocking
+        variables of the contrasts, as read from the design file
+        Structure: [ sample: [ column: value ] ]
   - juncs:
       type: file
       description: |
