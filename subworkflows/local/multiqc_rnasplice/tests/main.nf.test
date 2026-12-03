@@ -23,13 +23,15 @@ nextflow_workflow {
                 input[5] = channel.empty()
                 input[6] = channel.empty()
                 input[7] = channel.of(
-                    [ [ kind:'dexseq_counts'  , route:''    , id:'S1'  ], file("${projectDir}/modules/local/custom/splicingsummary/tests/S1.count.txt", checkIfExists: true)           ],
-                    [ [ kind:'dexseq_counts'  , route:''    , id:'S2'  ], file("${projectDir}/modules/local/custom/splicingsummary/tests/S2.count.txt", checkIfExists: true)           ],
-                    [ [ kind:'suppa_events'   , route:'STAR', id:'A-B' ], file("${projectDir}/modules/local/custom/splicingsummary/tests/local_A-B.dpsi", checkIfExists: true)         ],
-                    [ [ kind:'dexseq_deu_bins', route:''    , id:'A-B' ], file("${projectDir}/modules/local/custom/splicingsummary/tests/A-B.dexseq.results.tsv", checkIfExists: true) ],
+                    [ [ kind:'dexseq_counts'  , route:''    , id:'S1'  ], file(params.pipelines_testdata_base_path + 'testdata/splicingsummary/S1.count.txt', checkIfExists: true)           ],
+                    [ [ kind:'dexseq_counts'  , route:''    , id:'S2'  ], file(params.pipelines_testdata_base_path + 'testdata/splicingsummary/S2.count.txt', checkIfExists: true)           ],
+                    [ [ kind:'suppa_events'   , route:'STAR', id:'A-B' ], file(params.pipelines_testdata_base_path + 'testdata/splicingsummary/local_A-B.dpsi', checkIfExists: true)         ],
+                    [ [ kind:'dexseq_deu_bins', route:''    , id:'A-B' ], file(params.pipelines_testdata_base_path + 'testdata/splicingsummary/A-B.dexseq.results.tsv', checkIfExists: true) ],
                 )
                 input[8] = channel.empty()
-                input[9] = "${projectDir}/subworkflows/local/multiqc_rnasplice/tests/custom_multiqc_config.yml"
+                def multiqc_config = file("${outputDir}/custom_multiqc_config.yml")
+                multiqc_config.text = 'subtitle: "Custom subtitle"'
+                input[9] = multiqc_config.toString()
                 input[10] = null
                 input[11] = null
                 """
