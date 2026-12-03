@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
 name: "leafcutter"
-description: Extract exon-exon junctions from aligned reads with regtools and cluster them into intron clusters with LeafCutter
+description: Extract exon-exon junctions from aligned reads with regtools, cluster them into intron clusters with LeafCutter and test each contrast for differential splicing
 keywords:
   - leafcutter
   - regtools
@@ -10,6 +10,8 @@ keywords:
 components:
   - regtools/junctionsextract
   - leafcutter/clusterregtools
+  - leafcutter/differentialsplicing
+  - leafcutter/gtftoexons
   - strandjunctions
 input:
   - ch_genome_bam:
@@ -42,13 +44,23 @@ input:
         whose motif is non-canonical
         Structure: [ val(meta3), path(gtf) ]
       pattern: "*.gtf"
-output:
+  - ch_contrastsheet:
+      type: map
+      description: |
+        The input channel containing the parsed contrasts, one per item
+        Structure: [ contrast, treatment, control, blocking ], with blocking only when the contrast sets it
   - ch_design_rows:
       type: map
       description: |
-        Channel containing the design row of each sample, with its condition and the blocking
-        variables of the contrasts, as read from the design file
+        The input channel containing the design row of each sample, with its condition and
+        the blocking variables of the contrasts, as read from the design file
         Structure: [ sample: [ column: value ] ]
+  - min_samples_per_condition:
+      type: integer
+      description: |
+        The fewest samples each condition of a contrast needs for leafcutter-ds to test it.
+        A contrast with fewer is left out of the differential splicing analysis with a warning
+output:
   - juncs:
       type: file
       description: |
@@ -101,6 +113,25 @@ output:
         Channel containing the list of the junction files in the order they were clustered
         Structure: [ val(meta), path(sortedlibs) ]
       pattern: "*_sortedlibs"
+  - exons:
+      type: file
+      description: |
+        Channel containing the exon table of the annotation, which leafcutter-ds labels each
+        cluster with the genes it overlaps from
+        Structure: [ val(meta), path(exons) ]
+      pattern: "*.exons.txt.gz"
+  - cluster_significance:
+      type: file
+      description: |
+        Channel containing the differential splicing test of each cluster, per contrast
+        Structure: [ val(meta), path(txt) ]
+      pattern: "*_cluster_significance.txt"
+  - effect_sizes:
+      type: file
+      description: |
+        Channel containing the effect size of each intron, per contrast
+        Structure: [ val(meta), path(txt) ]
+      pattern: "*_effect_sizes.txt"
 authors:
   - "@valentinoruggieri"
   - "@piplus2"

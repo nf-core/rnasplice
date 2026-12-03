@@ -413,7 +413,7 @@ Finally, as discussed above in the DEXSeq count section, users can inspect count
   - `{contrast}.edger.diffsplice.{results,simes,gene}.pdf`: edgeR::plotSpliceDGE plots of the top genes (`--n_edger_plot`) of each results table.
   - `{contrast}.edger.bcv.png`: Biological coefficient of variation plot of the estimated dispersions.
   - `{contrast}.DGEList.edger.rds`: DGEList R object after filtering, normalisation and dispersion estimation.
-  - `{contrast}.DGEGLM.edger.rds`: DGEGLM R object following edgeR::glmQLFit. Each contrast is fitted on all the samples, so the `DGEList` and `DGEGLM` objects are the same for every contrast.
+  - `{contrast}.DGEGLM.edger.rds`: DGEGLM R object following edgeR::glmQLFit. A contrast without blocking variables is fitted on all the samples, so these objects are the same for every such contrast. A contrast with blocking variables is fitted on the samples of its two conditions only, so its objects are its own.
   - `{contrast}.DGELRT.expression.edger.rds`: DGELRT R object following edgeR::glmQLFTest.
   - `{contrast}.DGELRT.edger.rds`: DGELRT R object following edgeR::diffSpliceDGE.
   - `{contrast}.edger.model.txt`: The model formula.
@@ -422,7 +422,7 @@ Finally, as discussed above in the DEXSeq count section, users can inspect count
 
 </details>
 
-[edgeR](https://bioconductor.org/packages/release/bioc/html/edgeR.html) is a Bioconductor R package typically used for differential gene expression, which can also test for differential exon usage. The exon counts of all samples are filtered with edgeR::filterByExpr, normalised and fitted with edgeR::glmQLFit, and for each contrast edgeR::glmQLFTest tests every exon for differential expression, while edgeR::diffSpliceDGE tests every exon against the other exons of its gene. The result tables are sorted by p-value: `{contrast}.edger.diffsplice.expression.tsv` and `{contrast}.edger.diffsplice.results.tsv` at the exon level, and `{contrast}.edger.diffsplice.simes.tsv` and `{contrast}.edger.diffsplice.gene.tsv` at the gene level, with the Simes method and the F test respectively.
+[edgeR](https://bioconductor.org/packages/release/bioc/html/edgeR.html) is a Bioconductor R package typically used for differential gene expression, which can also test for differential exon usage. The exon counts of all samples, or of the samples of its two conditions for a contrast with blocking variables, are filtered with edgeR::filterByExpr, normalised and fitted with edgeR::glmQLFit, and for each contrast edgeR::glmQLFTest tests every exon for differential expression, while edgeR::diffSpliceDGE tests every exon against the other exons of its gene. The result tables are sorted by p-value: `{contrast}.edger.diffsplice.expression.tsv` and `{contrast}.edger.diffsplice.results.tsv` at the exon level, and `{contrast}.edger.diffsplice.simes.tsv` and `{contrast}.edger.diffsplice.gene.tsv` at the gene level, with the Simes method and the F test respectively.
 
 ## Differential Bin and Junction Usage
 
