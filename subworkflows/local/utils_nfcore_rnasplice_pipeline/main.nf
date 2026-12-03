@@ -169,8 +169,11 @@ workflow PIPELINE_INITIALISATION {
     }
 
     def design_columns = ['sample', 'condition'] + contrast_rows.collectMany { row -> blockingColumns(row.blocking) }.unique()
+    def design_rows = rows_by_sample.collect { sample, sample_row ->
+        design_columns.collect { column -> column == 'sample' ? sample : sample_row[column] }
+    }
     ch_design = channel
-        .fromList(rows_by_sample.collect { sample, sample_row -> design_columns.collect { column -> column == 'sample' ? sample : sample_row[column] } })
+        .fromList(design_rows)
         .collectFile(name: 'design.csv', seed: design_columns.join(','), newLine: true, sort: true) { row -> row.join(',') }
         .first()
 
@@ -508,6 +511,14 @@ def normaliseBlockingValue(value) {
 }
 
 //
+// The level the methods see for a blocking value: R reads a column of numbers as numbers,
+// so `01`, `1` and `1.0` are one level
+//
+def blockingLevel(value) {
+    return value ==~ /[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/ ? new BigDecimal(value).stripTrailingZeros().toPlainString() : value
+}
+
+//
 // The samplesheet row of each sample, by sample id, with the condition and the given
 // columns, from the rows of the samplesheet file, as the parsed samplesheet keeps only the
 // columns of its schema. The runs of a sample must agree on these values. Two values of a
@@ -521,9 +532,9 @@ def readSampleRows(csv_rows, columns) {
         def sample_row = [condition: row.condition?.trim()] + columns.collectEntries { column ->
             def value = row[column]?.toString()?.trim()
             def normalised = normaliseBlockingValue(value)
-            def first = first_value.putIfAbsent([column, normalised], value)
+            def first = first_value.putIfAbsent([column, blockingLevel(normalised)], value)
             if (normalised && first != value && first != null) {
-                error("Blocking column '${column}' has the values '${first}' and '${value}', which differ only in commas, whitespace or quotes and would become one value ('${normalised}'). Give them different names")
+                error("Blocking column '${column}' has the values '${first}' and '${value}', which the methods read as one value ('${normalised}'). Give them different names")
             }
             [column, normalised]
         }
