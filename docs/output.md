@@ -529,7 +529,7 @@ If [IsoformSwitchAnalyzeR](https://www.bioconductor.org/packages/release/bioc/ht
   - `prep/{sample}_read_outcomes_by_bam.txt`: Number of reads of each sample used by rMATS, and how many were dropped for each reason (clipped, not paired, unexpected length and so on).
   - `bamlist/{condition}_bamlist.txt`: Comma separated list of the BAM files of each condition, as given to rMATS.
   - `{contrast}{_paired}.samples.tsv`: Table of the samples of the contrast, naming the sample behind each value of the per-sample rMATS columns (see [Which sample is which](#which-sample-is-which)).
-  - `{contrast}{_paired}/*`: Folder containing the results of differential alternative splicing of the contrast in .txt files. A suffix `_paired` is added to the folder name if the paired analysis option is used.
+  - `{contrast}{_paired}/*`: Folder containing the results of differential alternative splicing of the contrast in .txt files. A suffix `_paired` is added to the folder name if the contrast is tested with the paired model, with `--rmats_paired_stats` or because a blocking variable pairs its samples.
   - `{contrast}{_paired}.log`: Log file of the rMATS post step of the contrast.
 
 </details>
@@ -548,7 +548,7 @@ ENSG00000147140  NONO        45,38,51      5,7,4         20,18,25      22,19,21 
 Two things tell you whose values these are:
 
 - Group: the target (treatment) condition of the contrast is passed to rMATS as `--b1`, so it is `SAMPLE_1` (and `IncLevel1`), and the reference (control) condition is `--b2`, so it is `SAMPLE_2` (and `IncLevel2`). `IncLevelDifference` is the average of `IncLevel1` minus the average of `IncLevel2`, so it is treatment minus control, as in the SUPPA2 and DEXSeq results. In a single condition run there is only `SAMPLE_1`.
-- Position: within each group, the values follow the order of the samples in the samplesheet, which is the order of the BAM files in `bamlist/`.
+- Position: within each group, the values follow the order of the samples of the contrast in `{contrast}{_paired}.samples.tsv`, which is the order of the BAM files of its bam lists. A contrast paired by a blocking variable lists its samples in the order of that variable, and the `bamlist/` files of contrasts that share a condition overwrite each other, so use the samples table.
 
 `{contrast}{_paired}.samples.tsv` spells this out, one row per sample:
 

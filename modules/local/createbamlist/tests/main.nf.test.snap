@@ -17,7 +17,7 @@
                 "samples": [
                     [
                         "GBR-YRI",
-                        "GBR-YRI_paired.samples.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "GBR-YRI.samples.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "versions_sed": [
@@ -29,7 +29,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-26T10:46:23.609834958",
+        "timestamp": "2026-12-01T23:55:57.052208472",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"
@@ -50,7 +50,7 @@
                 "samples": [
                     [
                         "GBR_profiling",
-                        "GBR_profiling_paired.samples.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "GBR_profiling.samples.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "versions_sed": [
@@ -62,7 +62,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-26T10:46:30.892037045",
+        "timestamp": "2026-12-01T23:56:07.586085041",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"
@@ -83,7 +83,7 @@
                 "samples": [
                     [
                         "GBR_profiling",
-                        "GBR_profiling_paired.samples.tsv:md5,7f86415bb0dee25d09e386a98ded8d49"
+                        "GBR_profiling.samples.tsv:md5,7f86415bb0dee25d09e386a98ded8d49"
                     ]
                 ],
                 "versions_sed": [
@@ -95,7 +95,7 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-26T10:46:17.004260842",
+        "timestamp": "2026-12-01T23:55:46.601308391",
         "meta": {
             "nf-test": "0.9.4",
             "nextflow": "26.10.6"

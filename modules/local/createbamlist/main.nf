@@ -8,7 +8,7 @@ process CREATEBAMLIST {
         'community.wave.seqera.io/library/sed:4.9--da997413f41d23b0' }"
 
     input:
-    tuple val(contrast), val(cond1), val(ids1), path(bam1), val(cond2), val(ids2), path(bam2)
+    tuple val(contrast), val(paired), val(cond1), val(ids1), path(bam1), val(cond2), val(ids2), path(bam2)
 
     output:
     tuple val(contrast), path("${cond1}_bamlist.txt"), emit: bam_list1
