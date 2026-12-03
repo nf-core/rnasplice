@@ -12,7 +12,8 @@ workflow EDGER_DEU {
     take:
     gtf                // channel: path(gtf)
     ch_genome_bam      // channel: [ val(meta), path(bam) ]
-    ch_contrastsheet   // channel: [ contrast, treatment, control ], the parsed contrasts
+    ch_contrastsheet   // channel: [ contrast:, treatment:, control:, blocking: (when set) ], the parsed contrasts
+    ch_design          // channel: path(design.csv), the condition and blocking variables of each sample
     ch_gene_annotation // channel: [ val(meta), path(tsv) ], the gene annotation table, as a value channel
 
     main:
@@ -63,23 +64,20 @@ workflow EDGER_DEU {
             return suffixes[0]
         }
 
-    ch_edger_samplesheet = ch_genome_bam
-        .collectFile(name: 'edger_samplesheet.csv', seed: 'sample,condition', newLine: true, sort: true) { meta, _bam ->
-            "${meta.id},${meta.condition}"
-        }
-        .map { samplesheet -> [[id: 'edger_exon'], samplesheet] }
+    ch_edger_design = ch_design
+        .map { design -> [[id: 'edger_exon'], design] }
 
     //
     // MODULE: EDGER_DIFFSPLICE
     //
 
     ch_diffsplice_input = ch_contrastsheet
-        .combine(ch_edger_samplesheet.join(CSVTK_JOIN.out.out_file))
+        .combine(ch_edger_design.join(CSVTK_JOIN.out.out_file))
         .combine(ch_count_col_suffix)
-        .multiMap { row, _meta, samplesheet, counts, count_col_suffix ->
-            def meta = [id: row.contrast, count_col_suffix: count_col_suffix]
+        .multiMap { row, _meta, design, counts, count_col_suffix ->
+            def meta = row.blocking ? [id: row.contrast, count_col_suffix: count_col_suffix, blocking: row.blocking] : [id: row.contrast, count_col_suffix: count_col_suffix]
             contrast: [meta, 'condition', row.control, row.treatment, '', '']
-            counts: [meta, samplesheet, counts]
+            counts: [meta, design, counts]
         }
 
     EDGER_DIFFSPLICE(
