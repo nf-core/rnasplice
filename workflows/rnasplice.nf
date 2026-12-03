@@ -141,6 +141,9 @@ workflow RNASPLICE {
     //
     ch_samples = ch_samplesheet.map { row -> [ row[0].id, row[0].condition ] }
 
+    // Sample id to its design row, for the methods that need the values
+    ch_design_rows = ch_design.map { design -> design.splitCsv(header: true, quote: '"').collectEntries { row -> [row.sample, row] } }
+
     ch_samplesheet_tuple = ch_samplesheet_file.map { samplesheet -> [ [ id: 'samplesheet' ], samplesheet ] }
 
     // rMATS takes the read type and the library type from the first sample of a
@@ -497,6 +500,7 @@ workflow RNASPLICE {
                 ch_fasta.combine(ch_fai).map { fasta, _meta, fai -> [[id: fasta.baseName], fasta, fai] }.first(),
                 ch_gtf.map { gtf -> [[id: gtf.baseName], gtf] }.first(),
                 ch_contrastsheet,
+                ch_design_rows,
                 Math.max(params.leafcutter_ds_min_samples_per_intron, params.leafcutter_ds_min_samples_per_group),
             )
             ch_leafcutter_strand_summary = LEAFCUTTER.out.strand_summary

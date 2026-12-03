@@ -46,9 +46,7 @@ nextflow_workflow {
 
         when {
             params {
-                // Two samples per condition, fewer than leafcutter-ds asks for by default,
-                // and a single cluster of a few reads per sample, which leafcutter-ds only
-                // tests with a lower coverage threshold
+                // Thresholds lowered for the two samples per condition, see conf/test_blocking.config
                 leafcutter_ds_min_samples_per_intron = 2
                 leafcutter_ds_min_samples_per_group = 2
                 leafcutter_ds_min_coverage = 1
@@ -73,7 +71,8 @@ nextflow_workflow {
                     file(params.pipelines_testdata_base_path + 'reference/genes_chrX.gtf', checkIfExists: true)
                 ])
                 input[4] = channel.of([ contrast:'GBR-YRI', treatment:'GBR', control:'YRI' ])
-                input[5] = 2
+                input[5] = channel.value([:])
+                input[6] = 2
                 """
             }
         }
@@ -100,6 +99,7 @@ nextflow_workflow {
                     workflow.out.refined,
                     workflow.out.sortedlibs,
                     workflow.out.exons,
+                    workflow.out.groups,
                     // The statistics of leafcutter-ds differ between machines, so only the
                     // ids, test status, degrees of freedom and genes are snapshotted
                     workflow.out.cluster_significance.collect { meta, txt -> [ meta, LeafcutterDsTable.stable(txt) ] },
@@ -110,13 +110,91 @@ nextflow_workflow {
 
     }
 
+    test("human chrX - blocking variable") {
+
+        // The blocking columns go into the groups file as confounders, for the blocked contrast only
+
+        setup {
+            run("GUNZIP") {
+                script "../../../../modules/nf-core/gunzip/main.nf"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [ id:'genome' ],
+                        file(params.pipelines_testdata_base_path + 'reference/X.fa.gz', checkIfExists: true)
+                    ])
+                    """
+                }
+            }
+
+            run("SAMTOOLS_FAIDX") {
+                script "../../../../modules/nf-core/samtools/faidx/main.nf"
+                process {
+                    """
+                    input[0] = GUNZIP.out.gunzip.map { meta, fasta -> [ meta, fasta, [] ] }
+                    input[1] = false
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                // Thresholds lowered for the two samples per condition, see conf/test_blocking.config
+                leafcutter_ds_min_samples_per_intron = 2
+                leafcutter_ds_min_samples_per_group = 2
+                leafcutter_ds_min_coverage = 1
+            }
+            workflow {
+                """
+                input[0] = channel.of(
+                    [ [ id:'ERR188383', strandedness:'unstranded', condition:'GBR' ], file(params.pipelines_testdata_base_path + 'testdata/ERR188383.Aligned.out.bam', checkIfExists: true) ],
+                    [ [ id:'ERR188428', strandedness:'unstranded', condition:'GBR' ], file(params.pipelines_testdata_base_path + 'testdata/ERR188428.Aligned.out.bam', checkIfExists: true) ],
+                    [ [ id:'ERR188454', strandedness:'unstranded', condition:'YRI' ], file(params.pipelines_testdata_base_path + 'testdata/ERR188454.Aligned.out.bam', checkIfExists: true) ],
+                    [ [ id:'ERR204916', strandedness:'unstranded', condition:'YRI' ], file(params.pipelines_testdata_base_path + 'testdata/ERR204916.Aligned.out.bam', checkIfExists: true) ],
+                )
+                input[1] = channel.of(
+                    [ [ id:'ERR188383', strandedness:'unstranded', condition:'GBR' ], file(params.pipelines_testdata_base_path + 'testdata/ERR188383.Aligned.out.bam.bai', checkIfExists: true) ],
+                    [ [ id:'ERR188428', strandedness:'unstranded', condition:'GBR' ], file(params.pipelines_testdata_base_path + 'testdata/ERR188428.Aligned.out.bam.bai', checkIfExists: true) ],
+                    [ [ id:'ERR188454', strandedness:'unstranded', condition:'YRI' ], file(params.pipelines_testdata_base_path + 'testdata/ERR188454.Aligned.out.bam.bai', checkIfExists: true) ],
+                    [ [ id:'ERR204916', strandedness:'unstranded', condition:'YRI' ], file(params.pipelines_testdata_base_path + 'testdata/ERR204916.Aligned.out.bam.bai', checkIfExists: true) ],
+                )
+                input[2] = GUNZIP.out.gunzip.join(SAMTOOLS_FAIDX.out.fai).first()
+                input[3] = channel.value([
+                    [ id:'genome' ],
+                    file(params.pipelines_testdata_base_path + 'reference/genes_chrX.gtf', checkIfExists: true)
+                ])
+                // Exercises the groups file format only: batch and lane leave no residual degrees of
+                // freedom on four samples, so the pipeline initialisation would reject this design
+                input[4] = channel.of(
+                    [ contrast:'GBR-YRI', treatment:'GBR', control:'YRI', blocking:'batch;lane' ],
+                    [ contrast:'YRI-GBR', treatment:'YRI', control:'GBR' ]
+                )
+                input[5] = channel.value([
+                    ERR188383: [ batch:'1', lane:'x' ],
+                    ERR188428: [ batch:'2', lane:'y' ],
+                    ERR188454: [ batch:'1', lane:'y' ],
+                    ERR204916: [ batch:'2', lane:'x' ]
+                ])
+                input[6] = 2
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(workflow.out.groups.collect { contrast, txt -> [ contrast, path(txt).readLines() ] }).match() }
+            )
+        }
+
+    }
+
     test("human chrX - reverse stranded") {
 
         when {
             params {
-                // Two samples per condition, fewer than leafcutter-ds asks for by default,
-                // and a single cluster of a few reads per sample, which leafcutter-ds only
-                // tests with a lower coverage threshold
+                // Thresholds lowered for the two samples per condition, see conf/test_blocking.config
                 leafcutter_ds_min_samples_per_intron = 2
                 leafcutter_ds_min_samples_per_group = 2
                 leafcutter_ds_min_coverage = 1
@@ -144,7 +222,8 @@ nextflow_workflow {
                     file(params.pipelines_testdata_base_path + 'reference/genes_chrX.gtf', checkIfExists: true)
                 ])
                 input[4] = channel.of([ contrast:'GBR-YRI', treatment:'GBR', control:'YRI' ])
-                input[5] = 2
+                input[5] = channel.value([:])
+                input[6] = 2
                 """
             }
         }
@@ -201,7 +280,8 @@ nextflow_workflow {
                     file(params.pipelines_testdata_base_path + 'reference/genes_chrX.gtf', checkIfExists: true)
                 ])
                 input[4] = channel.of([ contrast:'GBR-YRI', treatment:'GBR', control:'YRI' ])
-                input[5] = 2
+                input[5] = channel.value([:])
+                input[6] = 2
                 """
             }
         }
@@ -253,7 +333,8 @@ nextflow_workflow {
                     file(params.pipelines_testdata_base_path + 'reference/genes_chrX.gtf', checkIfExists: true)
                 ])
                 input[4] = channel.of([ contrast:'GBR-YRI', treatment:'GBR', control:'YRI' ])
-                input[5] = 1
+                input[5] = channel.value([:])
+                input[6] = 1
                 """
             }
         }

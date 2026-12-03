@@ -122,6 +122,12 @@
             ],
             [
                 [
+                    "GBR-YRI",
+                    "GBR-YRI_groups.txt:md5,ead936431ff4d82510ba173726592453"
+                ]
+            ],
+            [
+                [
                     {
                         "id": "GBR-YRI",
                         "treatment": "GBR",
@@ -149,10 +155,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-20T16:26:12.928295931",
+        "timestamp": "2026-12-02T10:03:45.127766697",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.3"
+            "nf-test": "0.9.4",
+            "nextflow": "26.10.6"
         }
     },
     "human chrX - reverse stranded": {
@@ -394,6 +400,35 @@
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.3"
+        }
+    },
+    "human chrX - blocking variable": {
+        "content": [
+            [
+                [
+                    "GBR-YRI",
+                    [
+                        "ERR188383\tGBR\tbatch_1\tlane_x",
+                        "ERR188428\tGBR\tbatch_2\tlane_y",
+                        "ERR188454\tYRI\tbatch_1\tlane_y",
+                        "ERR204916\tYRI\tbatch_2\tlane_x"
+                    ]
+                ],
+                [
+                    "YRI-GBR",
+                    [
+                        "ERR188454\tYRI",
+                        "ERR204916\tYRI",
+                        "ERR188383\tGBR",
+                        "ERR188428\tGBR"
+                    ]
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-03T15:33:44.246324137",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.10.6"
         }
     }
 }
