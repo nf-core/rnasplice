@@ -31,14 +31,7 @@ input:
       type: map
       description: |
         The input channel containing the parsed contrasts, one per item
-        Structure: [ contrast, treatment, control, blocking ], with blocking only when the contrast sets it
-  - ch_design:
-      type: file
-      description: |
-        The input channel containing the design file, with the sample, its condition and the
-        blocking variables of the contrasts, one row per sample
-        Structure: path(design.csv)
-      pattern: "design.csv"
+        Structure: [ contrast, treatment, control ]
   - ch_gene_annotation:
       type: file
       description: |
