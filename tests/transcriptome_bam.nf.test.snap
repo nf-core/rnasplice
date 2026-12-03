@@ -157,6 +157,10 @@
                 "SUBREAD_FLATTENGTF": {
                     "subread": "flattenGTF Version 2.0.1"
                 },
+                "SUPPA2QC": {
+                    "psichomics": "1.38.1",
+                    "r-base": "4.6.1"
+                },
                 "SUPPATPM_STAR_SALMON": {
                     "coreutils": "9.5"
                 },
@@ -484,6 +488,8 @@
                 "multiqc/multiqc_data/multiqc_splicing_pvalue_histograms_plot.txt",
                 "multiqc/multiqc_data/multiqc_splicing_pvalue_histograms_plot_1.txt",
                 "multiqc/multiqc_data/multiqc_suppa_psi_concordance_plot.txt",
+                "multiqc/multiqc_data/multiqc_suppa_psi_pca_loadings_table.txt",
+                "multiqc/multiqc_data/multiqc_suppa_psi_pca_plot.txt",
                 "multiqc/multiqc_data/multiqc_suppa_significant_events_plot.txt",
                 "multiqc/multiqc_data/rseqc_junction_saturation_all.txt",
                 "multiqc/multiqc_data/rseqc_junction_saturation_plot_All_Junctions.txt",
@@ -522,6 +528,8 @@
                 "multiqc/multiqc_plots/pdf/splicing_pvalue_histograms_plot_GBR-YRI.pdf",
                 "multiqc/multiqc_plots/pdf/splicing_pvalue_histograms_plot_YRI-GBR_reverse_of_GBR-YRI_.pdf",
                 "multiqc/multiqc_plots/pdf/suppa_psi_concordance_plot.pdf",
+                "multiqc/multiqc_plots/pdf/suppa_psi_pca_loadings_table.pdf",
+                "multiqc/multiqc_plots/pdf/suppa_psi_pca_plot.pdf",
                 "multiqc/multiqc_plots/pdf/suppa_significant_events_plot.pdf",
                 "multiqc/multiqc_plots/png",
                 "multiqc/multiqc_plots/png/differential_splicing_table.png",
@@ -547,6 +555,8 @@
                 "multiqc/multiqc_plots/png/splicing_pvalue_histograms_plot_GBR-YRI.png",
                 "multiqc/multiqc_plots/png/splicing_pvalue_histograms_plot_YRI-GBR_reverse_of_GBR-YRI_.png",
                 "multiqc/multiqc_plots/png/suppa_psi_concordance_plot.png",
+                "multiqc/multiqc_plots/png/suppa_psi_pca_loadings_table.png",
+                "multiqc/multiqc_plots/png/suppa_psi_pca_plot.png",
                 "multiqc/multiqc_plots/png/suppa_significant_events_plot.png",
                 "multiqc/multiqc_plots/svg",
                 "multiqc/multiqc_plots/svg/differential_splicing_table.svg",
@@ -572,6 +582,8 @@
                 "multiqc/multiqc_plots/svg/splicing_pvalue_histograms_plot_GBR-YRI.svg",
                 "multiqc/multiqc_plots/svg/splicing_pvalue_histograms_plot_YRI-GBR_reverse_of_GBR-YRI_.svg",
                 "multiqc/multiqc_plots/svg/suppa_psi_concordance_plot.svg",
+                "multiqc/multiqc_plots/svg/suppa_psi_pca_loadings_table.svg",
+                "multiqc/multiqc_plots/svg/suppa_psi_pca_plot.svg",
                 "multiqc/multiqc_plots/svg/suppa_significant_events_plot.svg",
                 "multiqc/multiqc_report.html",
                 "pipeline_info",
@@ -917,6 +929,10 @@
                 "star_salmon/suppa/generate_events/per_local_event/genes_chrX_SE_strict.ioe",
                 "star_salmon/suppa/generate_events/per_local_event/merged_events",
                 "star_salmon/suppa/generate_events/per_local_event/merged_events/genes_chrX.ioe",
+                "star_salmon/suppa/psi_pca",
+                "star_salmon/suppa/psi_pca/star_salmon.psi_pca.tsv",
+                "star_salmon/suppa/psi_pca/star_salmon.psi_pca_loadings.tsv",
+                "star_salmon/suppa/psi_pca/star_salmon.psi_pca_variance.tsv",
                 "star_salmon/suppa/psi_per_isoform",
                 "star_salmon/suppa/psi_per_isoform/suppa_tpm.psi_isoform.psi",
                 "star_salmon/suppa/psi_per_local_event",
@@ -1067,10 +1083,10 @@
                 "ERR204916_sorted.bam": "46024b92c7c6c2a2883ad998f41b46b9"
             }
         ],
-        "timestamp": "2026-12-01T16:57:21.775385177",
+        "timestamp": "2026-12-02T19:37:11.960804255",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "26.10.6"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     }
 }

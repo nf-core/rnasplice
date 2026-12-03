@@ -114,6 +114,7 @@ class Run:
     general_stats: dict = field(default_factory=lambda: defaultdict(dict))
     splices: dict = field(default_factory=dict)
     psi: dict = field(default_factory=dict)
+    psi_pca: dict = field(default_factory=lambda: defaultdict(dict))
     leafcutter: dict = field(default_factory=dict)
     failures: list = field(default_factory=list)
     ran: set = field(default_factory=set)
@@ -340,6 +341,12 @@ def suppa_psi(run, label, path):
     if len(psi) and any(psi.columns):
         # SUPPA2 releases before 2.0 wrote -1 for a missing PSI
         run.psi[label["route"]] = psi.where(psi >= 0)
+
+
+@parses("psi_pca", "psi_pca_variance", "psi_pca_loadings")
+def psi_pca(run, label, path):
+    table = read_table(path)
+    run.psi_pca[label["route"]][label["kind"]] = table
 
 
 def effect_column(table, prefix, contrast):
@@ -731,6 +738,92 @@ def write_concordance(section, run, calls, counts):
     )
 
 
+def pca_colours(run):
+    """A colour per condition, in samplesheet order so that every tab has the same, and grey
+    for a sample without one."""
+    palette = CONFIG["condition_colours"]
+    colours = {
+        condition: palette[index % len(palette)]
+        for index, condition in enumerate(dict.fromkeys(run.condition_of.values()))
+    }
+    return lambda sample: (
+        colours.get(run.condition_of.get(sample), CONFIG["unknown_condition_colour"]),
+        run.condition_of.get(sample, "no condition"),
+    )
+
+
+def write_psi_pca(section, run, calls, counts):
+    routes = [
+        route
+        for route in ROUTES
+        if {"psi_pca", "psi_pca_variance"} <= run.psi_pca.get(route, {}).keys()
+    ]
+    if not routes:
+        return
+    datasets, labels, events = [], [], []
+    colour = pca_colours(run)
+    for route in routes:
+        coordinates = run.psi_pca[route]["psi_pca"].set_index("sample").apply(numbers)
+        variance = run.psi_pca[route]["psi_pca_variance"]
+        explained = numbers(variance["variance_explained"]).tolist()
+        points = {}
+        for sample, row in coordinates.iterrows():
+            color, condition = colour(sample)
+            points[sample] = {
+                "x": row["PC1"],
+                "y": row["PC2"],
+                "color": color,
+                # Plotly reads tags in legend labels, but shows entities literally
+                "group": html.escape(condition, quote=False),
+            }
+        datasets.append(points)
+        name = CONFIG["routes"][route]
+        labels.append(
+            {
+                "name": name,
+                "xlab": f"PC1 ({explained[0]:.1%} of variance)",
+                "ylab": f"PC2 ({explained[1]:.1%} of variance)",
+            }
+        )
+        events.append(
+            (f"{name}: " if len(routes) > 1 else "")
+            + f"{int(variance['events'].iloc[0]):,} events"
+        )
+    emit(
+        section,
+        datasets,
+        {"events": "; ".join(events)},
+        pconfig=SECTIONS[section]["pconfig"] | {"data_labels": labels},
+    )
+
+
+def write_psi_pca_loadings(section, run, calls, counts):
+    routes = [
+        route for route in ROUTES if "psi_pca_loadings" in run.psi_pca.get(route, {})
+    ]
+    data = {}
+    for route in routes:
+        loadings = run.psi_pca[route]["psi_pca_loadings"]
+        for row in loadings.head(LIMITS["psi_pca_top_events"]).itertuples(index=False):
+            row = dict(zip(loadings.columns, row))
+            # SUPPA2 pools overlapping genes as '<gene>_and_<gene>'
+            genes = [
+                run.genes.name(run.genes.key(gene))
+                for gene in str(row["Gene"]).split("_and_")
+            ]
+            event_type = row["Event type"]
+            data[f"{CONFIG['routes'][route]} #{row['Rank']}"] = {
+                "gene": ", ".join(genes),
+                "event_type": CONFIG["suppa_event_types"].get(event_type, [event_type])[0],
+                "event_id": row["Event ID"],
+                "pc1": float(row["Contribution to PC1 (%)"]),
+                "pc2": float(row["Contribution to PC2 (%)"]),
+                "pc1_pc2": float(row["Contribution to PC1 and PC2 (%)"]),
+            }
+    if data:
+        emit(section, data, headers=SECTIONS[section]["headers"])
+
+
 def overview(calls):
     """Tested and significant features of each analysis, route, unit and contrast, with the median effect size of the significant ones."""
     counts = (
@@ -1071,6 +1164,8 @@ def write_pvalues(section, run, calls, counts):
 
 WRITERS = {
     "splicing_design_check": write_design_check,
+    "suppa_psi_pca": write_psi_pca,
+    "suppa_psi_pca_loadings": write_psi_pca_loadings,
     "suppa_psi_concordance": write_concordance,
     "differential_splicing": write_differential,
     "leafcutter_cluster_test_outcomes": write_leafcutter,

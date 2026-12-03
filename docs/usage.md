@@ -80,6 +80,8 @@ The strandedness used can be checked against the alignments with `--strand_check
 
 The genome BAM files are also checked with [RSeQC junction_saturation.py](https://rseqc.sourceforge.net/#junction-saturation-py), which counts the splice junctions found in growing subsets of the reads of each sample. MultiQC plots it to show whether junction detection has levelled off at the sequencing depth. Skip it with `--skip_junction_saturation`.
 
+The SUPPA2 section of the MultiQC report has a PCA of the PSI of the local events, computed as in psichomics. `--psi_pca_min_tpm` sets the TPM below which a PSI is missing, and `--psi_pca_missing_fraction` the fraction of samples in which an event may miss a PSI. `--skip_psi_pca` skips it, both the report sections and the published `psi_pca/` tables.
+
 The splicing sections of the MultiQC report count significant features with the thresholds the tools ran with: `--diffsplice_alpha` and `--clusterevents_dpsithreshold` for SUPPA2, `--stager_alpha` for stageR, `--aspli_bin_fdr` for ASpli, `--isoformswitchanalyzer_alpha` and `--isoformswitchanalyzer_dIF` for IsoformSwitchAnalyzeR, the `--leafcutter_ds_*` settings for LeafCutter, and the FDR cutoff of its own summary for rMATS.
 
 > [!NOTE]

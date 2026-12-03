@@ -222,6 +222,68 @@ nextflow_process {
 
     }
 
+    test("PSI PCA") {
+
+        when {
+            process {
+                """
+                def results = [
+                    [ [ kind:'psi_pca'         , route:'Salmon', id:'' ], 'psi_pca_salmon.tsv'          ],
+                    [ [ kind:'psi_pca_variance', route:'Salmon', id:'' ], 'psi_pca_salmon_variance.tsv' ],
+                    [ [ kind:'psi_pca'         , route:'STAR'  , id:'' ], 'psi_pca_star.tsv'            ],
+                    [ [ kind:'psi_pca_variance', route:'STAR'  , id:'' ], 'psi_pca_star_variance.tsv'   ],
+                    [ [ kind:'psi_pca_loadings', route:'Salmon', id:'' ], 'psi_pca_salmon_loadings.tsv' ],
+                    [ [ kind:'psi_pca_loadings', route:'STAR'  , id:'' ], 'psi_pca_star_loadings.tsv'   ],
+                    [ [ kind:'samplesheet'     , route:''      , id:'' ], 'sample_conditions_pca.csv'   ],
+                    [ [ kind:'gene_annotation' , route:''      , id:'' ], 'gene_annotation.tsv'         ],
+                ]
+                input[0] = [
+                    [ id:'splicing_summary' ],
+                    results.collect { label, _name -> label },
+                    results.collect { _label, name -> file("${moduleTestDir}/\${name}", checkIfExists: true) },
+                ]
+                input[1] = file("${projectDir}/assets/multiqc_splicing_sections.yml", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            def sections = { name -> path(process.out.sections[0][1].find { section -> section.toString().endsWith("/${name}_mqc.json") }).json }
+            def pca = sections('suppa_psi_pca')
+            def top = sections('suppa_psi_pca_loadings')
+            assert process.success
+            assertAll(
+                { assert pca.parent_id == 'splicing_suppa2' },
+                { assert pca.plot_type == 'scatter' },
+                // One tab per route, STAR first
+                { assert pca.pconfig.data_labels*.name == ['STAR + Salmon', 'Salmon'] },
+                { assert pca.pconfig.data_labels[0].xlab == 'PC1 (90.0% of variance)' },
+                { assert pca.pconfig.data_labels[1].ylab == 'PC2 (25.0% of variance)' },
+                { assert pca.pconfig.showlegend },
+                { assert pca.description.contains('(STAR + Salmon: 3 events; Salmon: 2 events)') },
+                { assert pca.data[0].S1 == [x: -0.5, y: 0.1, color: '#E69F00', group: 'ctl"x'] },
+                { assert pca.data[1].S3.x == 0.25 },
+                // Condition names are escaped for the legend, and a sample without one is grey
+                { assert pca.data[0].S3.group == "&lt;b&gt;tr't&lt;/b&gt;" },
+                { assert pca.data[0].S3.color == '#56B4E9' },
+                { assert pca.data[0].S4 == [x: 0.45, y: -0.02, color: '#999999', group: 'no condition'] },
+                // The Salmon table lists S3 first, and S3 keeps the colour of its condition
+                { assert pca.data[1].S3.color == '#56B4E9' },
+                // Top events: the first 10 of STAR, then Salmon, as ranked
+                { assert top.parent_id == 'splicing_suppa2' },
+                { assert top.plot_type == 'table' },
+                { assert top.data.keySet() as List == (1..10).collect { rank -> "STAR + Salmon #${rank}".toString() } + [ 'Salmon #1', 'Salmon #2' ] },
+                // Pooled genes are split and named; an event type the config lacks keeps its code
+                { assert top.data['STAR + Salmon #1'].gene == 'GENE1, GENE2' },
+                { assert top.data['STAR + Salmon #1'].event_type == 'Skipped exon' },
+                { assert top.data['STAR + Salmon #3'].event_type == 'XX' },
+                { assert top.data['Salmon #1'] == [gene: 'G5', event_type: "Alternative 3' splice site", event_id: 'G5;A3:chr2:500-600:500-700:+', pc1: 40.0, pc2: 98.0, pc1_pc2: 54.5] },
+                { assert top.description.startsWith('The 10 events') }
+            )
+        }
+
+    }
+
     test("malformed table") {
 
         when {

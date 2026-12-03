@@ -36,6 +36,7 @@ include { getSamtoolsStatsMedianReadLength                                } from
 include { aspliReadError                                                  } from '../subworkflows/local/utils_nfcore_rnasplice_pipeline'
 include { multiqcTsvFromList                                              } from '../subworkflows/local/utils_nfcore_rnasplice_pipeline'
 include { MULTIQC_RNASPLICE                                               } from '../subworkflows/local/multiqc_rnasplice'
+include { SUPPA2QC                                                        } from '../modules/local/suppa2qc'
 include { checkBamReferenceSequences                                      } from '../subworkflows/local/utils_nfcore_rnasplice_pipeline'
 
 
@@ -103,6 +104,7 @@ workflow RNASPLICE {
     def ch_rmats_read_outcomes = channel.empty()
     def ch_rmats_summary = channel.empty()
     def ch_splicing_results = channel.empty()
+    def ch_psi_pca_input = channel.empty()
 
     // Each input the samplesheet gives a sample, for the steps that read it
     ch_input_fastq = ch_samplesheet
@@ -637,6 +639,12 @@ workflow RNASPLICE {
                 .mix(splicingResults(SUPPA_STAR_SALMON.out.suppa_local_psi, 'suppa_psi', 'STAR'))
                 .mix(suppaContrastResults(SUPPA_STAR_SALMON.out.dpsi_local, ch_contrastsheet, 'suppa_events', 'STAR'))
                 .mix(suppaContrastResults(SUPPA_STAR_SALMON.out.dpsi_isoform, ch_contrastsheet, 'suppa_isoforms', 'STAR'))
+            ch_psi_pca_input = ch_psi_pca_input.mix(
+                SUPPA_STAR_SALMON.out.suppa_local_psi.map { _meta, psi -> psi }
+                    .combine(ch_suppa_tpm)
+                    .combine(SUPPA_STAR_SALMON.out.ioe_events.map { _meta, ioe -> ioe })
+                    .map { psi, tpm, ioe -> [[id: 'star_salmon', route: 'STAR'], psi, tpm, ioe] }
+            )
         }
     }
 
@@ -726,6 +734,12 @@ workflow RNASPLICE {
                 .mix(splicingResults(SUPPA_SALMON.out.suppa_local_psi, 'suppa_psi', 'Salmon'))
                 .mix(suppaContrastResults(SUPPA_SALMON.out.dpsi_local, ch_contrastsheet, 'suppa_events', 'Salmon'))
                 .mix(suppaContrastResults(SUPPA_SALMON.out.dpsi_isoform, ch_contrastsheet, 'suppa_isoforms', 'Salmon'))
+            ch_psi_pca_input = ch_psi_pca_input.mix(
+                SUPPA_SALMON.out.suppa_local_psi.map { _meta, psi -> psi }
+                    .combine(ch_suppa_tpm)
+                    .combine(SUPPA_SALMON.out.ioe_events.map { _meta, ioe -> ioe })
+                    .map { psi, tpm, ioe -> [[id: 'salmon', route: 'Salmon'], psi, tpm, ioe] }
+            )
         }
     }
 
@@ -745,6 +759,17 @@ workflow RNASPLICE {
         def isa_route = input_routes.pseudo_salmon || input_routes.salmon_results ? 'Salmon' : 'STAR'
         ch_splicing_results = ch_splicing_results
             .mix(ISOFORMSWITCHANALYZER.out.isoformswitchanalyzer_isoformFeatures.map { csv -> [[kind: 'isa_features', route: isa_route, id: ''], csv] })
+    }
+
+    //
+    // MODULE: PCA of the SUPPA2 event PSI of each route, which the MultiQC report plots
+    //
+    if (!params.skip_psi_pca) {
+        SUPPA2QC(ch_psi_pca_input)
+        ch_splicing_results = ch_splicing_results
+            .mix(SUPPA2QC.out.pca.map { meta, tsv -> [[kind: 'psi_pca', route: meta.route, id: ''], tsv] })
+            .mix(SUPPA2QC.out.variance.map { meta, tsv -> [[kind: 'psi_pca_variance', route: meta.route, id: ''], tsv] })
+            .mix(SUPPA2QC.out.loadings.map { meta, tsv -> [[kind: 'psi_pca_loadings', route: meta.route, id: ''], tsv] })
     }
 
     // The sheets give the conditions of each contrast for the design check, and the gene

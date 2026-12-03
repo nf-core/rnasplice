@@ -70,6 +70,10 @@
                 "STAGER": {
                     "stageR": "1.32.0"
                 },
+                "SUPPA2QC": {
+                    "psichomics": "1.38.1",
+                    "r-base": "4.6.1"
+                },
                 "SUPPATPM_SALMON": {
                     "coreutils": "9.5"
                 },
@@ -113,10 +117,10 @@
                 "tximport.tx2gene.tsv": "3119539c2d1e8c9db5f7686cea5a1321"
             }
         ],
-        "timestamp": "2026-12-01T19:11:26.207686509",
+        "timestamp": "2026-12-02T16:38:26.91956623",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "26.10.6"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     }
 }

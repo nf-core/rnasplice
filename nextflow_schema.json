@@ -402,6 +402,29 @@
                     "fa_icon": "fas fa-fast-forward",
                     "help_text": "RSeQC junction_saturation.py counts the known and novel splice junctions found in growing subsets of the reads of each sample, which MultiQC plots to show whether junction detection has levelled off at the sequencing depth."
                 },
+                "skip_psi_pca": {
+                    "type": "boolean",
+                    "description": "Skip the PCA of SUPPA2 event PSI: its MultiQC sections and the tables in `psi_pca/`.",
+                    "fa_icon": "fas fa-fast-forward",
+                    "help_text": "The PCA of the PSI of the SUPPA2 local events follows psichomics. It is plotted in the SUPPA2 section of the MultiQC report, and its coordinates, variance and event loadings are published in `<route>/suppa/psi_pca/`. It runs when SUPPA2 computes local event PSI (`--suppa` and `--suppa_per_local_event`)."
+                },
+                "psi_pca_min_tpm": {
+                    "type": "number",
+                    "default": 1,
+                    "minimum": 0,
+                    "description": "Minimum TPM of an event in a sample for its PSI to enter the PSI PCA.",
+                    "fa_icon": "fas fa-filter",
+                    "help_text": "The TPM of an event is the sum of the TPM of its transcripts. Below it, the PSI of the event in that sample is treated as missing, as the `minReads` of psichomics does with junction reads. It applies only to the PCA: `--psiperevent_total_filter` is the filter of SUPPA2 itself."
+                },
+                "psi_pca_missing_fraction": {
+                    "type": "number",
+                    "default": 0.05,
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Fraction of the samples in which an event may have a missing PSI and still enter the PSI PCA.",
+                    "fa_icon": "fas fa-filter",
+                    "help_text": "The number of samples, rounded, is the `missingValues` of psichomics `performPCA`, whose default is 5% of the samples. The missing values of the events kept are replaced with the median PSI of the event."
+                },
                 "strand_check": {
                     "type": "boolean",
                     "fa_icon": "fas fa-check-square",

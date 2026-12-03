@@ -1,0 +1,270 @@
+// nf-core modules test suppa2qc
+nextflow_process {
+
+    name "Test Process SUPPA2QC"
+    script "../main.nf"
+    process "SUPPA2QC"
+
+    tag "modules"
+    tag "modules_local"
+    tag "suppa2qc"
+
+    // SUPPA2 tables of four samples in two conditions, written as SUPPA2 writes them: a
+    // header with one field less than the rows. Each event has two transcripts at 10 TPM,
+    // except G7, at 0.5 TPM in B2.
+    //   G1-G3 switch between A and B;
+    //   G4 is 'nan' and G6 has the -1 of old SUPPA2 releases in A1, one missing value each;
+    //   G5 is constant;
+    //   G7 is below the default 1 TPM in B2, so its PSI there is missing;
+    //   G8 is 'nan' in every sample.
+    // By default no missing value is allowed (5% of 4 samples rounds to 0): G1, G2, G3 and
+    // G5 enter the PCA
+    setup {
+        def table = { rows -> rows.collect { row -> row.join('\t') }.join('\n') + '\n' }
+        def events = [
+            [ 'G1;SE:chr1:100-200:300-400:+', '0.9', '0.1', '0.8', '0.2' ],
+            [ 'G2;RI:chr1:500:600-700:800:-', '0.7', '0.2', '0.6', '0.3' ],
+            [ 'G3;A5:chr1:900-1000:900-1100:+', '0.3', '0.5', '0.35', '0.55' ],
+            [ 'G4;SE:chr2:100-200:300-400:+', 'nan', '0.4', '0.5', '0.6' ],
+            [ 'G5;SE:chr2:500-600:700-800:+', '0.5', '0.5', '0.5', '0.5' ],
+            [ 'G6;A3:chr2:900-1000:900-1100:-', '-1', '0.4', '0.1', '0.6' ],
+            [ 'G7;SE:chr3:100-200:300-400:+', '0.8', '0.3', '0.7', '0.4' ],
+            [ 'G8;SE:chr3:500-600:700-800:+', 'nan', 'nan', 'nan', 'nan' ],
+        ]
+        file("${outputDir}/events.psi").text = table([ [ 'A1', 'B1', 'A2', 'B2' ] ] + events)
+        file("${outputDir}/events.ioe").text = table(
+            [ [ 'seqname', 'gene_id', 'event_id', 'alternative_transcripts', 'total_transcripts' ] ] +
+            events.collect { row -> def gene = row[0].tokenize(';')[0]; [ 'chr1', gene, row[0], "${gene}a", "${gene}a,${gene}b" ] }
+        )
+        file("${outputDir}/transcripts.tpm").text = table(
+            [ [ 'A1', 'B1', 'A2', 'B2' ] ] +
+            (1..8).collectMany { n -> [ "G${n}a", "G${n}b" ].collect { tx -> [ tx, '10', '10', '10', n == 7 ? '0.25' : '10' ] } }
+        )
+    }
+
+    test("suppa2 psi - four samples") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'star_salmon', route:'STAR' ],
+                    file("${outputDir}/events.psi", checkIfExists: true),
+                    file("${outputDir}/transcripts.tpm", checkIfExists: true),
+                    file("${outputDir}/events.ioe", checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            def rows = { file -> def lines = path(file).readLines()*.split('\t'); lines.drop(1).collect { row -> [ lines[0], row ].transpose().collectEntries() } }
+            def pc1 = rows(process.out.pca[0][1]).collectEntries { row -> [ row.sample, row.PC1 as double ] }
+            def variance = rows(process.out.variance[0][1])
+            def loadings = rows(process.out.loadings[0][1])
+            assert process.success
+            assertAll(
+                { assert pc1.keySet() as List == [ 'A1', 'B1', 'A2', 'B2' ] },
+                // The events switch between the conditions, so PC1 separates them
+                { assert Math.signum(pc1.A1) == Math.signum(pc1.A2) },
+                { assert Math.signum(pc1.B1) == Math.signum(pc1.B2) },
+                { assert Math.signum(pc1.A1) != Math.signum(pc1.B1) },
+                // Four samples give three components
+                { assert variance*.pc == [ 'PC1', 'PC2', 'PC3' ] },
+                { assert variance*.events.unique() == [ '4' ] },
+                // The loadings of G1, G2, G3 and G5, ranked by contribution: the constant G5 last
+                { assert loadings*.Rank == [ '1', '2', '3', '4' ] },
+                { assert loadings*.Gene as Set == [ 'G1', 'G2', 'G3', 'G5' ] as Set },
+                { assert loadings[-1].Gene == 'G5' },
+                { assert loadings[-1]['Contribution to PC1 and PC2 (%)'] as double == 0 },
+                { assert loadings.find { row -> row.Gene == 'G2' }['Event type'] == 'RI' },
+                { assert snapshot(
+                    process.out,
+                    process.out.findAll { key, val -> key.startsWith('versions') }
+                ).match() }
+            )
+        }
+
+    }
+
+    test("suppa2 psi - four samples - missing fraction 0.25") {
+
+        config "./missing_fraction.config"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'salmon', route:'Salmon' ],
+                    file("${outputDir}/events.psi", checkIfExists: true),
+                    file("${outputDir}/transcripts.tpm", checkIfExists: true),
+                    file("${outputDir}/events.ioe", checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.variance[0][1]).readLines()
+            assert process.success
+            assertAll(
+                // One missing value is allowed in 4 samples, so G4, G6 and G7 join, their
+                // missing value filled with the median PSI of the event
+                { assert lines[1].endsWith('\t7') }
+            )
+        }
+
+    }
+
+    test("suppa2 psi - four samples - missing fraction 1") {
+
+        config "./missing_fraction_all.config"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'salmon', route:'Salmon' ],
+                    file("${outputDir}/events.psi", checkIfExists: true),
+                    file("${outputDir}/transcripts.tpm", checkIfExists: true),
+                    file("${outputDir}/events.ioe", checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.variance[0][1]).readLines()
+            assert process.success
+            assertAll(
+                // Every missing value is allowed, but G8, with no PSI in any sample, has no
+                // median to fill with and is left out
+                { assert lines[1].endsWith('\t7') }
+            )
+        }
+
+    }
+
+    test("suppa2 psi - four samples - min tpm 0.1") {
+
+        config "./min_tpm.config"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'salmon', route:'Salmon' ],
+                    file("${outputDir}/events.psi", checkIfExists: true),
+                    file("${outputDir}/transcripts.tpm", checkIfExists: true),
+                    file("${outputDir}/events.ioe", checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.variance[0][1]).readLines()
+            assert process.success
+            assertAll(
+                // G7 is at 0.5 TPM in B2, above 0.1, so it joins
+                { assert lines[1].endsWith('\t5') }
+            )
+        }
+
+    }
+
+    test("suppa2 psi - two samples") {
+
+        setup {
+            file("${outputDir}/two_samples.psi").text = [
+                [ 'A1', 'B1' ],
+                [ 'G1;SE:chr1:100-200:300-400:+', '0.9', '0.1' ],
+                [ 'G2;RI:chr1:500:600-700:800:-', '0.7', '0.2' ],
+            ].collect { row -> row.join('\t') }.join('\n') + '\n'
+        }
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'salmon', route:'Salmon' ],
+                    file("${outputDir}/two_samples.psi", checkIfExists: true),
+                    file("${outputDir}/transcripts.tpm", checkIfExists: true),
+                    file("${outputDir}/events.ioe", checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                // Too few samples for a PCA: no tables, only the versions
+                { assert process.out.pca == [] },
+                { assert process.out.variance == [] },
+                { assert process.out.loadings == [] },
+                { assert process.out.versions.size() == 1 }
+            )
+        }
+
+    }
+
+    test("suppa2 psi - no events") {
+
+        setup {
+            file("${outputDir}/no_events.psi").text = 'A1\tB1\tA2\tB2\n'
+        }
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'salmon', route:'Salmon' ],
+                    file("${outputDir}/no_events.psi", checkIfExists: true),
+                    file("${outputDir}/transcripts.tpm", checkIfExists: true),
+                    file("${outputDir}/events.ioe", checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                // A header without events: no tables, only the versions
+                { assert process.out.pca == [] },
+                { assert process.out.variance == [] },
+                { assert process.out.loadings == [] },
+                { assert process.out.versions.size() == 1 }
+            )
+        }
+
+    }
+
+    test("suppa2 psi - four samples - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'star_salmon', route:'STAR' ],
+                    file("${outputDir}/events.psi", checkIfExists: true),
+                    file("${outputDir}/transcripts.tpm", checkIfExists: true),
+                    file("${outputDir}/events.ioe", checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
+}
