@@ -125,7 +125,9 @@ nextflow_process {
 
         then {
             assert process.success
+            def command_out = path(process.out.isoformswitchanalyzer_isoformFeatures[0][1]).parent.resolve('.command.out').text
             assertAll(
+                { assert command_out =~ /sampleID\s+condition\s+batch/ },
                 { assert snapshot(
                     process.out.isoformswitchanalyzer_isoformFeatures.collect { meta, csv ->
                         def csv_lines = path(csv).readLines()
