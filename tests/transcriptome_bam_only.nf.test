@@ -11,7 +11,7 @@ nextflow_pipeline {
             // `params` is not populated yet in a setup block, so the base path of
             // `tests/nextflow.config` is spelled out here
             def samplesheet = 'https://raw.githubusercontent.com/nf-core/test-datasets/rnasplice/chrX_subset/samplesheet/samplesheet_bam_transcriptome.csv'
-            def rows = new URL(samplesheet).text.readLines().findAll { line -> line }.collect { line -> line.split(',', -1) as List }
+            def rows = URI.create(samplesheet).toURL().text.readLines().findAll { line -> line }.collect { line -> line.split(',', -1) as List }
             def genome_bam = rows[0].indexOf('genome_bam')
             new File("${launchDir}/samplesheet_transcriptome_bam_only.csv").text = rows
                 .collect { row -> (row.take(genome_bam) + row.drop(genome_bam + 1)).join(',') }
