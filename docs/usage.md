@@ -138,6 +138,8 @@ TREATMENT_REP3,treatment,AEG588A6.tar.gz
 
 > [!NOTE]
 > The `--source` parameter is deprecated and ignored, as the input type is worked out from the samplesheet columns. It will be removed in a future release.
+>
+> A `--source transcriptome_bam` samplesheet from version 2.0 has a `genome_bam` column, which version 2.0 required but did not use. That column now runs the genome-based analyses (rMATS, DEXSeq exon usage, edgeR, MISO sashimi plots and RSeQC junction saturation) on the genome BAM files, and the run stops if their headers do not match `--fasta`. Remove the `genome_bam` column to run only the transcript-based analyses.
 
 ### Starting from an nf-core/rnaseq run
 

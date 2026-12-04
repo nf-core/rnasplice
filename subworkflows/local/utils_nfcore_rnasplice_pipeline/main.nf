@@ -312,7 +312,7 @@ def validateInputParameters() {
     }
 
     if (params.source) {
-        log.warn("The '--source' parameter is deprecated and ignored: the input type is worked out from the samplesheet columns. It will be removed in a future release.")
+        log.warn("The '--source' parameter is deprecated and ignored. The filled samplesheet columns decide what runs: a 'genome_bam' column turns on the genome-based analyses (rMATS, DEXSeq exon usage, edgeR, MISO, junction saturation) and checks the BAM headers against '--fasta', even with '--source transcriptome_bam'. It will be removed in a future release.")
     }
 }
 
