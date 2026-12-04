@@ -233,7 +233,7 @@ nextflow_function {
         then {
             assertAll(
                 { assert function.failed },
-                { assert function.stderr.any { line -> line.contains("leave no residual degrees of freedom") } }
+                { assert (function.stdout + function.stderr).any { line -> line.contains("leave no residual degrees of freedom") } }
             )
         }
 
@@ -261,7 +261,7 @@ nextflow_function {
         then {
             assertAll(
                 { assert function.failed },
-                { assert function.stderr.any { line -> line.contains("are confounded with the condition") } }
+                { assert (function.stdout + function.stderr).any { line -> line.contains("are confounded with the condition") } }
             )
         }
 
@@ -287,7 +287,7 @@ nextflow_function {
         then {
             assertAll(
                 { assert function.failed },
-                { assert function.stderr.any { line -> line.contains("the blocking columns cannot include exon") } }
+                { assert (function.stdout + function.stderr).any { line -> line.contains("the blocking columns cannot include exon") } }
             )
         }
 
@@ -313,7 +313,7 @@ nextflow_function {
         then {
             assertAll(
                 { assert function.failed },
-                { assert function.stderr.any { line -> line.contains("the blocking columns cannot include sampleID") } }
+                { assert (function.stdout + function.stderr).any { line -> line.contains("the blocking columns cannot include sampleID") } }
             )
         }
 

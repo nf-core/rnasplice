@@ -594,7 +594,7 @@ def resolveBlockingVariables(contrast_id, blocking, sample_rows) {
 //
 // The rank of a design with an intercept, an indicator of each of the given conditions and
 // an indicator of each value but the first of each blocking column, from the rows of the
-// samples
+// samples. Gaussian elimination with partial pivoting; pivots below 1e-9 count as zero.
 //
 def designRank(sample_rows, conditions, columns) {
     def indicators = conditions.collect { condition -> sample_rows.collect { row -> row.condition == condition ? 1d : 0d } }
