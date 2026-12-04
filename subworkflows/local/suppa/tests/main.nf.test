@@ -481,4 +481,73 @@ nextflow_workflow {
 
     }
 
+    test("human chrX - contrasts with the same conditions are tested once - stub") {
+
+        options "-stub"
+
+        when {
+            workflow {
+                """
+                input[0] = [ [ id:'genes_chrX' ], file(params.pipelines_testdata_base_path + 'reference/genes_chrX.gtf', checkIfExists: true) ]
+                input[1] = SUPPATPM.out.tpm
+                input[2] = channel.of(
+                    [ 'ERR188383', 'GBR' ],
+                    [ 'ERR188428', 'GBR' ],
+                    [ 'ERR188454', 'YRI' ],
+                    [ 'ERR204916', 'YRI' ],
+                )
+                input[3] = channel.of(
+                    [ contrast:'GBR-YRI', treatment:'GBR', control:'YRI' ],
+                    [ contrast:'GBR-YRI_batch', treatment:'GBR', control:'YRI', blocking:'batch' ],
+                    [ contrast:'YRI-GBR', treatment:'YRI', control:'GBR' ],
+                )
+                input[4] = true             // suppa_per_local_event
+                input[5] = 'S'              // generateevents_boundary
+                input[6] = 10               // generateevents_threshold
+                input[7] = 100              // generateevents_exon_length
+                input[8] = 'SE SS MX RI FL' // generateevents_event_type
+                input[9] = true             // generateevents_pool_genes
+                input[10] = 0               // psiperevent_total_filter
+                input[11] = true            // diffsplice_local_event
+                input[12] = true            // diffsplice_transcript_event
+                input[13] = 'empirical'     // diffsplice_method
+                input[14] = 1000            // diffsplice_area
+                input[15] = 0               // diffsplice_lower_bound
+                input[16] = 0.05            // diffsplice_alpha
+                input[17] = 0               // diffsplice_tpm_threshold
+                input[18] = 0               // diffsplice_nan_threshold
+                input[19] = true            // diffsplice_gene_correction
+                input[20] = true            // diffsplice_paired
+                input[21] = false           // diffsplice_median
+                input[22] = true            // clusterevents_local_event
+                input[23] = true            // clusterevents_transcript_event
+                input[24] = 0.05            // clusterevents_dpsithreshold
+                input[25] = 0.05            // clusterevents_eps
+                input[26] = 'euclidean'     // clusterevents_metric
+                input[27] = 20              // clusterevents_min_pts
+                input[28] = 'DBSCAN'        // clusterevents_method
+                input[29] = false           // clusterevents_sigthreshold
+                input[30] = false           // clusterevents_separation
+                input[31] = true            // suppa_per_isoform
+                input[32] = GENEANNOTATION_TABLES.out.gene.first()
+                """
+            }
+        }
+
+        then {
+            def ids = { ch -> ch.collect { item -> item[0].id }.sort() }
+            def tasks = { name -> workflow.trace.tasks().findAll { task -> task.name.tokenize(' ')[0].tokenize(':').last() == name }.size() }
+            assertAll(
+                { assert workflow.success },
+                { assert tasks('SUPPA_DIFFSPLICE') == 4 },
+                { assert tasks('SUPPA_CLUSTEREVENTS') == 4 },
+                { assert ids(workflow.out.dpsi_local) == [ 'local_GBR-YRI', 'local_YRI-GBR' ] },
+                { assert ids(workflow.out.dpsi_isoform) == [ 'transcript_GBR-YRI', 'transcript_YRI-GBR' ] },
+                { assert ids(workflow.out.cluster_vec_local) == [ 'local_GBR-YRI', 'local_YRI-GBR' ] },
+                { assert ids(workflow.out.cluster_vec_isoform) == [ 'transcript_GBR-YRI', 'transcript_YRI-GBR' ] }
+            )
+        }
+
+    }
+
 }

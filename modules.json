@@ -52,7 +52,7 @@
                     },
                     "edger/diffsplice": {
                         "branch": "master",
-                        "git_sha": "550a039da7b835ca05fb1061194778a3c24f5c7e",
+                        "git_sha": "80ef5842642a4ee562e07aa303a2f64050e68014",
                         "installed_by": ["modules"]
                     },
                     "fastqc": {

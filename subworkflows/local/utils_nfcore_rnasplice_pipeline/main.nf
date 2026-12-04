@@ -148,6 +148,13 @@ workflow PIPELINE_INITIALISATION {
     // leave with the variables the methods can fit. The samplesheet is read from the file, as
     // the parsed samplesheet keeps only the columns of its schema
     def csv_rows = file(input).splitCsv(header: true, quote: '"')
+    def samplesheet_conditions = csv_rows.collect { row -> row.condition?.trim() }.unique()
+    contrast_rows.each { row ->
+        def missing_conditions = [row.treatment, row.control] - samplesheet_conditions
+        if (missing_conditions) {
+            error("Contrast '${row.contrast}': no sample of the samplesheet has the condition ${missing_conditions.collect { condition -> "'${condition}'" }.join(' or ')}. The conditions of the samplesheet are ${samplesheet_conditions.collect { condition -> "'${condition}'" }.join(', ')}")
+        }
+    }
     def samplesheet_columns = csv_rows ? csv_rows[0].keySet().toList() : []
     def blocked_contrasts = contrast_rows.findAll { row -> row.blocking }
     blocked_contrasts.each { row ->
@@ -548,19 +555,19 @@ def readSampleRows(csv_rows, columns) {
 // The blocking variables of a contrast the methods can fit. `sample_rows` are the
 // samplesheet rows of the contrast samples, each with the sample's `condition`. A variable
 // with one value in the contrast is left out with a warning. The pipeline stops when a
-// variable has no value for a sample, is confounded with the condition, or when the
-// variables leave no residual degrees of freedom, which the methods would only report as
-// a rank-deficient design. Only the cases that can be counted are checked: variables that
-// are collinear with each other are left to the methods, whose own error is what the user
-// sees
+// variable has no value for a sample, when the condition cannot be told apart from the
+// variables, or when the variables leave no residual degrees of freedom, which the methods
+// would only report as a rank-deficient design. Both are judged on the rank of the design,
+// so variables nested in one another, such as donor in batch, count once
 //
 def resolveBlockingVariables(contrast_id, blocking, sample_rows) {
     def kept = []
     def conditions = sample_rows.collect { row -> row.condition }.unique()
     def columns = blockingColumns(blocking).unique()
-    def reserved = columns.intersect(['sample', 'condition'])
+    // DEXSeq names its exon term `exon` and IsoformSwitchAnalyzeR its sample column `sampleID`
+    def reserved = columns.intersect(['sample', 'condition', 'exon', 'sampleID'])
     if (reserved) {
-        error("Contrast '${contrast_id}': the blocking columns cannot include ${reserved.join(', ')}, which the methods use for the sample and the condition")
+        error("Contrast '${contrast_id}': the blocking columns cannot include ${reserved.join(', ')}, which the methods use for their own columns")
     }
     columns.each { column ->
         def values = sample_rows.collect { row -> row[column] }
@@ -577,11 +584,49 @@ def resolveBlockingVariables(contrast_id, blocking, sample_rows) {
         }
         kept << column
     }
-    def n_parameters = conditions.size() + kept.sum(0) { column -> sample_rows.collect { row -> row[column] }.unique().size() - 1 }
-    if (kept && sample_rows.size() <= n_parameters) {
-        error("Contrast '${contrast_id}': the blocking columns ${kept.join(', ')} leave no residual degrees of freedom with ${sample_rows.size()} samples")
+    if (kept) {
+        def blocking_rank = designRank(sample_rows, [], kept)
+        def full_rank = designRank(sample_rows, conditions, kept)
+        if (full_rank == blocking_rank) {
+            error("Contrast '${contrast_id}': the blocking columns ${kept.join(', ')} are confounded with the condition")
+        }
+        if (full_rank >= sample_rows.size()) {
+            error("Contrast '${contrast_id}': the blocking columns ${kept.join(', ')} leave no residual degrees of freedom with ${sample_rows.size()} samples")
+        }
     }
     return kept
+}
+
+//
+// The rank of a design with an intercept, an indicator of each of the given conditions and
+// an indicator of each value but the first of each blocking column, from the rows of the
+// samples. Gaussian elimination with partial pivoting; pivots below 1e-9 count as zero.
+//
+def designRank(sample_rows, conditions, columns) {
+    def indicators = conditions.collect { condition -> sample_rows.collect { row -> row.condition == condition ? 1d : 0d } }
+    columns.each { column ->
+        def values = sample_rows.collect { row -> row[column] }.unique().sort()
+        values.drop(1).each { value -> indicators << sample_rows.collect { row -> row[column] == value ? 1d : 0d } }
+    }
+    def matrix = ([[1d] * sample_rows.size()] + indicators).transpose().collect { row -> row.collect { value -> value as double } }
+    def n_columns = matrix ? matrix[0].size() : 0
+    return (0..<n_columns).inject(0) { rank, column ->
+        if (rank == matrix.size()) {
+            return rank
+        }
+        def pivot = (rank..<matrix.size()).max { i -> Math.abs(matrix[i][column]) }
+        if (Math.abs(matrix[pivot][column]) < 1e-9) {
+            return rank
+        }
+        def swap = matrix[rank]
+        matrix[rank] = matrix[pivot]
+        matrix[pivot] = swap
+        ((rank + 1)..<matrix.size()).each { i ->
+            def factor = matrix[i][column] / matrix[rank][column]
+            matrix[i] = [matrix[i], matrix[rank]].transpose().collect { value, pivot_value -> value - factor * pivot_value }
+        }
+        return rank + 1
+    }
 }
 
 //
