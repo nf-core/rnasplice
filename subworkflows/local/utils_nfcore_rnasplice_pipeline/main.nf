@@ -186,19 +186,19 @@ workflow PIPELINE_INITIALISATION {
 
     ch_contrastsheet = channel.fromList(contrast_rows)
 
-    // The modules that read the sheet themselves expect the legacy header, so they get
-    // a canonical copy of the normalised rows
+    // The processes that read the sheet themselves get a canonical copy of the normalised
+    // rows, with the legacy header and the blocking of each contrast
     ch_contrastsheet_file = channel
         .fromList(contrast_rows)
-        .collectFile(name: 'contrastsheet.csv', seed: 'contrast,treatment,control', sort: 'index', newLine: true) { row ->
-            "${row.contrast},${row.treatment},${row.control}"
+        .collectFile(name: 'contrastsheet.csv', seed: 'contrast,treatment,control,blocking', sort: 'index', newLine: true) { row ->
+            "${row.contrast},${row.treatment},${row.control},${row.blocking ?: ''}"
         }
         .first()
 
     emit:
     contrastsheet      = ch_contrastsheet                                    // channel: [ contrast, treatment, control, blocking (when set) ]
     design             = ch_design                                           // channel: path(design.csv), with a sample, condition and blocking column per sample
-    contrastsheet_file = ch_contrastsheet_file                               // channel: path(contrastsheet.csv), with the contrast, treatment, control header
+    contrastsheet_file = ch_contrastsheet_file                               // channel: path(contrastsheet.csv), with the contrast, treatment, control, blocking header
 }
 
 /*
@@ -319,7 +319,7 @@ def validateInputParameters() {
     }
 
     if (params.source) {
-        log.warn("The '--source' parameter is deprecated and ignored: the input type is worked out from the samplesheet columns. It will be removed in a future release.")
+        log.warn("The '--source' parameter is deprecated and ignored. The filled samplesheet columns decide what runs: a 'genome_bam' column turns on the genome-based analyses (rMATS, DEXSeq exon usage, edgeR, MISO, junction saturation) and checks the BAM headers against '--fasta', even with '--source transcriptome_bam'. It will be removed in a future release.")
     }
 }
 
@@ -438,6 +438,12 @@ def validateInputRoutes(input_routes) {
     // ASpli reads genome BAM files, which only the STAR alignment or a genome BAM column provide
     if (params.aspli && !input_routes.genome) {
         error("--aspli needs genome BAM files: give a 'genome_bam' samplesheet column, or FASTQ files without '--skip_alignment'.")
+    }
+
+    // A warning rather than an error, so that a --strand_check set in a shared config does
+    // not stop a run on Salmon input
+    if (params.strand_check && !input_routes.genome) {
+        log.warn("--strand_check is ignored: RSeQC checks the strandedness on genome BAM files, and this run has none. Give a 'genome_bam' samplesheet column, or FASTQ files without '--skip_alignment'.")
     }
 }
 

@@ -1,0 +1,88 @@
+nextflow_function {
+
+    name "Test Function validateInputRoutes"
+    script "../main.nf"
+    function "validateInputRoutes"
+
+    tag "subworkflows"
+    tag "subworkflows/utils_nfcore_rnasplice_pipeline"
+
+    test("strand_check without genome BAM files - warns") {
+
+        when {
+            params {
+                aspli = false
+                strand_check = true
+            }
+            function {
+                """
+                input[0] = [
+                    input_types: [ fastq: false, genome_bam: false, transcriptome_bam: false, salmon_results: true ],
+                    fastq: false, star: false, genome: false, star_salmon: false, pseudo_salmon: false, salmon_results: true,
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                // log.warn reaches the Nextflow log file, not the captured console output
+                { assert new File("${metaDir}/nextflow.log").text.contains("--strand_check is ignored") }
+            )
+        }
+
+    }
+
+    test("strand_check with genome BAM files - no warning") {
+
+        when {
+            params {
+                aspli = false
+                strand_check = true
+            }
+            function {
+                """
+                input[0] = [
+                    input_types: [ fastq: false, genome_bam: true, transcriptome_bam: false, salmon_results: false ],
+                    fastq: false, star: false, genome: true, star_salmon: false, pseudo_salmon: false, salmon_results: false,
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert !new File("${metaDir}/nextflow.log").text.contains("--strand_check is ignored") }
+            )
+        }
+
+    }
+
+    test("aspli without genome BAM files - fails") {
+
+        when {
+            params {
+                aspli = true
+                strand_check = false
+            }
+            function {
+                """
+                input[0] = [
+                    input_types: [ fastq: false, genome_bam: false, transcriptome_bam: true, salmon_results: false ],
+                    fastq: false, star: false, genome: false, star_salmon: true, pseudo_salmon: false, salmon_results: false,
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.failed },
+                { assert (function.stdout + function.stderr).any { line -> line.contains("--aspli needs genome BAM files") } }
+            )
+        }
+
+    }
+}

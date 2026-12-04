@@ -22,6 +22,7 @@ params {
     fasta: String = getGenomeAttribute('fasta')
     gtf: String? = getGenomeAttribute('gtf')
     gff: String? = getGenomeAttribute('gff')
+    genome: String?
     transcript_fasta: String?
     gtf_extra_attributes: String = 'gene_name'
     gtf_group_features: String = 'gene_id'
@@ -61,6 +62,10 @@ params {
     skip_bigwig: Boolean = true
     skip_fastqc: Boolean
     strand_check: Boolean
+    skip_junction_saturation: Boolean
+    skip_psi_pca: Boolean
+    psi_pca_min_tpm: Float = 1.0
+    psi_pca_missing_fraction: Float = 0.05
 
     // rMATs
     rmats: Boolean = true
@@ -89,6 +94,7 @@ params {
     // DEXSeq DTU
     dexseq_dtu: Boolean = true
     dtu_txi: String = 'dtuScaledTPM'
+    stager_alpha: Float = 0.05
 
     // Miso
     sashimi_plot: Boolean = true
@@ -108,7 +114,10 @@ params {
     leafcutter_ds_min_coverage: Integer = 20
 
     // ASpli
+    aspli: Boolean
+    aspli_read_len: Integer?
     aspli_max_intron_len: Integer?
+    aspli_bin_fdr: Float = 0.05
 
     // DRIMSeq Filtering
     min_samps_feature_expr: Integer = 2
@@ -175,6 +184,7 @@ params {
     email_on_fail: String?
     plaintext_email: Boolean
     force_completion_email: Boolean = false
+    monochrome_logs: Boolean
     help: Boolean
     help_full: Boolean
     show_hidden: Boolean
