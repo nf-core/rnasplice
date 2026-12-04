@@ -51,7 +51,7 @@ output:
       - coreutils:
           type: string
           description: The name of the tool
-      - cut --version 2>&1 | head -1 | sed "s/^.*coreutils) //":
+      - 'cut --version 2>&1 | head -1 | cut -d" " -f4':
           type: eval
           description: The expression to obtain the version of the tool
 
@@ -63,7 +63,7 @@ topics:
       - coreutils:
           type: string
           description: The name of the tool
-      - cut --version 2>&1 | head -1 | sed "s/^.*coreutils) //":
+      - 'cut --version 2>&1 | head -1 | cut -d" " -f4':
           type: eval
           description: The expression to obtain the version of the tool
 

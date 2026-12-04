@@ -76,7 +76,7 @@ CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz,a
 CONTROL_REP2,AEG588A2_S2_L002_R1_001.fastq.gz,AEG588A2_S2_L002_R2_001.fastq.gz,reverse,control
 ```
 
-The strandedness used can be checked against the alignments with `--strand_check`, which runs [RSeQC infer_experiment.py](https://rseqc.sourceforge.net/#infer-experiment-py) on the genome BAM files with the same thresholds. A sample whose RSeQC result does not match the strandedness it was analysed with is reported with a warning in the log and in the Strandedness Checks table of the MultiQC report. `--strand_check` needs genome alignments, so it works with `--aligner star` or `star_salmon`, and with genome BAM input. A genome BAM sample set to `auto` already has its RSeQC result, so RSeQC is not run on it again, and the table only reports whether a strandedness could be called.
+The strandedness used can be checked against the alignments with `--strand_check`, which runs [RSeQC infer_experiment.py](https://rseqc.sourceforge.net/#infer-experiment-py) on the genome BAM files with the same thresholds. A sample whose RSeQC result does not match the strandedness it was analysed with is reported with a warning in the log and in the Strandedness Checks table of the MultiQC report. `--strand_check` needs genome alignments, so it works with `--aligner star` or `star_salmon`, and with genome BAM input. Without them it is ignored with a warning. A genome BAM sample set to `auto` already has its RSeQC result, so RSeQC is not run on it again, and the table only reports whether a strandedness could be called.
 
 The genome BAM files are also checked with [RSeQC junction_saturation.py](https://rseqc.sourceforge.net/#junction-saturation-py), which counts the splice junctions found in growing subsets of the reads of each sample. MultiQC plots it to show whether junction detection has levelled off at the sequencing depth. Skip it with `--skip_junction_saturation`.
 
@@ -138,6 +138,8 @@ TREATMENT_REP3,treatment,AEG588A6.tar.gz
 
 > [!NOTE]
 > The `--source` parameter is deprecated and ignored, as the input type is worked out from the samplesheet columns. It will be removed in a future release.
+>
+> A `--source transcriptome_bam` samplesheet from version 2.0 has a `genome_bam` column, which version 2.0 required but did not use. That column now runs the genome-based analyses (rMATS, DEXSeq exon usage, edgeR, MISO sashimi plots and RSeQC junction saturation) on the genome BAM files, and the run stops if their headers do not match `--fasta`. Remove the `genome_bam` column to run only the transcript-based analyses.
 
 ### Starting from an nf-core/rnaseq run
 

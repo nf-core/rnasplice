@@ -429,7 +429,7 @@
                     "type": "boolean",
                     "fa_icon": "fas fa-check-square",
                     "description": "Check the strandedness of each sample against the one RSeQC infer_experiment.py infers from the genome BAM.",
-                    "help_text": "Mismatches are reported as warnings and in a 'Strandedness Checks' table in the MultiQC report. Requires genome alignments, from `--aligner` or a `genome_bam` samplesheet column."
+                    "help_text": "Mismatches are reported as warnings and in a 'Strandedness Checks' table in the MultiQC report. Requires genome alignments, from `--aligner` or a `genome_bam` samplesheet column. It is ignored with a warning when there are no genome alignments."
                 }
             }
         },
