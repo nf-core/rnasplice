@@ -432,6 +432,12 @@ def validateInputRoutes(input_routes) {
     if (params.aspli && !input_routes.genome) {
         error("--aspli needs genome BAM files: give a 'genome_bam' samplesheet column, or FASTQ files without '--skip_alignment'.")
     }
+
+    // A warning rather than an error, so that a --strand_check set in a shared config does
+    // not stop a run on Salmon input
+    if (params.strand_check && !input_routes.genome) {
+        log.warn("--strand_check is ignored: RSeQC checks the strandedness on genome BAM files, and this run has none. Give a 'genome_bam' samplesheet column, or FASTQ files without '--skip_alignment'.")
+    }
 }
 
 //
