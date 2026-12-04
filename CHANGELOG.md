@@ -42,8 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - #378 - Replace local modules with nf-core ones (tximport, edgeR exon usage, STAR alignment, GTF and FASTA preparation). edgeR 4 changes the edgeR results tables, file names and R objects, tximport writes SummarizedExperiment objects, and DRIMSeq (1.38.0) reads them. A GTF sharing no sequence with the genome FASTA stops the run. See the PR for the full list of output changes (by @pinin4fjords)
 - #386 - Redraw the metro map with nf-metro 3.2.0 from `assets/metro_map.mmd`, adding strandedness inference, the RSeQC strand check, Salmon quantification of the reads and an entry point for each samplesheet input type. The README shows an animated version, and `docs/dev/metro_map.md` describes how to regenerate it (by @pinin4fjords)
 - #387 - A `condition` with a comma or a quote in the samplesheet is rejected, and the contrastsheet `blocking` column must hold semicolon-separated column names without spaces (by @pinin4fjords)
-- #402 - The full-size test profile also runs LeafCutter, ASpli and the RSeQC strand check, with `--leafcutter_ds_min_samples_per_intron 3` for its three samples per condition (by @pinin4fjords)
 - #395 - Create the STAR index inputs of the `genomeparamsupgrade` tests in the tests and read the inputs of the `stager` test from nf-core/test-datasets, so that these tests do not store test data in the repository (by @pinin4fjords)
+- #402 - The full-size test profile also runs LeafCutter, ASpli and the RSeQC strand check, with `--leafcutter_ds_min_samples_per_intron 3` for its three samples per condition (by @pinin4fjords)
 
 ### Deprecated
 
@@ -56,9 +56,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - #361 - When `--rmats_read_len` is not set, rMATS uses the median read length from the samtools stats of the genome BAM files instead of a default of 40. This changes the rMATS results of the test profile, which has 75 bp reads. Closes #358 (by @pinin4fjords)
 - #367 - Pass the workflow summary and methods description to MultiQC once instead of twice (by @pinin4fjords)
 - #368 - Fail at startup when the contrastsheet repeats an `id` (or deprecated `contrast`). Rows with the same id were merged into one rMATS run, which failed with "given 2 times in input", or overwrote each other's DEXSeq results without an error (by @pinin4fjords)
+- #377 - Clear the Nextflow warnings of the test runs, make the outdir pre-commit hook executable, and find the BAM files the pipeline tests snapshot with `getAllFilesFromDir` (by @pinin4fjords)
 - #402 - Declare `--aspli`, `--aspli_read_len`, `--aspli_bin_fdr`, `--stager_alpha`, `--skip_junction_saturation`, `--skip_psi_pca`, `--psi_pca_min_tpm`, `--psi_pca_missing_fraction`, `--genome` and `--monochrome_logs` in the `main.nf` params block, so that a value given on the command line has its type: `--aspli false` ran ASpli (by @pinin4fjords)
 - #402 - Load the nf-core-utils plugin in the AWS full-size test, and run the pipeline nf-tests when the `test_aspli`, `test_genome_bam`, `test_rnaseq_bams`, `test_salmon_results` or `test_transcriptome_bam` profile changes (by @pinin4fjords)
-- #377 - Clear the Nextflow warnings of the test runs, make the outdir pre-commit hook executable, and find the BAM files the pipeline tests snapshot with `getAllFilesFromDir` (by @pinin4fjords)
 
 ## v2.0.1 - Fenix Reborn - [2026-11-27]
 
