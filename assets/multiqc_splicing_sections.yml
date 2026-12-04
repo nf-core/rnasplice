@@ -35,6 +35,7 @@ args:
   suppa_alpha: 0.05
   suppa_dpsi: 0.05
   suppa_gene_correction: true
+  suppa_method: empirical
   suppa_paired: false
   isa_alpha: 0.05
   isa_dif: 0.1
@@ -46,6 +47,7 @@ args:
   min_samps_feature_expr: 2
   min_samps_feature_prop: 2
   rmats_paired_stats: false
+  rmats_cstat: 0.0001
 
 limits:
   rmats_fdr: 0.05 # the FDR cutoff of the rMATS summary.txt, which the pipeline does not change
@@ -56,6 +58,18 @@ limits:
   psi_pca_top_events: 10
   suppa_type_min_significant: 10
   agreement_max_genes: 100
+
+# Why the p-value distributions leave SUPPA2 out, by its gene correction, or its diffSplice
+# method without one; SUPPA2's empirical test gives half the tail probability
+suppa_pvalues:
+  gene-corrected: gene-corrected p-values, which are not uniform under the null
+  empirical: empirical p-values, which run from 0 to 0.5
+  classical: rank-test p-values, which take few distinct values with few replicates
+
+# The effect-size cutoff of the rMATS counts; the paired model does not use --cstat
+rmats_effect:
+  unpaired: "no |dPSI| cutoff, and the test's null hypothesis of |dPSI| <= {rmats_cstat:g} (--rmats_splice_diff_cutoff)"
+  paired: no |dPSI| cutoff, in the test or on the counted events
 
 # The leafcutter_ds flags, the arguments that set them, and their defaults
 leafcutter_flags:
@@ -84,10 +98,11 @@ methods:
   rMATS: { family: Junction reads, primary: JC events }
 
 # The rows of each contrast in the design check: the label of each analysis, whether it needs
-# replicates to estimate variance, and the option of its paired test, which needs equal groups
+# replicates to estimate variance (run: in any condition, as it fits all the samples of the run
+# unless the contrast has blocking), and the option of its paired test, which needs equal groups
 design_analyses:
   DEXSeq DEU: { label: DEXSeq DEU, variance: true }
-  edgeR DEU: { label: edgeR DEU, variance: true }
+  edgeR DEU: { label: edgeR DEU, variance: run }
   DRIMSeq: { label: DEXSeq DTU + stageR, variance: true }
   SUPPA2: { label: SUPPA2, variance: true, paired: suppa_paired }
   IsoformSwitchAnalyzeR: { label: IsoformSwitchAnalyzeR }
@@ -156,7 +171,7 @@ units:
     JC events:
       {
         threshold: "FDR <= {rmats_fdr:g}",
-        effect: "no |dPSI| cutoff, the rMATS default",
+        effect: "{rmats_effect}",
         tested: "events with junction-count (JC) statistics, the primary rMATS result",
         effect_unit: "|IncLevelDifference|",
         histogram: rMATS JC events,
@@ -370,8 +385,10 @@ sections:
       that apply to them. The status has three tiers:
 
       * **Cannot run**: an analysis cannot test this contrast as configured. A condition
-        with one sample gives DEXSeq, edgeR, DEXSeq DTU and SUPPA2 no estimate of the
-        variance between replicates; the paired tests of SUPPA2 (`--diffsplice_paired`)
+        with one sample gives DEXSeq, DEXSeq DTU and SUPPA2 no estimate of the variance
+        between replicates. edgeR fits all the samples of the run, so the replicates of
+        any condition give it one, unless the contrast has blocking, when it fits the
+        samples of the contrast only; the paired tests of SUPPA2 (`--diffsplice_paired`)
         and rMATS (`--rmats_paired_stats`) need as many samples in each condition; and
         LeafCutter and the DRIMSeq filter need the samples their settings ask for.
       * **Runs below documented guidance**: the analysis runs, but with settings below
@@ -447,6 +464,7 @@ sections:
       below: Runs below documented guidance
       meets: Meets tool requirements
       variance: needs replicates to estimate variance ({n_treatment} and {n_control} samples)
+      variance_run: needs replicates to estimate variance (no condition of the run has more than one sample)
       suppa_paired: the paired test (--diffsplice_paired) needs equal groups ({n_treatment} and {n_control})
       rmats_paired_stats: paired statistics (--rmats_paired_stats) need equal groups ({n_treatment} and {n_control})
       leafcutter_minimum: "the pipeline tests a LeafCutter contrast only with at least {leafcutter_min_samples_per_condition} samples per condition, the larger of -g and -i ({n_treatment} and {n_control}) (lower --leafcutter_ds_min_samples_per_group and --leafcutter_ds_min_samples_per_intron or add replicates)"
@@ -594,9 +612,9 @@ sections:
       sizes with many calls point to subtle changes; large ones with few calls in a small
       run are often driven by single samples.
 
-      rMATS counts junction-count (JC) events with FDR <= 0.05, the cutoff of the rMATS
-      summary.txt, and with no |dPSI| cutoff, the rMATS default. DEXSeq tests the features left after its independent filtering, those with
-      an adjusted p-value.
+      rMATS counts junction-count (JC) events with FDR <= {rmats_fdr:g}, the cutoff of the
+      rMATS summary.txt, with {rmats_effect}. DEXSeq tests the features left after its
+      independent filtering, those with an adjusted p-value.
     pconfig:
       {
         id: differential_splicing_table,
@@ -764,6 +782,7 @@ sections:
         namespace: Method agreement,
         col1_header: Gene (contrast),
         sort_rows: false,
+        no_violin: true,
       }
     headers:
       gene_id: { title: Gene ID, scale: false }
@@ -807,8 +826,8 @@ sections:
       * Rising towards 0 across the whole range: the p-values are too small, which can come
         from an unmodelled batch effect. Consider adding it to the design.
 
-      SUPPA2 reports gene-corrected p-values, which are not uniform under the null, and
-      IsoformSwitchAnalyzeR and stageR report only adjusted values, so they are not shown.
+      SUPPA2 reports {suppa_pvalues}, and IsoformSwitchAnalyzeR and stageR report only
+      adjusted values, so they are not shown.
     pconfig:
       {
         id: splicing_pvalue_histograms_plot,
@@ -818,12 +837,12 @@ sections:
         xmin: 0,
         xmax: 1,
         ymin: 0,
-        ymax: 30,
+        y_minrange: 10,
         tt_suffix: "%",
       }
     messages:
       left_out: "Not shown: {items}."
-      suppa: SUPPA2 (gene-corrected p-values are not uniform under the null)
+      suppa: SUPPA2 ({suppa_pvalues})
       few: "too few tested features (under {p_min_features}): {series}"
       nothing: No analysis of this run tested enough features with raw p-values for a distribution.
       note: <div class="alert alert-info">{message}</div>

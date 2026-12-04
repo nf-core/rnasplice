@@ -179,19 +179,19 @@ workflow PIPELINE_INITIALISATION {
 
     ch_contrastsheet = channel.fromList(contrast_rows)
 
-    // The modules that read the sheet themselves expect the legacy header, so they get
-    // a canonical copy of the normalised rows
+    // The processes that read the sheet themselves get a canonical copy of the normalised
+    // rows, with the legacy header and the blocking of each contrast
     ch_contrastsheet_file = channel
         .fromList(contrast_rows)
-        .collectFile(name: 'contrastsheet.csv', seed: 'contrast,treatment,control', sort: 'index', newLine: true) { row ->
-            "${row.contrast},${row.treatment},${row.control}"
+        .collectFile(name: 'contrastsheet.csv', seed: 'contrast,treatment,control,blocking', sort: 'index', newLine: true) { row ->
+            "${row.contrast},${row.treatment},${row.control},${row.blocking ?: ''}"
         }
         .first()
 
     emit:
     contrastsheet      = ch_contrastsheet                                    // channel: [ contrast, treatment, control, blocking (when set) ]
     design             = ch_design                                           // channel: path(design.csv), with a sample, condition and blocking column per sample
-    contrastsheet_file = ch_contrastsheet_file                               // channel: path(contrastsheet.csv), with the contrast, treatment, control header
+    contrastsheet_file = ch_contrastsheet_file                               // channel: path(contrastsheet.csv), with the contrast, treatment, control, blocking header
 }
 
 /*
