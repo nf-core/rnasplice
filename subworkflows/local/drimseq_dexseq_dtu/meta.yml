@@ -5,7 +5,6 @@ keywords:
   - drimseq
   - dexseq
   - stager
-  - geneannotation/annotate
   - dtu
   - differential transcript usage
   - splicing
@@ -13,6 +12,7 @@ components:
   - drimseq/dmfilter
   - dexseq/dtu
   - stager
+  - geneannotation/annotate
 input:
   - se:
       type: file
