@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - #387 - Use the contrastsheet `blocking` column in edgeR DEU: the blocking variables are added to the design matrix, `~ 0 + condition + batch`. A contrast with blocking variables is fitted on the samples of its two conditions, so with more than two conditions it is fitted on fewer samples than a contrast without them. Part of #362 (by @pinin4fjords)
 - #388 - Use the contrastsheet `blocking` column in LeafCutter differential splicing, as confounders in the groups file. Part of #362 (by @pinin4fjords)
 - #389 - Use the contrastsheet `blocking` column in IsoformSwitchAnalyzeR as covariates of its switch test. IsoformSwitchAnalyzeR now runs once per contrast, so that each contrast has its own covariates, and its outputs are in `isoformswitchanalyzer/{contrast}/` instead of `isoformswitchanalyzer/`; the `common_switch_consequences.pdf` is per contrast. With more than two conditions the results change even without `blocking`, as each run sees only the samples of its contrast, and the ORF, sequence and plot steps run once per contrast. Part of #362 (by @pinin4fjords)
+- #390 - Use the contrastsheet `blocking` column in rMATS for paired designs: a contrast whose blocking variable pairs each treatment sample with one control sample is tested with the paired model, with the samples matched by that variable. Other blocking variables are ignored. Part of #362 (by @pinin4fjords)
 - #398 - Add a PCA of SUPPA2 local event PSI, computed as in psichomics, to the SUPPA2 section of the MultiQC report, one tab per route, coloured by condition. Coordinates, variance and event loadings are published in `<route>/suppa/psi_pca/`; `--psi_pca_min_tpm` and `--psi_pca_missing_fraction` set the filters, and `--skip_psi_pca` turns it off. Closes #397 (by @piplus2)
 
 ### Changed
@@ -55,6 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - #368 - Fail at startup when the contrastsheet repeats an `id` (or deprecated `contrast`). Rows with the same id were merged into one rMATS run, which failed with "given 2 times in input", or overwrote each other's DEXSeq results without an error (by @pinin4fjords)
 - #377 - Clear the Nextflow warnings of the test runs, make the outdir pre-commit hook executable, and find the BAM files the pipeline tests snapshot with `getAllFilesFromDir` (by @pinin4fjords)
 - #399 - With transcriptome BAM input and no genome BAM files, publish only the SAMtools statistics of the transcriptome BAM files, not sorted copies of them named as genome alignments. Warn that `--strand_check` is ignored when there are no genome BAM files (by @pinin4fjords)
+- #400 - Report regtools in the software versions and cite it in the MultiQC methods section, by updating the nf-core `regtools/junctionsextract` module, and complete the `meta.yml` components, inputs, outputs and version topics of local subworkflows and modules (by @pinin4fjords)
 
 ## v2.0.1 - Fenix Reborn - [2026-11-27]
 

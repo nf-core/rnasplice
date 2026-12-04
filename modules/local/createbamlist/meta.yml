@@ -21,6 +21,10 @@ input:
         type: string
         description: Name of the rMATS run, the contrast name or, in single condition
           mode, `<condition>_profiling`
+    - paired:
+        type: boolean
+        description: Whether rMATS tests the run with paired statistics, which
+          adds `_paired` to the name of the sample table
     - cond1:
         type: string
         description: Name of the first condition, the treatment of the contrast
