@@ -76,6 +76,10 @@ If multiple libraries/runs have been provided for the same sample in the input s
 The FastQC plots in this directory are generated relative to the raw, input reads. They may contain adapter sequence and regions of low quality. To see how your reads look after adapter and quality trimming please refer to the FastQC reports in the `trimgalore/fastqc/` directory.
 :::
 
+:::note
+Trim Galore! writes these reports with `--fastqc_raw`, and FastQC runs on its own only with `--skip_trimming`. Inside the reports Trim Galore! names the reads `<sample>_1_raw` and `<sample>_2_raw`, or `<sample>_raw` for single-end reads, and the MultiQC report shows them under the sample name. A custom `ext.args` for `TRIMGALORE` replaces the pipeline's, so it must keep `--fastqc_raw` for these reports to be written.
+:::
+
 </details>
 
 [FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/) gives general quality metrics about your sequenced reads. It provides information about the quality score distribution across your reads, per base sequence content (%A/T/G/C), adapter contamination and overrepresented sequences. For further reading and documentation see the [FastQC help pages](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/).
@@ -107,7 +111,7 @@ The FastQC plots displayed in the MultiQC report shows _untrimmed_ reads. They m
 [Trim Galore!](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/) is a wrapper tool around Cutadapt and FastQC to peform quality and adapter trimming on FastQ files. Trim Galore! will automatically detect and trim the appropriate adapter sequence. It is the default trimming tool used by this pipeline, however you can use fastp instead by specifying the `--trimmer fastp` parameter. You can specify additional options for Trim Galore! via the `--extra_trimgalore_args` parameters.
 
 :::note
-TrimGalore! will only run using multiple cores if you are able to use more than > 5 and > 6 CPUs for single- and paired-end data, respectively. The total cores available to TrimGalore! will also be capped at 4 (7 and 8 CPUs in total for single- and paired-end data, respectively) because there is no longer a run-time benefit. See [release notes](https://github.com/FelixKrueger/TrimGalore/blob/master/Changelog.md#version-060-release-on-1-mar-2019) and [discussion whilst adding this logic to the nf-core/atacseq pipeline](https://github.com/nf-core/atacseq/pull/65).
+Trim Galore! requests 12 CPUs. It runs with `--cores` set to the CPUs less 4 for paired-end and less 3 for single-end reads, capped at 8, and its FastQC reports use all the CPUs of the task.
 :::
 
 ![MultiQC - cutadapt trimmed sequence length plot](images/mqc_cutadapt_trimmed.png)

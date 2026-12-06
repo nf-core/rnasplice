@@ -835,6 +835,7 @@ workflow RNASPLICE {
             .mix(FASTQ_FASTQC_UMITOOLS_TRIMGALORE.out.fastqc_zip)
             .mix(FASTQ_FASTQC_UMITOOLS_TRIMGALORE.out.trim_zip)
             .mix(FASTQ_FASTQC_UMITOOLS_TRIMGALORE.out.trim_log)
+            .mix(FASTQ_FASTQC_UMITOOLS_TRIMGALORE.out.trim_json)
         ch_fail_trimming_tsv = ch_fail_trimming_multiqc
     }
 

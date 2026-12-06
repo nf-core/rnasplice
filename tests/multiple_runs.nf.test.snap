@@ -17,9 +17,6 @@
                 "CUSTOM_TX2GENE": {
                     "python": "3.10.4"
                 },
-                "FASTQC": {
-                    "fastqc": "0.13.0"
-                },
                 "GENEANNOTATION_TABLES": {
                     "python": "3.14.6"
                 },
@@ -90,7 +87,7 @@
                     "star": "2.7.11b"
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.3.0"
+                    "trimgalore": "2.7.0"
                 },
                 "TXIMETA_TXIMPORT": {
                     "bioconductor-tximeta": "1.20.1",
@@ -101,10 +98,10 @@
                 }
             }
         ],
-        "timestamp": "2026-12-01T13:10:50.007717651",
+        "timestamp": "2026-12-06T21:58:26.85329",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "26.10.6"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     }
 }

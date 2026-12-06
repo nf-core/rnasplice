@@ -43,9 +43,6 @@
                     "bioconductor-limma": "3.68.5",
                     "r-base": "4.5.3"
                 },
-                "FASTQC": {
-                    "fastqc": "0.13.0"
-                },
                 "GENEANNOTATION_ANNOTATE": {
                     "python": "3.14.6"
                 },
@@ -153,7 +150,7 @@
                     "subread": "flattenGTF Version 2.0.1"
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.3.0"
+                    "trimgalore": "2.7.0"
                 },
                 "TXIMETA_TXIMPORT": {
                     "bioconductor-tximeta": "1.20.1",
@@ -248,6 +245,7 @@
                 "multiqc/multiqc_data/multiqc_splicing_pvalue_histograms_plot.txt",
                 "multiqc/multiqc_data/multiqc_splicing_pvalue_histograms_plot_1.txt",
                 "multiqc/multiqc_data/multiqc_star.txt",
+                "multiqc/multiqc_data/multiqc_trim_galore.txt",
                 "multiqc/multiqc_data/rseqc_junction_saturation_all.txt",
                 "multiqc/multiqc_data/rseqc_junction_saturation_plot_All_Junctions.txt",
                 "multiqc/multiqc_data/rseqc_junction_saturation_plot_Known_Junctions.txt",
@@ -263,6 +261,9 @@
                 "multiqc/multiqc_data/samtools_insert_size.txt",
                 "multiqc/multiqc_data/star_alignment_plot.txt",
                 "multiqc/multiqc_data/star_summary_table.txt",
+                "multiqc/multiqc_data/trim_galore_adapter_length_plot.txt",
+                "multiqc/multiqc_data/trim_galore_filtered_reads_plot.txt",
+                "multiqc/multiqc_data/trim_galore_pair_validation_table.txt",
                 "multiqc/multiqc_plots",
                 "multiqc/multiqc_plots/pdf",
                 "multiqc/multiqc_plots/pdf/differential_splicing_table.pdf",
@@ -319,6 +320,10 @@
                 "multiqc/multiqc_plots/pdf/star_alignment_plot-cnt.pdf",
                 "multiqc/multiqc_plots/pdf/star_alignment_plot-pct.pdf",
                 "multiqc/multiqc_plots/pdf/star_summary_table.pdf",
+                "multiqc/multiqc_plots/pdf/trim_galore_adapter_length_plot.pdf",
+                "multiqc/multiqc_plots/pdf/trim_galore_filtered_reads_plot-cnt.pdf",
+                "multiqc/multiqc_plots/pdf/trim_galore_filtered_reads_plot-pct.pdf",
+                "multiqc/multiqc_plots/pdf/trim_galore_pair_validation_table.pdf",
                 "multiqc/multiqc_plots/png",
                 "multiqc/multiqc_plots/png/differential_splicing_table.png",
                 "multiqc/multiqc_plots/png/fail_trimmed_samples_table.png",
@@ -374,6 +379,10 @@
                 "multiqc/multiqc_plots/png/star_alignment_plot-cnt.png",
                 "multiqc/multiqc_plots/png/star_alignment_plot-pct.png",
                 "multiqc/multiqc_plots/png/star_summary_table.png",
+                "multiqc/multiqc_plots/png/trim_galore_adapter_length_plot.png",
+                "multiqc/multiqc_plots/png/trim_galore_filtered_reads_plot-cnt.png",
+                "multiqc/multiqc_plots/png/trim_galore_filtered_reads_plot-pct.png",
+                "multiqc/multiqc_plots/png/trim_galore_pair_validation_table.png",
                 "multiqc/multiqc_plots/svg",
                 "multiqc/multiqc_plots/svg/differential_splicing_table.svg",
                 "multiqc/multiqc_plots/svg/fail_trimmed_samples_table.svg",
@@ -429,6 +438,10 @@
                 "multiqc/multiqc_plots/svg/star_alignment_plot-cnt.svg",
                 "multiqc/multiqc_plots/svg/star_alignment_plot-pct.svg",
                 "multiqc/multiqc_plots/svg/star_summary_table.svg",
+                "multiqc/multiqc_plots/svg/trim_galore_adapter_length_plot.svg",
+                "multiqc/multiqc_plots/svg/trim_galore_filtered_reads_plot-cnt.svg",
+                "multiqc/multiqc_plots/svg/trim_galore_filtered_reads_plot-pct.svg",
+                "multiqc/multiqc_plots/svg/trim_galore_pair_validation_table.svg",
                 "multiqc/multiqc_report.html",
                 "pipeline_info",
                 "pipeline_info/nf_core_rnasplice_software_mqc_versions.yml",
@@ -1047,10 +1060,10 @@
                 "ERR204916_sorted.bam": "1f2abfcbb9697c56744ffb5fcfeb9f17"
             }
         ],
-        "timestamp": "2026-12-03T19:42:44.790103671",
+        "timestamp": "2026-12-06T21:29:39.644462",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "26.10.6"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     }
 }

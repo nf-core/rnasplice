@@ -366,7 +366,7 @@
                 },
                 "skip_trimgalore_fastqc": {
                     "type": "boolean",
-                    "description": "Skip TrimGalore! FastQC.",
+                    "description": "Skip the FastQC reports of the trimmed reads.",
                     "fa_icon": "fas fa-fast-forward"
                 },
                 "min_trimmed_reads": {

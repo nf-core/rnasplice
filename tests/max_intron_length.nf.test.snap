@@ -16,9 +16,6 @@
                     "python": "3.14.6",
                     "yaml": "6.0.3"
                 },
-                "FASTQC": {
-                    "fastqc": "0.13.0"
-                },
                 "GENEANNOTATION_TABLES": {
                     "python": "3.14.6"
                 },
@@ -82,7 +79,7 @@
                     "python": "3.14.6"
                 },
                 "TRIMGALORE": {
-                    "trimgalore": "2.3.0"
+                    "trimgalore": "2.7.0"
                 },
                 "Workflow": {
                     "nf-core/rnasplice": "v2.1.0dev"
@@ -91,10 +88,10 @@
             1524,
             "aspli.settings.tsv:md5,fc077b38061bf208520ce5c02069b4cd"
         ],
-        "timestamp": "2026-12-03T19:16:16.808210383",
+        "timestamp": "2026-12-06T22:41:00.560342",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "26.10.6"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
         }
     },
     "-profile test_aspli - max_intron_length - genome_bam": {

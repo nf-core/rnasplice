@@ -215,4 +215,50 @@ nextflow_function {
 
     }
 
+    // Trim Galore's --fastqc_raw stages <sample>_1_raw.fastq.gz next to its input, so a FASTQ of that name is rejected
+
+    test("FASTQ named as Trim Galore's raw FastQC alias fails") {
+
+        when {
+            function {
+                """
+                ['S1_1_raw.fastq.gz', 'S1_2_raw.fastq.gz'].each { name -> file('${outputDir}/' + name).text = '' }
+                def samplesheet = file('${outputDir}/samplesheet.csv')
+                samplesheet.text = 'sample,fastq_1,fastq_2,strandedness,condition\\nS1,${outputDir}/S1_1_raw.fastq.gz,${outputDir}/S1_2_raw.fastq.gz,unstranded,A\\n'
+                input[0] = samplesheet.toString()
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.failed },
+                { assert (function.stdout + function.stderr).any { line -> line.contains("sample S1: rename S1_1_raw.fastq.gz and S1_2_raw.fastq.gz") } }
+            )
+        }
+
+    }
+
+    test("FASTQ named as Trim Galore's raw FastQC alias passes when BAM files replace the trimming") {
+
+        when {
+            function {
+                """
+                ['S1_1_raw.fastq.gz', 'S1_2_raw.fastq.gz', 'S1.genome.bam', 'S1.transcriptome.bam'].each { name -> file('${outputDir}/' + name).text = '' }
+                def samplesheet = file('${outputDir}/samplesheet.csv')
+                samplesheet.text = 'sample,fastq_1,fastq_2,strandedness,condition,genome_bam,transcriptome_bam\\nS1,${outputDir}/S1_1_raw.fastq.gz,${outputDir}/S1_2_raw.fastq.gz,unstranded,A,${outputDir}/S1.genome.bam,${outputDir}/S1.transcriptome.bam\\n'
+                input[0] = samplesheet.toString()
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.samples.size() == 1 }
+            )
+        }
+
+    }
+
 }
