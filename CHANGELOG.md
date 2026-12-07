@@ -3,7 +3,28 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v2.1.0dev - [unreleased]
+## v2.1.0 - Fenix Reborn - [TBC]
+
+This release adds ASpli, LeafCutter differential splicing and strandedness inference, uses the contrastsheet `blocking` column in five of the analyses, takes the input type from the samplesheet columns, and adds a Splicing section to the MultiQC report.
+
+### Highlights
+
+- New ASpli analysis (`--aspli`) and LeafCutter differential splicing with `leafcutter-ds`, with settings for both
+- Samplesheet `strandedness` `auto`, inferred with Salmon and checked with RSeQC (`--strand_check`)
+- The contrastsheet `blocking` column is used by DEXSeq, edgeR, LeafCutter, IsoformSwitchAnalyzeR and rMATS, along with the `id`, `variable`, `reference` and `target` columns
+- The input type of each analysis comes from the samplesheet columns, so FASTQ, genome BAM, transcriptome BAM and Salmon inputs can share a samplesheet
+- A Splicing section, RSeQC junction saturation, a SUPPA2 PSI PCA and tool citations with versions in the MultiQC report
+- Local modules are replaced by nf-core ones, the nf-core-utils plugin replaces the vendored utils subworkflows, and the template is nf-core/tools 4.2.2
+
+### Breaking changes
+
+Detailed in the sections below:
+
+- The edgeR results tables, file names and R objects change with edgeR 4, and tximport writes SummarizedExperiment objects (#378)
+- IsoformSwitchAnalyzeR runs once per contrast, with its outputs in `isoformswitchanalyzer/{contrast}/` (#389)
+- rMATS uses the median read length of the genome BAM files when `--rmats_read_len` is not set, which changes its results (#361)
+- `--source` is ignored with a warning, and the samplesheet columns decide the input type (#375)
+- The completion email is skipped on Seqera Platform launches unless `--force_completion_email` is set (#376)
 
 ### Added
 
@@ -17,7 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - #371 - Publish gene and transcript annotation tables of the GTF (`annotation/`), and write `*.annotated` copies of the DEXSeq, stageR, edgeR and SUPPA results with the gene name and biotype added. Closes #365 (requested by @pinin4fjords, done by @piplus2)
 - #373 - Add `--max_intron_length` for organisms with short introns. It is passed to STAR as `--alignIntronMax` and `--alignMatesGapMax`, and is the intron limit of LeafCutter and ASpli unless `--leafcutter_max_intron_len` or the new `--aspli_max_intron_len` is set. With none of them set the limits are unchanged: STAR's own, 500 kb for LeafCutter and 50 kb for ASpli. Closes #169 (requested by @KTMD-plant, done by @piplus2)
 - #374 - Use the contrastsheet `blocking` column in DEXSeq DEU and DEXSeq DTU, as in nf-core/differentialabundance: the semicolon-separated samplesheet columns enter both DEXSeq models as interactions with exon. The other methods ignore it, with a warning, and the usage docs list which methods adjust for it. Adds the `test_blocking` profile. Part of #362 (by @pinin4fjords)
-- #375 - Take the input type of each analysis from the samplesheet columns, as in nf-core/rnaseq: `fastq_1`, `genome_bam`, `transcriptome_bam` and `salmon_results` are optional, and a BAM file or Salmon result given is used instead of making it from the FASTQ files. The `samplesheet_with_bams.csv` of nf-core/rnaseq is accepted with a `condition` column added. Closes #363 and #172 (by @pinin4fjords)
+- #375 - **Breaking change**: Take the input type of each analysis from the samplesheet columns, as in nf-core/rnaseq: `fastq_1`, `genome_bam`, `transcriptome_bam` and `salmon_results` are optional, and a BAM file or Salmon result given is used instead of making it from the FASTQ files. The `samplesheet_with_bams.csv` of nf-core/rnaseq is accepted with a `condition` column added. Closes #363 and #172 (by @pinin4fjords)
 - #380 - Add a Splicing section to the MultiQC report summarising each analysis per contrast (significant calls, effect sizes, design checks, genes the analyses agree on and p-value distributions), feed rMATS results to the new MultiQC rMATS module, and add SUPPA2 and LeafCutter sections. Closes #379 (by @pinin4fjords)
 - #380 - Add `--stager_alpha` and `--aspli_bin_fdr` for the stageR target OFDR and the ASpli bin FDR cutoff, both 0.05 as before, so that the MultiQC splicing summary counts significant features with the thresholds the tools ran with (by @pinin4fjords)
 - #380 - Run RSeQC junction_saturation.py on the genome BAM files and show its saturation curves in the MultiQC report. This adds one RSeQC run per BAM file, and so some runtime, which `--skip_junction_saturation` skips (by @pinin4fjords)
@@ -25,7 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - #384 - Publish a `{contrast}{_paired}.samples.tsv` table with each rMATS contrast, naming the sample, condition, role and BAM file behind each `SAMPLE_1` and `SAMPLE_2` position, and fix the swapped condition labels and mixed strandedness in the paired samplesheet example of the usage docs. Closes #366 (by @piplus2)
 - #387 - Use the contrastsheet `blocking` column in edgeR DEU: the blocking variables are added to the design matrix, `~ 0 + condition + batch`. A contrast with blocking variables is fitted on the samples of its two conditions, so with more than two conditions it is fitted on fewer samples than a contrast without them. Part of #362 (by @pinin4fjords)
 - #388 - Use the contrastsheet `blocking` column in LeafCutter differential splicing, as confounders in the groups file. Part of #362 (by @pinin4fjords)
-- #389 - Use the contrastsheet `blocking` column in IsoformSwitchAnalyzeR as covariates of its switch test. IsoformSwitchAnalyzeR now runs once per contrast, so that each contrast has its own covariates, and its outputs are in `isoformswitchanalyzer/{contrast}/` instead of `isoformswitchanalyzer/`; the `common_switch_consequences.pdf` is per contrast. With more than two conditions the results change even without `blocking`, as each run sees only the samples of its contrast, and the ORF, sequence and plot steps run once per contrast. Part of #362 (by @pinin4fjords)
+- #389 - **Breaking change**: Use the contrastsheet `blocking` column in IsoformSwitchAnalyzeR as covariates of its switch test. IsoformSwitchAnalyzeR now runs once per contrast, so that each contrast has its own covariates, and its outputs are in `isoformswitchanalyzer/{contrast}/` instead of `isoformswitchanalyzer/`; the `common_switch_consequences.pdf` is per contrast. With more than two conditions the results change even without `blocking`, as each run sees only the samples of its contrast, and the ORF, sequence and plot steps run once per contrast. Part of #362 (by @pinin4fjords)
 - #390 - Use the contrastsheet `blocking` column in rMATS for paired designs: a contrast whose blocking variable pairs each treatment sample with one control sample is tested with the paired model, with the samples matched by that variable. Other blocking variables are ignored. Part of #362 (by @pinin4fjords)
 - #398 - Add a PCA of SUPPA2 local event PSI, computed as in psichomics, to the SUPPA2 section of the MultiQC report, one tab per route, coloured by condition. Coordinates, variance and event loadings are published in `<route>/suppa/psi_pca/`; `--psi_pca_min_tpm` and `--psi_pca_missing_fraction` set the filters, and `--skip_psi_pca` turns it off. Closes #397 (by @piplus2)
 
@@ -38,12 +59,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - #353 - Clean up lint warnings and ignored lint tests, and fix the `PIPELINE_INITIALISATION` failure tests on the latest Nextflow (by @piplus2)
 - #371 - The `symbol` column of the ASpli tables holds the gene names of the gene annotation table, where it held the gene IDs, so it follows `--gtf_extra_attributes`. A gene with no name keeps its ID (requested by @pinin4fjords, done by @piplus2)
 - #372 - The gene annotation tables are built from the gffread transcript table tximport uses, which now runs with every run and gains `gene_biotype` and `gene_type` columns (requested by @pinin4fjords, done by @piplus2)
-- #376 - Replace the vendored `utils_nextflow_pipeline`, `utils_nfcore_pipeline` and `utils_nfschema_plugin` subworkflows with the `nf-core-utils@0.7.0` plugin, as in nf-core/rnaseq, and remove the unused `custom/dumpsoftwareversions` module. The completion email is skipped on Seqera Platform launches unless `--force_completion_email` is set (by @pinin4fjords)
-- #378 - Replace local modules with nf-core ones (tximport, edgeR exon usage, STAR alignment, GTF and FASTA preparation). edgeR 4 changes the edgeR results tables, file names and R objects, tximport writes SummarizedExperiment objects, and DRIMSeq (1.38.0) reads them. A GTF sharing no sequence with the genome FASTA stops the run. See the PR for the full list of output changes (by @pinin4fjords)
+- #376 - **Breaking change**: Replace the vendored `utils_nextflow_pipeline`, `utils_nfcore_pipeline` and `utils_nfschema_plugin` subworkflows with the `nf-core-utils@0.7.0` plugin, as in nf-core/rnaseq, and remove the unused `custom/dumpsoftwareversions` module. The completion email is skipped on Seqera Platform launches unless `--force_completion_email` is set (by @pinin4fjords)
+- #378 - **Breaking change**: Replace local modules with nf-core ones (tximport, edgeR exon usage, STAR alignment, GTF and FASTA preparation). edgeR 4 changes the edgeR results tables, file names and R objects, tximport writes SummarizedExperiment objects, and DRIMSeq (1.38.0) reads them. A GTF sharing no sequence with the genome FASTA stops the run. See the PR for the full list of output changes (by @pinin4fjords)
 - #386 - Redraw the metro map with nf-metro 3.2.0 from `assets/metro_map.mmd`, adding strandedness inference, the RSeQC strand check, Salmon quantification of the reads and an entry point for each samplesheet input type. The README shows an animated version, and `docs/dev/metro_map.md` describes how to regenerate it (by @pinin4fjords)
 - #387 - A `condition` with a comma or a quote in the samplesheet is rejected, and the contrastsheet `blocking` column must hold semicolon-separated column names without spaces (by @pinin4fjords)
 - #395 - Create the STAR index inputs of the `genomeparamsupgrade` tests in the tests and read the inputs of the `stager` test from nf-core/test-datasets, so that these tests do not store test data in the repository (by @pinin4fjords)
 - #402 - The full-size test profile also runs LeafCutter, ASpli and the RSeQC strand check, with `--leafcutter_ds_min_samples_per_intron 3` for its three samples per condition (by @pinin4fjords)
+- #405 - The pipeline nf-tests snapshot the versions file without its `Workflow` key, as nf-core/rnaseq does, so that bumping the pipeline version no longer changes the snapshots (by @pinin4fjords)
 
 ### Deprecated
 
@@ -53,7 +75,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - #360 - Skip the sashimi plot of a requested gene that is not in the GTF, with a warning, instead of failing the run. Gene IDs match with or without a version suffix. Closes #357 (by @pinin4fjords)
-- #361 - When `--rmats_read_len` is not set, rMATS uses the median read length from the samtools stats of the genome BAM files instead of a default of 40. This changes the rMATS results of the test profile, which has 75 bp reads. Closes #358 (by @pinin4fjords)
+- #361 - **Breaking change**: When `--rmats_read_len` is not set, rMATS uses the median read length from the samtools stats of the genome BAM files instead of a default of 40. This changes the rMATS results of the test profile, which has 75 bp reads. Closes #358 (by @pinin4fjords)
 - #367 - Pass the workflow summary and methods description to MultiQC once instead of twice (by @pinin4fjords)
 - #368 - Fail at startup when the contrastsheet repeats an `id` (or deprecated `contrast`). Rows with the same id were merged into one rMATS run, which failed with "given 2 times in input", or overwrote each other's DEXSeq results without an error (by @pinin4fjords)
 - #377 - Clear the Nextflow warnings of the test runs, make the outdir pre-commit hook executable, and find the BAM files the pipeline tests snapshot with `getAllFilesFromDir` (by @pinin4fjords)

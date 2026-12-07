@@ -68,9 +68,6 @@
                 },
                 "TRIMGALORE": {
                     "trimgalore": "2.3.0"
-                },
-                "Workflow": {
-                    "nf-core/rnasplice": "v2.1.0dev"
                 }
             },
             [
@@ -462,10 +459,10 @@
                 "ie2": "ff2117cda8354f3f04cd0a4be8c0dc7e"
             }
         ],
-        "timestamp": "2026-11-26T20:44:39.554042354",
+        "timestamp": "2026-12-07T13:53:43.615458424",
         "meta": {
             "nf-test": "0.9.4",
-            "nextflow": "26.10.6"
+            "nextflow": "26.04.0"
         }
     }
 }

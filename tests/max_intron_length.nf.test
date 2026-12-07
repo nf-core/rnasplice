@@ -53,8 +53,8 @@ nextflow_pipeline {
                 { assert path("${params.outdir}/star/leafcutter/lc_perind.counts.gz").linesGzip.size() > 1 },
                 { assert settings.contains('max_intron_size\t5000\n') },
                 { assert snapshot(
-                    // Remove Nextflow version to prevent cross-version testing failures
-                    removeNextflowVersion("$outputDir/pipeline_info/nf_core_rnasplice_software_mqc_versions.yml"),
+                    // Remove the Workflow key (Nextflow and pipeline versions) so that releases and Nextflow upgrades do not change the snapshot
+                    removeFromYamlMap("$outputDir/pipeline_info/nf_core_rnasplice_software_mqc_versions.yml", "Workflow"),
 
                     // The number of LeafCutter junctions within the limit
                     intron_lengths.size(),
@@ -126,8 +126,8 @@ nextflow_pipeline {
                 { assert cluster_scripts.every { script -> script =~ /-l 5000\b/ } },
                 { assert path("${params.outdir}/star/leafcutter/lc_perind.counts.gz").linesGzip.size() > 1 },
                 { assert snapshot(
-                    // Remove Nextflow version to prevent cross-version testing failures
-                    removeNextflowVersion("$outputDir/pipeline_info/nf_core_rnasplice_software_mqc_versions.yml"),
+                    // Remove the Workflow key (Nextflow and pipeline versions) so that releases and Nextflow upgrades do not change the snapshot
+                    removeFromYamlMap("$outputDir/pipeline_info/nf_core_rnasplice_software_mqc_versions.yml", "Workflow"),
 
                     // The number of LeafCutter junctions within the limit
                     intron_lengths.size()

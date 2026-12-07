@@ -126,6 +126,7 @@ We thank the following people for their contributions to the pipeline:
 - [Lorena Pantano](https://github.com/lpantano) and [Alex Bartlett](https://github.com/abartlett004), for the LeafCutter analysis
 - [Fabian Hausmann](https://github.com/fhausmann), for the sample name validation
 - [Felix Haidle](https://github.com/felixhaidle), for the `MISOPY_SETTINGS` module
+- [Jonathan Manning](https://github.com/pinin4fjords), for LeafCutter differential splicing, the use of the contrastsheet `blocking` column, the move to nf-core modules and the MultiQC Splicing section
 
 We also thank Harshil Patel ([@drpatelh](https://github.com/drpatelh)), Seqera Labs ([seqeralabs](https://github.com/seqeralabs)) and Jesse Angelis ([@jesseangelis](https://github.com/jesseangelis)) for their assistance in the development of this pipeline.
 
