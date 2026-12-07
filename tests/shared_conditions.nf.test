@@ -41,8 +41,8 @@ nextflow_pipeline {
 
             assertAll(
                 { assert workflow.success },
-                // Remove Nextflow version to prevent cross-version testing failures
-                { assert snapshot(removeNextflowVersion("$outputDir/pipeline_info/nf_core_rnasplice_software_mqc_versions.yml")).match() },
+                // Remove the Workflow key (Nextflow and pipeline versions) so that releases and Nextflow upgrades do not change the snapshot
+                { assert snapshot(removeFromYamlMap("$outputDir/pipeline_info/nf_core_rnasplice_software_mqc_versions.yml", "Workflow")).match() },
                 { assert tasks('SUPPA_DIFFSPLICE') == 4 },
                 { assert suppa_columns },
                 { assert suppa_columns.every { column -> summary['GBR-YRI'][column] == summary['GBR-YRI_copy'][column] } },

@@ -128,9 +128,6 @@
                 "TXIMETA_TXIMPORT": {
                     "bioconductor-tximeta": "1.20.1",
                     "bioconductor-tximport": "1.30.0"
-                },
-                "Workflow": {
-                    "nf-core/rnasplice": "v2.1.0dev"
                 }
             },
             [
@@ -454,10 +451,10 @@
                 "genes_chrX.ioi:md5,aa178a4526493cc55fbd9d6f59ed5c4f"
             ]
         ],
-        "timestamp": "2026-12-03T19:29:52.530475955",
+        "timestamp": "2026-12-07T14:19:19.815873118",
         "meta": {
             "nf-test": "0.9.4",
-            "nextflow": "26.10.6"
+            "nextflow": "26.04.0"
         }
     }
 }
