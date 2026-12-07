@@ -80,18 +80,15 @@
                 },
                 "TRIMGALORE": {
                     "trimgalore": "2.7.0"
-                },
-                "Workflow": {
-                    "nf-core/rnasplice": "v2.1.0dev"
                 }
             },
             1524,
             "aspli.settings.tsv:md5,fc077b38061bf208520ce5c02069b4cd"
         ],
-        "timestamp": "2026-12-06T22:41:00.560342",
+        "timestamp": "2026-12-07T14:06:36.127577843",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.10.7"
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.0"
         }
     },
     "-profile test_aspli - max_intron_length - genome_bam": {
@@ -153,17 +150,14 @@
                 },
                 "STRANDJUNCTIONS": {
                     "python": "3.14.6"
-                },
-                "Workflow": {
-                    "nf-core/rnasplice": "v2.1.0dev"
                 }
             },
             1484
         ],
-        "timestamp": "2026-12-03T19:17:07.647980213",
+        "timestamp": "2026-12-07T14:07:27.919010891",
         "meta": {
             "nf-test": "0.9.4",
-            "nextflow": "26.10.6"
+            "nextflow": "26.04.0"
         }
     }
 }

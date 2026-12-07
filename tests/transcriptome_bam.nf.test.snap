@@ -191,9 +191,6 @@
                 "TXIMETA_TXIMPORT": {
                     "bioconductor-tximeta": "1.20.1",
                     "bioconductor-tximport": "1.30.0"
-                },
-                "Workflow": {
-                    "nf-core/rnasplice": "v2.1.0dev"
                 }
             },
             [
@@ -1088,10 +1085,10 @@
                 "ERR204916_sorted.bam": "46024b92c7c6c2a2883ad998f41b46b9"
             }
         ],
-        "timestamp": "2026-12-02T19:37:11.960804255",
+        "timestamp": "2026-12-07T14:17:45.27691714",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.10.7"
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.0"
         }
     }
 }

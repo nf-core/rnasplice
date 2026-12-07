@@ -77,8 +77,8 @@ nextflow_pipeline {
                 { assert deltapsi_gbr.keySet() == deltapsi_yri.keySet() },
                 { assert deltapsi_gbr.every { intron, dpsi -> dpsi.signum() == -deltapsi_yri[intron].signum() && dpsi.signum() != 0 } },
                 { assert snapshot(
-                    // Remove Nextflow version to prevent cross-version testing failures
-                    removeNextflowVersion("$outputDir/pipeline_info/nf_core_rnasplice_software_mqc_versions.yml"),
+                    // Remove the Workflow key (Nextflow and pipeline versions) so that releases and Nextflow upgrades do not change the snapshot
+                    removeFromYamlMap("$outputDir/pipeline_info/nf_core_rnasplice_software_mqc_versions.yml", "Workflow"),
 
                     // Snapshot the clean directory structure
                     stable_path,
