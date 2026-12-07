@@ -1389,13 +1389,21 @@
                 "star_salmon/tximport/tximport.tx2gene.tsv",
                 "star_salmon/unmapped",
                 "trimgalore",
+                "trimgalore/ERR188383_1.fastq.gz_trimming_report.json",
                 "trimgalore/ERR188383_1.fastq.gz_trimming_report.txt",
+                "trimgalore/ERR188383_2.fastq.gz_trimming_report.json",
                 "trimgalore/ERR188383_2.fastq.gz_trimming_report.txt",
+                "trimgalore/ERR188428_1.fastq.gz_trimming_report.json",
                 "trimgalore/ERR188428_1.fastq.gz_trimming_report.txt",
+                "trimgalore/ERR188428_2.fastq.gz_trimming_report.json",
                 "trimgalore/ERR188428_2.fastq.gz_trimming_report.txt",
+                "trimgalore/ERR188454_1.fastq.gz_trimming_report.json",
                 "trimgalore/ERR188454_1.fastq.gz_trimming_report.txt",
+                "trimgalore/ERR188454_2.fastq.gz_trimming_report.json",
                 "trimgalore/ERR188454_2.fastq.gz_trimming_report.txt",
+                "trimgalore/ERR204916_1.fastq.gz_trimming_report.json",
                 "trimgalore/ERR204916_1.fastq.gz_trimming_report.txt",
+                "trimgalore/ERR204916_2.fastq.gz_trimming_report.json",
                 "trimgalore/ERR204916_2.fastq.gz_trimming_report.txt",
                 "trimgalore/fastqc",
                 "trimgalore/fastqc/ERR188383_1_val_1_fastqc.html",
@@ -1550,7 +1558,7 @@
                 "ERR204916_sorted.bam": "1f2abfcbb9697c56744ffb5fcfeb9f17"
             }
         ],
-        "timestamp": "2026-12-06T22:47:11.984782",
+        "timestamp": "2026-12-07T11:38:00.775546",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
