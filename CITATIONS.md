@@ -80,7 +80,7 @@
 
   > Trincado, J.L., Entizne, J.C., Hysenaj, G. et al. SUPPA2: fast, accurate, and uncertainty-aware differential splicing analysis across multiple conditions. Genome Biol 19, 40 (2018).
 
-- [Trim Galore!](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/)
+- [Trim Galore](https://github.com/FelixKrueger/TrimGalore)
 
 - [UCSC tools](https://pubmed.ncbi.nlm.nih.gov/20639541/)
 

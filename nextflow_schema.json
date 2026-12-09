@@ -349,9 +349,9 @@
                 },
                 "trim_nextseq": {
                     "type": "integer",
-                    "help_text": "This enables the option Cutadapt `--nextseq-trim=3'CUTOFF` option via Trim Galore, which will set a quality cutoff (that is normally given with -q instead), but qualities of G bases are ignored. This trimming is in common for the NextSeq- and NovaSeq-platforms, where basecalls without any signal are called as high-quality G bases.",
+                    "help_text": "Trim Galore applies this cutoff in place of the default `-q 20`. Because every G base counts as just below the cutoff, it also removes the poly-G tails that 2-colour instruments such as NextSeq and NovaSeq produce where there is no signal.",
                     "fa_icon": "fas fa-cut",
-                    "description": "Instructs Trim Galore to apply the --nextseq=X option, to trim based on quality after removing poly-G tails.",
+                    "description": "Instructs Trim Galore to apply --nextseq X, a quality cutoff that counts G bases as low quality.",
                     "minimum": 0
                 },
                 "save_trimmed": {
@@ -366,7 +366,7 @@
                 },
                 "skip_trimgalore_fastqc": {
                     "type": "boolean",
-                    "description": "Skip TrimGalore! FastQC.",
+                    "description": "Skip Trim Galore's FastQC.",
                     "fa_icon": "fas fa-fast-forward"
                 },
                 "min_trimmed_reads": {
