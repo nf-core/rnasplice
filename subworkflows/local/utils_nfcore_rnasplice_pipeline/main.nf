@@ -381,7 +381,7 @@ def parseSamplesheet(input) {
             return [ meta: sample_meta, fastqs: fastqs, genome_bam: row.genome_bam ?: null, transcriptome_bam: row.transcriptome_bam ?: null, salmon_results: row.salmon_results ?: null ]
         }
         .groupBy { run -> run.meta.id }
-        .collect { _id, runs -> validateInputSamplesheet(runs, input_routes.fastq) }
+        .collect { _id, runs -> validateInputSamplesheet(runs) }
 
     return [ samples: samples, input_routes: input_routes ]
 }
@@ -450,7 +450,7 @@ def validateInputRoutes(input_routes) {
 //
 // Validate channels from input samplesheet
 //
-def validateInputSamplesheet(runs, trims_fastq) {
+def validateInputSamplesheet(runs) {
     def metas = runs.collect { run -> run.meta }
     def fastqs = runs.collect { run -> run.fastqs }
     def sample = metas[0].id
@@ -465,15 +465,6 @@ def validateInputSamplesheet(runs, trims_fastq) {
     def endedness_ok = metas.collect { meta -> meta.single_end }.unique().size == 1
     if (!endedness_ok) {
         error("Please check input samplesheet -> Multiple runs of a sample must be of the same datatype i.e. single-end or paired-end: ${sample}")
-    }
-
-    // Trim Galore's --fastqc_raw stages each input as <sample>[_1|_2]_raw.fastq.gz and refuses to overwrite it
-    if (trims_fastq && !params.skip_trimming && !params.skip_fastqc && fastqs.size() == 1 && fastqs[0]) {
-        def aliases = metas[0].single_end ? ["${sample}_raw.fastq.gz".toString()] : ["${sample}_1_raw.fastq.gz".toString(), "${sample}_2_raw.fastq.gz".toString()]
-        def clashing = fastqs[0].collect { fastq -> file(fastq).name }.findAll { name -> name in aliases }
-        if (clashing) {
-            error("Please check input samplesheet -> sample ${sample}: rename ${clashing.join(' and ')}, the name Trim Galore uses for its raw FastQC report, or trimming fails.")
-        }
     }
 
     if (metas.collect { meta -> meta.condition }.unique().size() > 1) {

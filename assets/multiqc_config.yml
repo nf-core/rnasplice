@@ -54,10 +54,6 @@ extra_fn_clean_exts:
     pattern: "_val_[12](?=\\.|$)"
   - type: regex
     pattern: "_trimmed$"
-  # Trim Galore's raw FastQC reports are `<sample>_1_raw` (paired-end) or `<sample>_raw` (single-end)
-  - type: regex
-    pattern: "_raw(?=(\\.f(ast)?q(\\.gz)?)?$)"
-    module: fastqc_raw
 
 # Order of modules
 top_modules:

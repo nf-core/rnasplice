@@ -16,6 +16,9 @@
                     "python": "3.14.6",
                     "yaml": "6.0.3"
                 },
+                "FASTQC": {
+                    "fastqc": "0.13.0"
+                },
                 "GENEANNOTATION_TABLES": {
                     "python": "3.14.6"
                 },

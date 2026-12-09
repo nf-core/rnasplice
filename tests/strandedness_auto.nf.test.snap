@@ -34,6 +34,9 @@
                     "bioconductor-limma": "3.68.5",
                     "r-base": "4.5.3"
                 },
+                "FASTQC": {
+                    "fastqc": "0.13.0"
+                },
                 "FQ_SUBSAMPLE": {
                     "fq": "0.12.0"
                 },
