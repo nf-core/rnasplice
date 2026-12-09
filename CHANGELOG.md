@@ -65,6 +65,7 @@ Detailed in the sections below:
 - #387 - A `condition` with a comma or a quote in the samplesheet is rejected, and the contrastsheet `blocking` column must hold semicolon-separated column names without spaces (by @pinin4fjords)
 - #395 - Create the STAR index inputs of the `genomeparamsupgrade` tests in the tests and read the inputs of the `stager` test from nf-core/test-datasets, so that these tests do not store test data in the repository (by @pinin4fjords)
 - #402 - The full-size test profile also runs LeafCutter, ASpli and the RSeQC strand check, with `--leafcutter_ds_min_samples_per_intron 3` for its three samples per condition (by @pinin4fjords)
+- #404 - Update Trim Galore! to 2.7.0 and pass its JSON report to MultiQC to restore the trimming section (by @FelixKrueger)
 - #405 - The pipeline nf-tests snapshot the versions file without its `Workflow` key, as nf-core/rnaseq does, so that bumping the pipeline version no longer changes the snapshots (by @pinin4fjords)
 
 ### Deprecated
