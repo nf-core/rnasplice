@@ -65,7 +65,7 @@ Detailed in the sections below:
 - #387 - A `condition` with a comma or a quote in the samplesheet is rejected, and the contrastsheet `blocking` column must hold semicolon-separated column names without spaces (by @pinin4fjords)
 - #395 - Create the STAR index inputs of the `genomeparamsupgrade` tests in the tests and read the inputs of the `stager` test from nf-core/test-datasets, so that these tests do not store test data in the repository (by @pinin4fjords)
 - #402 - The full-size test profile also runs LeafCutter, ASpli and the RSeQC strand check, with `--leafcutter_ds_min_samples_per_intron 3` for its three samples per condition (by @pinin4fjords)
-- #404 - Update Trim Galore! to 2.7.0 and pass its JSON report to MultiQC to restore the trimming section (by @FelixKrueger)
+- #404 - Update Trim Galore to 2.7.0, whose nf-core module requests the `process_medium` 36 GB of memory instead of 1 GB, and pass its JSON report to MultiQC to restore the trimming section (by @FelixKrueger)
 - #405 - The pipeline nf-tests snapshot the versions file without its `Workflow` key, as nf-core/rnaseq does, so that bumping the pipeline version no longer changes the snapshots (by @pinin4fjords)
 
 ### Deprecated
@@ -86,6 +86,7 @@ Detailed in the sections below:
 - #402 - Declare `--aspli`, `--aspli_read_len`, `--aspli_bin_fdr`, `--stager_alpha`, `--skip_junction_saturation`, `--skip_psi_pca`, `--psi_pca_min_tpm`, `--psi_pca_missing_fraction`, `--genome` and `--monochrome_logs` in the `main.nf` params block, so that a value given on the command line has its type: `--aspli false` ran ASpli (by @pinin4fjords)
 - #402 - Load the nf-core-utils plugin in the AWS full-size test, and run the pipeline nf-tests when the `test_aspli`, `test_genome_bam`, `test_rnaseq_bams`, `test_salmon_results` or `test_transcriptome_bam` profile changes (by @pinin4fjords)
 - #403 - Fix the MultiQC splicing summary. MultiQC sample-name cleaning no longer shortens or merges contrast, gene and sample names, and genes sharing a name are told apart by ID. Shared Genes stays a table above 500 rows, and the p-value plots show values above 30%. The rMATS and SUPPA2 notes follow `--rmats_splice_diff_cutoff`, `--diffsplice_gene_correction` and `--diffsplice_method`. The edgeR design check counts the replicates of the whole run unless the contrast has blocking. General Statistics no longer merges sample `S1_1` into paired-end sample `S1` (by @pinin4fjords)
+- #408 - Update the Trim Galore docs and parameter help for 2.x (by @FelixKrueger)
 
 ## v2.0.1 - Fenix Reborn - [2026-11-27]
 
