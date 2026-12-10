@@ -1,0 +1,401 @@
+{
+    "splicing results": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "splicing_summary"
+                        },
+                        [
+                            "differential_splicing_mqc.json:md5,8dd5d8f2c0341df27a7e413a1dbc3651",
+                            "leafcutter_cluster_test_outcomes_mqc.json:md5,2f03529e0d52318076c54d5aac0c774d",
+                            "splicing_design_check_mqc.json:md5,ce29c9c7d4116484d745de4950a97a5a",
+                            "splicing_method_agreement_mqc.json:md5,f840bc97f9f7b12c16e47e66a54bb326",
+                            "splicing_pvalue_histograms_mqc.json:md5,a08b911490b6eb8550ab6c16ca0efc73",
+                            "splicing_sample_metrics_mqc.json:md5,66a6f0c04dfac56672a121f22ce1ed89",
+                            "splicing_verdict_mqc.json:md5,a496b5d9ab41beb27ae43453cc0ceb87",
+                            "suppa_significant_events_mqc.json:md5,7a12d7b857c7f12b81f43f1bf82c52e2"
+                        ]
+                    ]
+                ],
+                "1": [
+                    "versions.yml:md5,d501bbbcae57b225d614f462f6da9784"
+                ],
+                "sections": [
+                    [
+                        {
+                            "id": "splicing_summary"
+                        },
+                        [
+                            "differential_splicing_mqc.json:md5,8dd5d8f2c0341df27a7e413a1dbc3651",
+                            "leafcutter_cluster_test_outcomes_mqc.json:md5,2f03529e0d52318076c54d5aac0c774d",
+                            "splicing_design_check_mqc.json:md5,ce29c9c7d4116484d745de4950a97a5a",
+                            "splicing_method_agreement_mqc.json:md5,f840bc97f9f7b12c16e47e66a54bb326",
+                            "splicing_pvalue_histograms_mqc.json:md5,a08b911490b6eb8550ab6c16ca0efc73",
+                            "splicing_sample_metrics_mqc.json:md5,66a6f0c04dfac56672a121f22ce1ed89",
+                            "splicing_verdict_mqc.json:md5,a496b5d9ab41beb27ae43453cc0ceb87",
+                            "suppa_significant_events_mqc.json:md5,7a12d7b857c7f12b81f43f1bf82c52e2"
+                        ]
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,d501bbbcae57b225d614f462f6da9784"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T18:50:48.560953057",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.10.6"
+        }
+    },
+    "p-value distribution and PSI concordance": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "splicing_summary"
+                        },
+                        [
+                            "differential_splicing_mqc.json:md5,4bb7dbb3bf3f71f5ce1885b2a49f3242",
+                            "splicing_pvalue_histograms_mqc.json:md5,f8d7a2fffface0eedbb2d1f50abd332e",
+                            "splicing_sample_metrics_mqc.json:md5,19d7f8451ecca91d89716b6a517f504f",
+                            "suppa_psi_concordance_mqc.json:md5,effaa256db3166ae0f5364604d21591f"
+                        ]
+                    ]
+                ],
+                "1": [
+                    "versions.yml:md5,d501bbbcae57b225d614f462f6da9784"
+                ],
+                "sections": [
+                    [
+                        {
+                            "id": "splicing_summary"
+                        },
+                        [
+                            "differential_splicing_mqc.json:md5,4bb7dbb3bf3f71f5ce1885b2a49f3242",
+                            "splicing_pvalue_histograms_mqc.json:md5,f8d7a2fffface0eedbb2d1f50abd332e",
+                            "splicing_sample_metrics_mqc.json:md5,19d7f8451ecca91d89716b6a517f504f",
+                            "suppa_psi_concordance_mqc.json:md5,effaa256db3166ae0f5364604d21591f"
+                        ]
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,d501bbbcae57b225d614f462f6da9784"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T18:51:03.200558082",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.10.6"
+        }
+    },
+    "contrasts sharing their conditions": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "splicing_summary"
+                        },
+                        [
+                            "differential_splicing_mqc.json:md5,26dc1cdaff50de213298dde5b41d9719",
+                            "leafcutter_cluster_test_outcomes_mqc.json:md5,ceea40efc1f635465f7b75774fb2a8d2",
+                            "splicing_method_agreement_mqc.json:md5,fcf353a394e0391eca78ac8a7ec970df",
+                            "splicing_pvalue_histograms_mqc.json:md5,145095b9508e4fa13c1375c391387269"
+                        ]
+                    ]
+                ],
+                "1": [
+                    "versions.yml:md5,d501bbbcae57b225d614f462f6da9784"
+                ],
+                "sections": [
+                    [
+                        {
+                            "id": "splicing_summary"
+                        },
+                        [
+                            "differential_splicing_mqc.json:md5,26dc1cdaff50de213298dde5b41d9719",
+                            "leafcutter_cluster_test_outcomes_mqc.json:md5,ceea40efc1f635465f7b75774fb2a8d2",
+                            "splicing_method_agreement_mqc.json:md5,fcf353a394e0391eca78ac8a7ec970df",
+                            "splicing_pvalue_histograms_mqc.json:md5,145095b9508e4fa13c1375c391387269"
+                        ]
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,d501bbbcae57b225d614f462f6da9784"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T18:51:25.119288258",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.10.6"
+        }
+    },
+    "leafcutter contrast below the samples per condition the pipeline needs": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "splicing_summary"
+                        },
+                        [
+                            "differential_splicing_mqc.json:md5,65e392b5d2977db8c32a8192f4d220a4",
+                            "leafcutter_cluster_test_outcomes_mqc.json:md5,2f03529e0d52318076c54d5aac0c774d",
+                            "splicing_design_check_mqc.json:md5,38cc89e4119636f2957a93f1ad5ae44a",
+                            "splicing_pvalue_histograms_mqc.json:md5,145095b9508e4fa13c1375c391387269",
+                            "splicing_sample_metrics_mqc.json:md5,0f8e0fa0f43028c82b75e83b1c5639c6",
+                            "splicing_verdict_mqc.json:md5,052ebefc53de52121f8c5c64b5e298d4"
+                        ]
+                    ]
+                ],
+                "1": [
+                    "versions.yml:md5,d501bbbcae57b225d614f462f6da9784"
+                ],
+                "sections": [
+                    [
+                        {
+                            "id": "splicing_summary"
+                        },
+                        [
+                            "differential_splicing_mqc.json:md5,65e392b5d2977db8c32a8192f4d220a4",
+                            "leafcutter_cluster_test_outcomes_mqc.json:md5,2f03529e0d52318076c54d5aac0c774d",
+                            "splicing_design_check_mqc.json:md5,38cc89e4119636f2957a93f1ad5ae44a",
+                            "splicing_pvalue_histograms_mqc.json:md5,145095b9508e4fa13c1375c391387269",
+                            "splicing_sample_metrics_mqc.json:md5,0f8e0fa0f43028c82b75e83b1c5639c6",
+                            "splicing_verdict_mqc.json:md5,052ebefc53de52121f8c5c64b5e298d4"
+                        ]
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,d501bbbcae57b225d614f462f6da9784"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T18:50:55.932867845",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.10.6"
+        }
+    },
+    "contrast condition missing from the samplesheet": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "splicing_summary"
+                        },
+                        [
+                            "differential_splicing_mqc.json:md5,1284928badf9626ccea95161903c73d6",
+                            "splicing_pvalue_histograms_mqc.json:md5,bbea2240ddeaa758827edf6b9c283d2e",
+                            "splicing_verdict_mqc.json:md5,31fe5e3b87d2b64c5e9a0f5e40cb551d",
+                            "suppa_significant_events_mqc.json:md5,7a12d7b857c7f12b81f43f1bf82c52e2"
+                        ]
+                    ]
+                ],
+                "1": [
+                    "versions.yml:md5,d501bbbcae57b225d614f462f6da9784"
+                ],
+                "sections": [
+                    [
+                        {
+                            "id": "splicing_summary"
+                        },
+                        [
+                            "differential_splicing_mqc.json:md5,1284928badf9626ccea95161903c73d6",
+                            "splicing_pvalue_histograms_mqc.json:md5,bbea2240ddeaa758827edf6b9c283d2e",
+                            "splicing_verdict_mqc.json:md5,31fe5e3b87d2b64c5e9a0f5e40cb551d",
+                            "suppa_significant_events_mqc.json:md5,7a12d7b857c7f12b81f43f1bf82c52e2"
+                        ]
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,d501bbbcae57b225d614f462f6da9784"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T18:51:32.448696263",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.10.6"
+        }
+    },
+    "contrast and gene names, blocking and analysis settings": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "splicing_summary"
+                        },
+                        [
+                            "differential_splicing_mqc.json:md5,63693a9b18af7ed7b0d91c8d634360e7",
+                            "leafcutter_cluster_test_outcomes_mqc.json:md5,d0ca0d38b80c0b550785e64b712458f7",
+                            "splicing_design_check_mqc.json:md5,cb42f37b9c470d33bc760755233cf779",
+                            "splicing_method_agreement_mqc.json:md5,e3d4b8969df8c3226ee0664b6404d3e2",
+                            "splicing_pvalue_histograms_mqc.json:md5,1c263a06c990f529079b6c4074772a89",
+                            "splicing_verdict_mqc.json:md5,f9cff136edd06c3e0c396c95f126ab0b",
+                            "suppa_significant_events_mqc.json:md5,547bc953ef01406d01f4303ad7849926"
+                        ]
+                    ]
+                ],
+                "1": [
+                    "versions.yml:md5,d501bbbcae57b225d614f462f6da9784"
+                ],
+                "sections": [
+                    [
+                        {
+                            "id": "splicing_summary"
+                        },
+                        [
+                            "differential_splicing_mqc.json:md5,63693a9b18af7ed7b0d91c8d634360e7",
+                            "leafcutter_cluster_test_outcomes_mqc.json:md5,d0ca0d38b80c0b550785e64b712458f7",
+                            "splicing_design_check_mqc.json:md5,cb42f37b9c470d33bc760755233cf779",
+                            "splicing_method_agreement_mqc.json:md5,e3d4b8969df8c3226ee0664b6404d3e2",
+                            "splicing_pvalue_histograms_mqc.json:md5,1c263a06c990f529079b6c4074772a89",
+                            "splicing_verdict_mqc.json:md5,f9cff136edd06c3e0c396c95f126ab0b",
+                            "suppa_significant_events_mqc.json:md5,547bc953ef01406d01f4303ad7849926"
+                        ]
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,d501bbbcae57b225d614f462f6da9784"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T18:51:39.772646643",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.10.6"
+        }
+    },
+    "splicing results - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "splicing_summary"
+                        },
+                        [
+                            "differential_splicing_mqc.json:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "splicing_sample_metrics_mqc.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ]
+                    ]
+                ],
+                "1": [
+                    "versions.yml:md5,1d04eddd65a1fb2782f319e9f077d033"
+                ],
+                "sections": [
+                    [
+                        {
+                            "id": "splicing_summary"
+                        },
+                        [
+                            "differential_splicing_mqc.json:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "splicing_sample_metrics_mqc.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ]
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,1d04eddd65a1fb2782f319e9f077d033"
+                ]
+            }
+        ],
+        "timestamp": "2026-11-25T20:37:30.783327995",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.10.6"
+        }
+    },
+    "IsoformSwitchAnalyzeR table of a contrast without switches": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "splicing_summary"
+                        },
+                        [
+                            "splicing_design_check_mqc.json:md5,5fde15f91b75594422255a810aa8ba4a",
+                            "splicing_verdict_mqc.json:md5,6cca2c84efe99f63f749e8779d634932"
+                        ]
+                    ]
+                ],
+                "1": [
+                    "versions.yml:md5,d501bbbcae57b225d614f462f6da9784"
+                ],
+                "sections": [
+                    [
+                        {
+                            "id": "splicing_summary"
+                        },
+                        [
+                            "splicing_design_check_mqc.json:md5,5fde15f91b75594422255a810aa8ba4a",
+                            "splicing_verdict_mqc.json:md5,6cca2c84efe99f63f749e8779d634932"
+                        ]
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,d501bbbcae57b225d614f462f6da9784"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T20:15:31.476125277",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.10.6"
+        }
+    },
+    "malformed table": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "splicing_summary"
+                        },
+                        [
+                            "differential_splicing_mqc.json:md5,c00f5a22c8673c1e32fb2de067568911",
+                            "splicing_design_check_mqc.json:md5,c5ae06f31c91e49099d5db7df9c4626e",
+                            "splicing_pvalue_histograms_mqc.json:md5,bbea2240ddeaa758827edf6b9c283d2e",
+                            "splicing_verdict_mqc.json:md5,1fe481b010205607dcac07581d15d775",
+                            "suppa_significant_events_mqc.json:md5,7a12d7b857c7f12b81f43f1bf82c52e2"
+                        ]
+                    ]
+                ],
+                "1": [
+                    "versions.yml:md5,d501bbbcae57b225d614f462f6da9784"
+                ],
+                "sections": [
+                    [
+                        {
+                            "id": "splicing_summary"
+                        },
+                        [
+                            "differential_splicing_mqc.json:md5,c00f5a22c8673c1e32fb2de067568911",
+                            "splicing_design_check_mqc.json:md5,c5ae06f31c91e49099d5db7df9c4626e",
+                            "splicing_pvalue_histograms_mqc.json:md5,bbea2240ddeaa758827edf6b9c283d2e",
+                            "splicing_verdict_mqc.json:md5,1fe481b010205607dcac07581d15d775",
+                            "suppa_significant_events_mqc.json:md5,7a12d7b857c7f12b81f43f1bf82c52e2"
+                        ]
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,d501bbbcae57b225d614f462f6da9784"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-03T18:51:17.797728452",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.10.6"
+        }
+    }
+}

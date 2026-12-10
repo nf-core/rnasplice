@@ -23,7 +23,59 @@ transcript_sequences <- '$transcript_sequences'
 
 samplesheet <- '$samplesheet'
 
-contrastsheet <- '$contrastsheet'
+reference <- '$reference'
+
+target <- '$target'
+
+blocking <- '${meta.blocking ?: ''}'
+
+# Set defaults and parse the options provided via `task.ext.args`
+
+#' Parse out options from a string without recourse to optparse
+#'
+#' @param x Long-form argument list like --opt1 val1 --opt2 val2
+#'
+#' @return named list of options and values similar to optparse
+
+parse_args <- function(x) {
+
+    args_list <- unlist(strsplit(x, ' ?--')[[1]])[-1]
+
+    args_vals <- lapply(args_list, function(x) scan(text = x, what = 'character', quiet = TRUE))
+
+    # Ensure the option vectors are length 2 (key/ value) to catch empty ones
+
+    args_vals <- lapply(args_vals, function(z) { length(z) <- 2; z })
+
+    parsed_args <- structure(
+        lapply(args_vals, function(x) x[2]),
+        names = lapply(args_vals, function(x) x[1])
+    )
+
+    parsed_args[!is.na(parsed_args)]
+
+}
+
+# ignore_tx_version matches transcript IDs without everything after their first period,
+# which is how IsoformSwitchAnalyzeR removes a version
+
+opt <- list(ignore_tx_version = FALSE)
+
+args_opt <- parse_args('$task.ext.args')
+
+for (ao in names(args_opt)) {
+
+    if (!ao %in% names(opt)) {
+
+        stop(paste("Invalid option:", ao))
+
+    }
+
+    opt[[ao]] <- as(args_opt[[ao]], class(opt[[ao]]))
+
+}
+
+ignore_tx_version <- opt[['ignore_tx_version']]
 
 alpha <- as.numeric('$alpha') # Must be >= 0 and <= 1
 
@@ -89,7 +141,14 @@ isoformSwitchAnalysisPart1 <- function(
         }
 
         if (nrow(switchAnalyzeRlist\$isoformSwitchAnalysis) == 0) {
-            stop('No isoform switches were identified with the current cutoffs.')
+            stop(structure(
+                class = c('noSwitches', 'error', 'condition'),
+                list(
+                    message = 'No isoform switches were identified with the current cutoffs.',
+                    call = NULL,
+                    switchList = switchAnalyzeRlist
+                )
+            ))
         }
     }
 
@@ -257,42 +316,109 @@ isoformSwitchAnalysisCombined <- function(
 dir.create(pathToOutput, showWarnings = FALSE)
 
 
-# Load Salmon output
+# Build the design data frame of the samples of the two conditions. The design file holds
+# the sample and the condition and then any blocking variables, which IsoformSwitchAnalyzeR
+# takes as covariates
+
+design <- read.csv(samplesheet, check.names = FALSE, colClasses = "character", na.strings = character(0))
+
+blocking_columns <- if (nchar(blocking) > 0) strsplit(blocking, ";")[[1]] else character(0)
+
+missing_columns <- setdiff(blocking_columns, colnames(design))
+
+if (length(missing_columns) > 0) {
+
+    stop(paste0("Blocking columns missing from the samplesheet: ", paste(missing_columns, collapse = ", ")))
+
+}
+
+design <- design[, c("sample", "condition", blocking_columns), drop = FALSE]
+
+design <- design[design[["condition"]] %in% c(reference, target), , drop = FALSE]
+
+for (condition in c(reference, target)) {
+
+    if (!any(design[["condition"]] == condition)) {
+
+        stop(paste0("Condition '", condition, "' has no sample in the samplesheet"))
+
+    }
+
+}
+
+colnames(design)[1] <- "sampleID"
+
+# The switch test builds a formula from the covariate names, so they must be syntactic
+
+colnames(design) <- make.names(colnames(design), unique = TRUE)
+
+# The switch test needs a full rank design. A blocking column that adds nothing beyond the
+# condition and the blocking columns before it (a donor nested in a batch, a batch that
+# coincides with the condition) is dropped. The condition is never dropped
+
+model_matrix <- model.matrix(~ condition, data = data.frame(condition = factor(design[["condition"]])))
+
+redundant <- character(0)
+
+for (column in colnames(design)[-(1:2)]) {
+
+    levels_in_column <- unique(design[[column]])
+
+    candidate <- if (length(levels_in_column) > 1) {
+        cbind(model_matrix, model.matrix(~ value, data = data.frame(value = factor(design[[column]])))[, -1, drop = FALSE])
+    } else {
+        NULL
+    }
+
+    if (is.null(candidate) || qr(candidate)\$rank < ncol(candidate)) {
+        redundant <- c(redundant, column)
+    } else {
+        model_matrix <- candidate
+    }
+
+}
+
+if (length(redundant) > 0) {
+
+    warning(paste0(
+        "Dropping blocking columns that are linearly dependent on the condition and the earlier blocking columns: ",
+        paste(redundant, collapse = ", ")
+    ))
+
+    design <- design[, !(colnames(design) %in% redundant), drop = FALSE]
+
+}
+
+# The design, as the switch test receives it
+
+print(design, row.names = FALSE)
+
+
+# Load the Salmon output of the samples of the contrast only, so that the abundances are
+# normalised across the tested samples
+
+quant_files <- setNames(file.path(salmon_output, design[["sampleID"]], "quant.sf"), design[["sampleID"]])
+
+missing_samples <- names(quant_files)[!file.exists(quant_files)]
+
+if (length(missing_samples) > 0) {
+
+    stop(paste0("Samples with no Salmon quantification: ", paste(missing_samples, collapse = ", ")))
+
+}
 
 salmonQuant <- importIsoformExpression(
-    parentDir = salmon_output,
+    sampleVector = quant_files,
+    ignoreAfterPeriod = ignore_tx_version,
     showProgress = FALSE,
     quiet = TRUE
 )
 
 
-# Build desing data frame
+# IsoformSwitchAnalyzeR reports condition_2 minus condition_1, so the reference goes
+# first to give target minus reference
 
-design <- read.csv(samplesheet, check.names = FALSE)
-
-design <- design[, c("sample", "condition"), drop = FALSE]
-
-colnames(design) <- c("sampleID", "condition")
-
-
-# Build contrasts data frame
-
-if (file.exists(contrastsheet)) {
-
-    contrasts <- read.csv(contrastsheet, check.names = FALSE)
-
-    # IsoformSwitchAnalyzeR reports condition_2 minus condition_1, so the control goes
-    # first to give treatment minus control
-
-    contrasts <- contrasts[, c("control", "treatment"), drop = FALSE]
-
-    colnames(contrasts) <- c("condition_1", "condition_2")
-
-} else {
-
-    contrasts <- NULL
-
-}
+contrasts <- data.frame(condition_1 = reference, condition_2 = target)
 
 
 # Build swtich list
@@ -304,10 +430,23 @@ SwitchList <- importRdata(
     isoformExonAnnoation = gtf,
     isoformNtFasta       = transcript_sequences,
     comparisonsToMake    = contrasts,
+    ignoreAfterPeriod    = ignore_tx_version,
     showProgress = FALSE,
     quiet = TRUE
 )
 
+
+write_results <- function(switch_list) {
+
+    write.csv(extractSwitchSummary(
+        switch_list,
+        filterForConsequences = FALSE
+        ),
+        "isoformswitchanalyzer_summary.csv"
+    )
+
+    write.csv(switch_list\$isoformFeatures, "isoformswitchanalyzer_isoformfeatures.csv")
+}
 
 tryCatch({
 
@@ -321,19 +460,15 @@ tryCatch({
         dIFcutoff = dIFcutoff
     )
 
+    write_results(SwitchList)
 
-    # Save summary
+}, noSwitches = function(e) {
 
-    write.csv(extractSwitchSummary(
-        SwitchList,
-        filterForConsequences = FALSE
-        ),
-        "isoformswitchanalyzer_summary.csv"
-    )
+    # The test ran and found nothing: report the tested isoforms with no switches
 
-    # Save isoformFeatures as csv
+    SwitchList <<- e\$switchList
 
-    write.csv(SwitchList\$isoformFeatures, "isoformswitchanalyzer_isoformfeatures.csv")
+    write_results(SwitchList)
 
 }, error = function(e) {
 

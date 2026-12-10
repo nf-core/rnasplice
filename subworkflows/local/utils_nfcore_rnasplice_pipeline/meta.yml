@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: "pipeline_initialisation"
+description: |
+  Pipeline-specific utilities for nf-core/rnasplice. PIPELINE_INITIALISATION validates the
+  parameters and reads the contrasts sheet. PIPELINE_COMPLETION sends the completion email
+  and summary. The file also holds helper functions used across the pipeline, such as
+  parseSamplesheet, which reads the samplesheet, and the strandedness inference helpers
+keywords:
+  - utility
+  - pipeline
+  - initialise
+  - completion
+input:
+  - version:
+      type: boolean
+      description: |
+        PIPELINE_INITIALISATION: display the version and exit
+  - validate_params:
+      type: boolean
+      description: |
+        PIPELINE_INITIALISATION: validate the parameters against the schema at runtime
+  - monochrome_logs:
+      type: boolean
+      description: |
+        Do not use coloured log outputs
+  - nextflow_cli_args:
+      type: list
+      description: |
+        PIPELINE_INITIALISATION: positional Nextflow CLI arguments
+  - outdir:
+      type: directory
+      description: |
+        The output directory where the results are saved
+  - input:
+      type: file
+      description: |
+        PIPELINE_INITIALISATION: path to the samplesheet, whose header is checked for the
+        blocking columns of the contrasts sheet
+      pattern: "*.{csv,tsv}"
+  - contrasts:
+      type: file
+      description: |
+        PIPELINE_INITIALISATION: path to the contrasts sheet
+      pattern: "*.{csv,tsv}"
+  - help:
+      type: boolean
+      description: |
+        PIPELINE_INITIALISATION: display the help message and exit
+  - help_full:
+      type: boolean
+      description: |
+        PIPELINE_INITIALISATION: show the full help message
+  - show_hidden:
+      type: boolean
+      description: |
+        PIPELINE_INITIALISATION: show hidden parameters in the help message
+  - email:
+      type: string
+      description: |
+        PIPELINE_COMPLETION: email address to send the completion summary to
+  - email_on_fail:
+      type: string
+      description: |
+        PIPELINE_COMPLETION: email address to send the summary to when the pipeline fails
+  - plaintext_email:
+      type: boolean
+      description: |
+        PIPELINE_COMPLETION: send a plain-text email instead of HTML
+  - multiqc_report:
+      type: file
+      description: |
+        PIPELINE_COMPLETION: the MultiQC report, attached to the completion email
+      pattern: "*.html"
+output:
+  - contrastsheet:
+      type: list
+      description: |
+        PIPELINE_INITIALISATION: channel with the contrasts, normalised to the contrast,
+        treatment and control columns, plus blocking when it is set
+        Structure: [ contrast, treatment, control, blocking ]
+  - contrastsheet_file:
+      type: file
+      description: |
+        PIPELINE_INITIALISATION: value channel with the contrasts sheet, written with the
+        contrast, treatment, control and blocking header
+        Structure: path(contrastsheet.csv)
+      pattern: "*.csv"
+authors:
+  - "@piplus2"
+maintainers:
+  - "@piplus2"

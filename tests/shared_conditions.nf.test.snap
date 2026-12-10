@@ -1,0 +1,97 @@
+{
+    "-profile test_salmon_results - contrasts with the same conditions": {
+        "content": [
+            {
+                "CLUSTERGROUPS": {
+                    "python": "3.14.6"
+                },
+                "CUSTOM_SPLICINGSUMMARY": {
+                    "numpy": "2.5.5",
+                    "pandas": "3.1.1",
+                    "python": "3.14.6",
+                    "yaml": "6.0.3"
+                },
+                "CUSTOM_TX2GENE": {
+                    "python": "3.10.4"
+                },
+                "GENEANNOTATION_ANNOTATE": {
+                    "python": "3.14.6"
+                },
+                "GENEANNOTATION_TABLES": {
+                    "python": "3.14.6"
+                },
+                "GFFREAD_TX2GENE": {
+                    "gffread": "0.12.9"
+                },
+                "GUNZIP_FASTA": {
+                    "gunzip": "1.13"
+                },
+                "MAKE_TRANSCRIPTS_FASTA": {
+                    "rsem": "1.3.1",
+                    "star": "2.7.10a"
+                },
+                "MERGEEVENTS": {
+                    "gawk": "5.4.1"
+                },
+                "SAMTOOLS_FAIDX": {
+                    "samtools": "1.24"
+                },
+                "SE_GENE_UNIFIED": {
+                    "bioconductor-summarizedexperiment": "1.42.0"
+                },
+                "SE_TRANSCRIPT_UNIFIED": {
+                    "bioconductor-summarizedexperiment": "1.42.0"
+                },
+                "SPLITFILES_PSI": {
+                    "r-base": "4.6.1"
+                },
+                "SPLITFILES_TPM": {
+                    "r-base": "4.6.1"
+                },
+                "SUPPA2QC": {
+                    "psichomics": "1.38.1",
+                    "r-base": "4.6.1"
+                },
+                "SUPPATPM_SALMON": {
+                    "coreutils": "9.5"
+                },
+                "SUPPA_CLUSTEREVENTS": {
+                    "statsmodels": "0.14.6",
+                    "suppa": "2.4"
+                },
+                "SUPPA_DIFFSPLICE": {
+                    "statsmodels": "0.14.6",
+                    "suppa": "2.4"
+                },
+                "SUPPA_GENERATEEVENTS_IOE": {
+                    "statsmodels": "0.14.6",
+                    "suppa": "2.4"
+                },
+                "SUPPA_GENERATEEVENTS_IOI": {
+                    "statsmodels": "0.14.6",
+                    "suppa": "2.4"
+                },
+                "SUPPA_PSIPEREVENT": {
+                    "statsmodels": "0.14.6",
+                    "suppa": "2.4"
+                },
+                "SUPPA_PSIPERISOFORM": {
+                    "statsmodels": "0.14.6",
+                    "suppa": "2.4"
+                },
+                "TXIMETA_TXIMPORT": {
+                    "bioconductor-tximeta": "1.20.1",
+                    "bioconductor-tximport": "1.30.0"
+                },
+                "UNTAR_SALMON_RESULTS": {
+                    "untar": "1.34"
+                }
+            }
+        ],
+        "timestamp": "2026-12-07T14:12:40.617921259",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "26.04.0"
+        }
+    }
+}

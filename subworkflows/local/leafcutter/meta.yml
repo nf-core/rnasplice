@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
 name: "leafcutter"
-description: Extract exon-exon junctions from aligned reads with regtools and cluster them into intron clusters with LeafCutter
+description: Extract exon-exon junctions from aligned reads with regtools, cluster them into intron clusters with LeafCutter and test the clusters for differential splicing
 keywords:
   - leafcutter
   - regtools
@@ -10,6 +10,8 @@ keywords:
 components:
   - regtools/junctionsextract
   - leafcutter/clusterregtools
+  - leafcutter/gtftoexons
+  - leafcutter/differentialsplicing
   - strandjunctions
 input:
   - ch_genome_bam:
@@ -42,6 +44,25 @@ input:
         whose motif is non-canonical
         Structure: [ val(meta3), path(gtf) ]
       pattern: "*.gtf"
+  - ch_contrastsheet:
+      type: map
+      description: |
+        The input channel containing the parsed contrastsheet, one row per contrast.
+        `LEAFCUTTER_DIFFERENTIALSPLICING` runs once per contrast, with the contrast name as
+        its id. The optional blocking holds samplesheet columns to adjust for, separated by
+        semicolons
+        Structure: [ contrast: val(contrast), treatment: val(condition), control: val(condition), blocking: val(columns) ]
+  - ch_design_rows:
+      type: map
+      description: |
+        Channel containing the design row of each sample, with its condition and the blocking
+        variables of the contrasts, as read from the design file
+        Structure: [ sample: [ column: value ] ]
+  - min_samples_per_condition:
+      type: integer
+      description: |
+        The fewest samples each condition of a contrast needs for `leafcutter-ds` to test it.
+        A contrast with fewer is left out with a warning
 output:
   - juncs:
       type: file
@@ -50,6 +71,13 @@ output:
         that could be given one
         Structure: [ val(meta), path(junc) ]
       pattern: "*.junc"
+  - strand_summary:
+      type: file
+      description: |
+        Channel containing, for each unstranded sample, the number of junctions and of reads
+        given a strand by the XS tag, the splice motif or the annotation, or left strandless
+        Structure: [ val(meta), path(tsv) ]
+      pattern: "*.strand_summary.tsv"
   - counts:
       type: file
       description: |
@@ -62,6 +90,14 @@ output:
         Channel containing the intron excision numerators per cluster and sample, across samples
         Structure: [ val(meta), path(numers) ]
       pattern: "*_perind_numers*.counts.gz"
+  - groups:
+      type: file
+      description: |
+        Channel containing the groups file of each contrast tested for differential splicing,
+        one sample per line with its condition and, when the contrast sets `blocking`, its
+        blocking variables as further columns
+        Structure: [ val(contrast), path(txt) ]
+      pattern: "*_groups.txt"
   - pooled:
       type: file
       description: |
@@ -80,6 +116,26 @@ output:
         Channel containing the list of the junction files in the order they were clustered
         Structure: [ val(meta), path(sortedlibs) ]
       pattern: "*_sortedlibs"
+  - exons:
+      type: file
+      description: |
+        Channel containing the exon table of the GTF that `leafcutter-ds` names the genes of
+        each cluster from
+        Structure: [ val(meta), path(exons) ]
+      pattern: "*.exons.txt.gz"
+  - cluster_significance:
+      type: file
+      description: |
+        Channel containing the cluster-level differential splicing statistics of each tested
+        contrast
+        Structure: [ val(meta), path(txt) ]
+      pattern: "*_cluster_significance.txt"
+  - effect_sizes:
+      type: file
+      description: |
+        Channel containing the per-intron effect sizes and PSI of each tested contrast
+        Structure: [ val(meta), path(txt) ]
+      pattern: "*_effect_sizes.txt"
 authors:
   - "@valentinoruggieri"
   - "@piplus2"

@@ -5,40 +5,45 @@
                 [
                     {
                         "id": "ERR188383",
+                        "condition": "GBR",
                         "single_end": false,
                         "strandedness": "unstranded"
                     },
-                    "ERR188383.featureCounts.tsv.summary:md5,c8e40fac34d9cab0cddf744feea72622"
+                    "ERR188383.featureCounts.tsv.summary:md5,a291b91232cc600639469b4b9853706d"
                 ],
                 [
                     {
                         "id": "ERR188428",
+                        "condition": "GBR",
                         "single_end": false,
                         "strandedness": "unstranded"
                     },
-                    "ERR188428.featureCounts.tsv.summary:md5,a17f623b6862384fc9f54ebdd4286b66"
+                    "ERR188428.featureCounts.tsv.summary:md5,320c9b903dcbdd69f60f7a0c4224bd0f"
                 ],
                 [
                     {
                         "id": "ERR188454",
+                        "condition": "YRI",
                         "single_end": false,
                         "strandedness": "unstranded"
                     },
-                    "ERR188454.featureCounts.tsv.summary:md5,2868e96d572ae0e9a1ea1129a8d1676d"
+                    "ERR188454.featureCounts.tsv.summary:md5,7565cbc9d326c009ea364c074547e9cf"
                 ],
                 [
                     {
                         "id": "ERR204916",
+                        "condition": "YRI",
                         "single_end": false,
                         "strandedness": "unstranded"
                     },
-                    "ERR204916.featureCounts.tsv.summary:md5,a7f693e0186f00a14a698175ee39c8ec"
+                    "ERR204916.featureCounts.tsv.summary:md5,d78077b6374198ebb10e6eaf085795f9"
                 ]
             ],
             [
                 [
                     {
                         "id": "ERR188383",
+                        "condition": "GBR",
                         "single_end": false,
                         "strandedness": "unstranded"
                     },
@@ -47,6 +52,7 @@
                 [
                     {
                         "id": "ERR188428",
+                        "condition": "GBR",
                         "single_end": false,
                         "strandedness": "unstranded"
                     },
@@ -55,6 +61,7 @@
                 [
                     {
                         "id": "ERR188454",
+                        "condition": "YRI",
                         "single_end": false,
                         "strandedness": "unstranded"
                     },
@@ -63,6 +70,7 @@
                 [
                     {
                         "id": "ERR204916",
+                        "condition": "YRI",
                         "single_end": false,
                         "strandedness": "unstranded"
                     },
@@ -74,74 +82,140 @@
                     {
                         "id": "edger_exon"
                     },
-                    {
-                        "contrast_GBR-YRI.usage.exon.csv": "ce290ef1bf1af808245b7b9304f672d6",
-                        "contrast_GBR-YRI.usage.gene.csv": "368f60cbbb8dc82934037f7cdb83b346",
-                        "contrast_GBR-YRI.usage.simes.csv": "cd4c38e9dbd8eb37954b6ef8baad93b8",
-                        "contrast_YRI-GBR.usage.exon.csv": "da5f933653d65cee4c995fa9c46144ce",
-                        "contrast_YRI-GBR.usage.gene.csv": "368f60cbbb8dc82934037f7cdb83b346",
-                        "contrast_YRI-GBR.usage.simes.csv": "cd4c38e9dbd8eb37954b6ef8baad93b8"
-                    }
+                    "edger_exon.tsv:md5,ed14565891a4e2171c7d6f9b07476a0c"
                 ]
             ],
             [
                 [
-                    {
-                        "id": "edger_exon"
-                    },
                     [
-                        "contrast_GBR-YRI.exprs.csv",
-                        "contrast_YRI-GBR.exprs.csv"
+                        {
+                            "id": "GBR-YRI",
+                            "count_col_suffix": ".Aligned.out.bam"
+                        },
+                        "GBR-YRI.edger.diffsplice.expression.tsv",
+                        "Geneid\tStart\tChr\tEnd\tStrand\tLength\tlogFC\tlogCPM\tF\tPValue\tFDR",
+                        272
+                    ]
+                ],
+                [
+                    [
+                        {
+                            "id": "GBR-YRI",
+                            "count_col_suffix": ".Aligned.out.bam"
+                        },
+                        "GBR-YRI.edger.diffsplice.results.tsv",
+                        "Geneid\tStart\tChr\tEnd\tStrand\tLength\tlogFC\texon.F\tP.Value\tFDR",
+                        268
+                    ]
+                ],
+                [
+                    [
+                        {
+                            "id": "GBR-YRI",
+                            "count_col_suffix": ".Aligned.out.bam"
+                        },
+                        "GBR-YRI.edger.diffsplice.simes.tsv",
+                        "Geneid\tChr\tStrand\tNExons\tP.Value\tFDR",
+                        25
+                    ]
+                ],
+                [
+                    [
+                        {
+                            "id": "GBR-YRI",
+                            "count_col_suffix": ".Aligned.out.bam"
+                        },
+                        "GBR-YRI.edger.diffsplice.gene.tsv",
+                        "Geneid\tChr\tStrand\tNExons\tgene.F\tP.Value\tFDR",
+                        25
                     ]
                 ]
             ],
             [
                 [
                     {
-                        "id": "edger_exon"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
                     [
-                        "contrast_GBR-YRI.usage.exon.pdf",
-                        "contrast_GBR-YRI.usage.gene.pdf",
-                        "contrast_GBR-YRI.usage.simes.pdf",
-                        "contrast_YRI-GBR.usage.exon.pdf",
-                        "contrast_YRI-GBR.usage.gene.pdf",
-                        "contrast_YRI-GBR.usage.simes.pdf"
+                        "GBR-YRI.edger.diffsplice.gene.pdf",
+                        "GBR-YRI.edger.diffsplice.results.pdf",
+                        "GBR-YRI.edger.diffsplice.simes.pdf"
+                    ]
+                ]
+            ],
+            [
+                [
+                    [
+                        {
+                            "id": "GBR-YRI",
+                            "count_col_suffix": ".Aligned.out.bam"
+                        },
+                        "GBR-YRI.edger.bcv.png"
+                    ]
+                ],
+                [
+                    [
+                        {
+                            "id": "GBR-YRI",
+                            "count_col_suffix": ".Aligned.out.bam"
+                        },
+                        "GBR-YRI.DGEGLM.edger.rds"
+                    ]
+                ],
+                [
+                    [
+                        {
+                            "id": "GBR-YRI",
+                            "count_col_suffix": ".Aligned.out.bam"
+                        },
+                        "GBR-YRI.DGELRT.edger.rds"
                     ]
                 ]
             ],
             [
                 [
                     {
-                        "id": "edger_exon"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
-                    "DGEList.rds"
-                ]
-            ],
-            [
+                    "GBR-YRI.edger.diffsplice.expression.annotated.tsv",
+                    "Geneid\tgene_name\tgene_biotype\tStart\tChr\tEnd\tStrand\tLength\tlogFC\tlogCPM\tF\tPValue\tFDR",
+                    272
+                ],
                 [
                     {
-                        "id": "edger_exon"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
-                    "DGEGLM.rds"
-                ]
-            ],
-            [
+                    "GBR-YRI.edger.diffsplice.gene.annotated.tsv",
+                    "Geneid\tgene_name\tgene_biotype\tChr\tStrand\tNExons\tgene.F\tP.Value\tFDR",
+                    25
+                ],
                 [
                     {
-                        "id": "edger_exon"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
-                    [
-                        "DGELRT.exprs.rds",
-                        "DGELRT.usage.rds"
-                    ]
+                    "GBR-YRI.edger.diffsplice.results.annotated.tsv",
+                    "Geneid\tgene_name\tgene_biotype\tStart\tChr\tEnd\tStrand\tLength\tlogFC\texon.F\tP.Value\tFDR",
+                    268
+                ],
+                [
+                    {
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
+                    },
+                    "GBR-YRI.edger.diffsplice.simes.annotated.tsv",
+                    "Geneid\tgene_name\tgene_biotype\tChr\tStrand\tNExons\tP.Value\tFDR",
+                    25
                 ]
             ]
         ],
-        "timestamp": "2026-10-11T17:31:06.576129937",
+        "timestamp": "2026-12-01T21:10:15.093243564",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.4"
+            "nf-test": "0.9.4",
+            "nextflow": "26.10.6"
         }
     },
     "human chrX - stub": {
@@ -150,6 +224,7 @@
                 [
                     {
                         "id": "ERR188383",
+                        "condition": "GBR",
                         "single_end": false,
                         "strandedness": "unstranded"
                     },
@@ -158,6 +233,7 @@
                 [
                     {
                         "id": "ERR188428",
+                        "condition": "GBR",
                         "single_end": false,
                         "strandedness": "unstranded"
                     },
@@ -168,6 +244,7 @@
                 [
                     {
                         "id": "ERR188383",
+                        "condition": "GBR",
                         "single_end": false,
                         "strandedness": "unstranded"
                     },
@@ -176,6 +253,7 @@
                 [
                     {
                         "id": "ERR188428",
+                        "condition": "GBR",
                         "single_end": false,
                         "strandedness": "unstranded"
                     },
@@ -187,65 +265,120 @@
                     {
                         "id": "edger_exon"
                     },
-                    "DGEList.rds:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    "edger_exon.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
                 ]
             ],
             [
                 [
                     {
-                        "id": "edger_exon"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
-                    "DGEGLM.rds:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    "GBR-YRI.edger.diffsplice.expression.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
                 ]
             ],
             [
                 [
                     {
-                        "id": "edger_exon"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
+                    },
+                    "GBR-YRI.edger.diffsplice.results.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
+                    },
+                    "GBR-YRI.edger.diffsplice.simes.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
+                    },
+                    "GBR-YRI.edger.diffsplice.gene.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
                     [
-                        "DGELRT.exprs.rds:md5,d41d8cd98f00b204e9800998ecf8427e",
-                        "DGELRT.usage.rds:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "GBR-YRI.edger.diffsplice.gene.pdf:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        "GBR-YRI.edger.diffsplice.results.pdf:md5,d41d8cd98f00b204e9800998ecf8427e",
+                        "GBR-YRI.edger.diffsplice.simes.pdf:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ]
             ],
             [
                 [
                     {
-                        "id": "edger_exon"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
-                    [
-                        "contrast_GBR-YRI.exprs.csv:md5,d41d8cd98f00b204e9800998ecf8427e",
-                        "contrast_GBR-YRI.usage.exon.csv:md5,d41d8cd98f00b204e9800998ecf8427e",
-                        "contrast_GBR-YRI.usage.gene.csv:md5,d41d8cd98f00b204e9800998ecf8427e",
-                        "contrast_GBR-YRI.usage.simes.csv:md5,d41d8cd98f00b204e9800998ecf8427e",
-                        "contrast_YRI-GBR.exprs.csv:md5,d41d8cd98f00b204e9800998ecf8427e",
-                        "contrast_YRI-GBR.usage.exon.csv:md5,d41d8cd98f00b204e9800998ecf8427e",
-                        "contrast_YRI-GBR.usage.gene.csv:md5,d41d8cd98f00b204e9800998ecf8427e",
-                        "contrast_YRI-GBR.usage.simes.csv:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
+                    "GBR-YRI.edger.bcv.png:md5,d41d8cd98f00b204e9800998ecf8427e"
                 ]
             ],
             [
                 [
                     {
-                        "id": "edger_exon"
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
                     },
-                    [
-                        "contrast_GBR-YRI.usage.exon.pdf:md5,d41d8cd98f00b204e9800998ecf8427e",
-                        "contrast_GBR-YRI.usage.gene.pdf:md5,d41d8cd98f00b204e9800998ecf8427e",
-                        "contrast_GBR-YRI.usage.simes.pdf:md5,d41d8cd98f00b204e9800998ecf8427e",
-                        "contrast_YRI-GBR.usage.exon.pdf:md5,d41d8cd98f00b204e9800998ecf8427e",
-                        "contrast_YRI-GBR.usage.gene.pdf:md5,d41d8cd98f00b204e9800998ecf8427e",
-                        "contrast_YRI-GBR.usage.simes.pdf:md5,d41d8cd98f00b204e9800998ecf8427e"
-                    ]
+                    "GBR-YRI.DGEGLM.edger.rds:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
+                    },
+                    "GBR-YRI.DGELRT.edger.rds:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
+                    },
+                    "GBR-YRI.edger.diffsplice.expression.annotated.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                [
+                    {
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
+                    },
+                    "GBR-YRI.edger.diffsplice.gene.annotated.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                [
+                    {
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
+                    },
+                    "GBR-YRI.edger.diffsplice.results.annotated.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                [
+                    {
+                        "id": "GBR-YRI",
+                        "count_col_suffix": ".Aligned.out.bam"
+                    },
+                    "GBR-YRI.edger.diffsplice.simes.annotated.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
                 ]
             ]
         ],
-        "timestamp": "2026-09-10T11:28:26.873704515",
+        "timestamp": "2026-12-01T21:10:26.423668908",
         "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.04.3"
+            "nf-test": "0.9.4",
+            "nextflow": "26.10.6"
         }
     }
 }

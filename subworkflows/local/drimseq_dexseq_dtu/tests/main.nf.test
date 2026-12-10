@@ -9,48 +9,73 @@ nextflow_workflow {
     tag "subworkflows/drimseq_dexseq_dtu"
     tag "drimseq"
     tag "drimseq/dmfilter"
+    tag "summarizedexperiment"
+    tag "summarizedexperiment/summarizedexperiment"
     tag "dexseq"
     tag "dexseq/dtu"
     tag "stager"
-    tag "untar"
 
-    // The drimseq tarball holds the dtuScaledTPM tximport object
-    // (salmon.merged.txi.dtu.rds) plus the matching tximport.tx2gene.tsv
-    // and samplesheet.csv, so it provides the first three subworkflow inputs
+    // The gene annotation comes from the whole chrX GTF the transcript counts were made with,
+    // not the chrX_subset one of the other tests
     setup {
-        run("UNTAR", alias: "UNTAR_DRIMSEQ") {
-            script '../../../../modules/nf-core/untar/main.nf'
+        run("GFFREAD", alias: "GFFREAD_TX2GENE") {
+            script '../../../../modules/nf-core/gffread/main.nf'
             process {
             """
-            input[0] = [
-                [ id: 'test' ],
-                file(params.pipelines_testdata_base_path + 'testdata/drimseq/drimseq_testdata.tar.gz', checkIfExists: true)
-            ]
+            input[0] = [ [ id:'genes' ], file('https://raw.githubusercontent.com/nf-core/test-datasets/rnasplice/reference/genes_chrX.gtf', checkIfExists: true) ]
+            input[1] = []
+            """
+            }
+        }
+
+        run("GENEANNOTATION_TABLES") {
+            script '../../../../modules/local/geneannotation/tables/main.nf'
+            process {
+            """
+            input[0] = GFFREAD_TX2GENE.out.tsv.map { _meta, table -> [ [ id:'genes_chrX' ], table ] }
+            """
+            }
+        }
+
+        // The tximport transcript SummarizedExperiment, made with the nf-core module from the counts
+        // of the test data, which serve as both scaled assays
+        run("SUMMARIZEDEXPERIMENT_SUMMARIZEDEXPERIMENT") {
+            script '../../../../modules/nf-core/summarizedexperiment/summarizedexperiment/main.nf'
+            process {
+            """
+            def lines = file('https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true).readLines()
+            def matrix = lines.collect { line -> def fields = line.split('\\t'); fields[0] + '\\t' + fields[2..-1].join('\\t') }.join('\\n') + '\\n'
+            def counts_scaled = file("${outputDir}/counts_scaled.tsv")
+            counts_scaled.text = matrix
+            def counts_dtu_scaled = file("${outputDir}/counts_dtu_scaled.tsv")
+            counts_dtu_scaled.text = matrix
+            def rowdata = file("${outputDir}/rowdata.tsv")
+            rowdata.text = lines.collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n').replace('tx\\tgene_id', 'transcript_id\\tgene_id') + '\\n'
+            input[0] = [ [ id:'test' ], [ counts_scaled, counts_dtu_scaled ] ]
+            input[1] = [ [ id:'test' ], rowdata ]
+            input[2] = [ [ id:'test' ], file('https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true) ]
             """
             }
         }
     }
 
-    test("human chrX - tximport dtuScaledTPM") {
+    test("human chrX - tximport transcript counts") {
 
         when {
             workflow {
                 """
-                UNTAR_DRIMSEQ.out.untar
-                    .multiMap { _meta, dir ->
-                        txi         : file(dir.toString() + '/salmon.merged.txi.dtu.rds', checkIfExists: true)
-                        tx2gene     : file(dir.toString() + '/tximport.tx2gene.tsv', checkIfExists: true)
-                        samplesheet : file(dir.toString() + '/samplesheet.csv', checkIfExists: true)
-                    }
-                    .set { ch_drimseq }
-
-                input[0] = ch_drimseq.txi
-                input[1] = ch_drimseq.tx2gene
-                input[2] = ch_drimseq.samplesheet
+                def counts = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
+                def tx2gene = file("${outputDir}/tx2gene.tsv")
+                tx2gene.text = counts.readLines().collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n') + '\\n'
+                input[0] = SUMMARIZEDEXPERIMENT_SUMMARIZEDEXPERIMENT.out.rds.map { _meta, rds -> rds }.first()
+                input[1] = channel.value(tx2gene)
+                input[2] = channel.value(file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true))
                 input[3] = channel.of(
                     [ contrast:'GBR-YRI', treatment:'GBR', control:'YRI' ],
                     [ contrast:'YRI-GBR', treatment:'YRI', control:'GBR' ],
                 )
+                input[4] = GENEANNOTATION_TABLES.out.gene.first()
+                input[5] = 0.05
                 """
             }
         }
@@ -63,9 +88,11 @@ nextflow_workflow {
             // everything downstream of DEXSeq is not reproducible across machines, which
             // is why tests/.nftignore already excludes those tables from the pipeline
             // level snapshots. They are snapshotted by shape instead: file name, header
-            // and row count
+            // and row count. Every gene of the annotated copies has a name in the test annotation
             assertAll(
                 { assert workflow.success },
+                { assert workflow.out.dexseq_annotated_tsv.every { _meta, table -> path(table).readLines().drop(1).every { line -> line.split('\t')[1] != 'NA' } } },
+                { assert workflow.out.stager_padj_annotated_tsv.every { _meta, table -> path(table).readLines().drop(1).every { line -> line.split('\t')[1] != 'NA' } } },
                 { assert snapshot(
                     workflow.out.drimseq_samples_tsv,
                     workflow.out.drimseq_counts_tsv,
@@ -86,35 +113,34 @@ nextflow_workflow {
                     workflow.out.stager_padj_tsv.collect { meta, tsv ->
                         def lines = path(tsv).readLines()
                         [ meta, file(tsv).name, lines[0], lines.size() ]
-                    }.sort { padj -> padj[0].id }
+                    }.sort { padj -> padj[0].id },
+                    workflow.out.dexseq_annotated_tsv.collect { meta, table -> [ meta, file(table).name, path(table).readLines()[0], path(table).readLines().size() ] }.sort { tsv -> tsv[1] },
+                    workflow.out.stager_padj_annotated_tsv.collect { meta, table -> [ meta, file(table).name, path(table).readLines()[0], path(table).readLines().size() ] }.sort { tsv -> tsv[1] }
                 ).match() }
             )
         }
 
     }
 
-    test("human chrX - tximport dtuScaledTPM - stub") {
+    test("human chrX - tximport transcript counts - stub") {
 
         options "-stub"
 
         when {
             workflow {
                 """
-                UNTAR_DRIMSEQ.out.untar
-                    .multiMap { _meta, dir ->
-                        txi         : file(dir.toString() + '/salmon.merged.txi.dtu.rds', checkIfExists: true)
-                        tx2gene     : file(dir.toString() + '/tximport.tx2gene.tsv', checkIfExists: true)
-                        samplesheet : file(dir.toString() + '/samplesheet.csv', checkIfExists: true)
-                    }
-                    .set { ch_drimseq }
-
-                input[0] = ch_drimseq.txi
-                input[1] = ch_drimseq.tx2gene
-                input[2] = ch_drimseq.samplesheet
+                def counts = file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.transcript_counts.tsv', checkIfExists: true)
+                def tx2gene = file("${outputDir}/tx2gene.tsv")
+                tx2gene.text = counts.readLines().collect { line -> line.split('\\t').take(2).join('\\t') }.join('\\n') + '\\n'
+                input[0] = SUMMARIZEDEXPERIMENT_SUMMARIZEDEXPERIMENT.out.rds.map { _meta, rds -> rds }.first()
+                input[1] = channel.value(tx2gene)
+                input[2] = channel.value(file(params.modules_testdata_base_path + 'genomics/homo_sapiens/rnaseq_expression/chrX.samplesheet.csv', checkIfExists: true))
                 input[3] = channel.of(
                     [ contrast:'GBR-YRI', treatment:'GBR', control:'YRI' ],
                     [ contrast:'YRI-GBR', treatment:'YRI', control:'GBR' ],
                 )
+                input[4] = GENEANNOTATION_TABLES.out.gene.first()
+                input[5] = 0.05
                 """
             }
         }
@@ -135,7 +161,9 @@ nextflow_workflow {
                     workflow.out.dexseq_gene_results_tsv.sort { tsv -> tsv[0].id },
                     workflow.out.stager_rds.sort { rds -> rds[0].id },
                     workflow.out.stager_padj_rds.sort { rds -> rds[0].id },
-                    workflow.out.stager_padj_tsv.sort { tsv -> tsv[0].id }
+                    workflow.out.stager_padj_tsv.sort { tsv -> tsv[0].id },
+                    workflow.out.dexseq_annotated_tsv.sort { tsv -> file(tsv[1]).name },
+                    workflow.out.stager_padj_annotated_tsv.sort { tsv -> tsv[0].id }
                 ).match() }
             )
         }

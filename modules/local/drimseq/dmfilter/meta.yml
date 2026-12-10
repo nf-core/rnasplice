@@ -21,25 +21,23 @@ tools:
       identifier: biotools:drimseq
 
 input:
-  - - txi:
+  - - se:
         type: file
-        description: Serialised tximport object holding transcript-level counts, either
-          scaledTPM (`*.txi.s.rds`) or dtuScaledTPM (`*.txi.dtu.rds`)
+        description: tximeta/tximport transcript SummarizedExperiment (`*.transcript.SummarizedExperiment.rds`),
+          with the transcript counts as assays, the gene ID of each transcript in the row data
+          (`gene_id`) and the `sample` and `condition` of each sample in the column data. The
+          assay is chosen with the `--assay` option of `ext.args`, `counts_dtu_scaled` by default
+          and `counts_scaled` for scaledTPM
         pattern: "*.rds"
-  - - tximport_tx2gene:
+        ontologies: []
+  - - tx2gene:
         type: file
-        description: Tab-separated transcript to gene table with `tx` and `gene_id`
-          column headers
+        description: Tab-separated transcript to gene table the counts were made with, with transcript
+          IDs in the first column. Transcripts that tximport keeps as their own gene, because
+          this table lacks them, are left out
         pattern: "*.tsv"
         ontologies:
           - edam: "http://edamontology.org/format_3475" # TSV
-  - - samplesheet:
-        type: file
-        description: Comma-separated sample sheet with at least `sample` and `condition`
-          column headers
-        pattern: "*.csv"
-        ontologies:
-          - edam: "http://edamontology.org/format_3752" # CSV
 
 output:
   drimseq_dataset_rds:
@@ -82,3 +80,27 @@ authors:
   - "@piplus2"
 maintainers:
   - "@piplus2"
+containers:
+  docker:
+    linux/arm64:
+      name: community.wave.seqera.io/library/bioconductor-drimseq_bioconductor-summarizedexperiment_r-base:7467773a586ca1e5
+      build_id: bd-7467773a586ca1e5_1
+      scan_id: sc-8a03a7a3e9a12f82_1
+    linux/amd64:
+      name: community.wave.seqera.io/library/bioconductor-drimseq_bioconductor-summarizedexperiment_r-base:fc6eeb66dbc0572e
+      build_id: bd-fc6eeb66dbc0572e_1
+      scan_id: sc-27d0ae9799b4f4d0_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/bioconductor-drimseq_bioconductor-summarizedexperiment_r-base:7b0f836ebf89260f
+      build_id: bd-7b0f836ebf89260f_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/5f/5f7f242a9ec536ebc586ebbe2b39f6f05ea837ff00f1bfab94afcb7673ee352d/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/bioconductor-drimseq_bioconductor-summarizedexperiment_r-base:06374691abcf1ab5
+      build_id: bd-06374691abcf1ab5_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/46/4671e68c17e8acfa939acb254d6945850ab27e3b177a44b21985b516281fe8fb/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/drimseq/dmfilter/.conda-lock/linux_amd64-bd-fc6eeb66dbc0572e_1.txt
+    linux/arm64:
+      lock_file: modules/local/drimseq/dmfilter/.conda-lock/linux_arm64-bd-7467773a586ca1e5_1.txt

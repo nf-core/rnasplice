@@ -1,0 +1,98 @@
+nextflow_function {
+
+    name "Test Function designRank"
+    script "../main.nf"
+    function "designRank"
+
+    tag "subworkflows"
+    tag "subworkflows/utils_nfcore_rnasplice_pipeline"
+
+    test("conditions alone") {
+
+        when {
+            function {
+                """
+                input[0] = [ [ condition:'A' ], [ condition:'A' ], [ condition:'B' ], [ condition:'B' ] ]
+                input[1] = [ 'A', 'B' ]
+                input[2] = []
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == 2 }
+            )
+        }
+
+    }
+
+    test("batch crossed with condition adds a column") {
+
+        when {
+            function {
+                """
+                input[0] = [ [ condition:'A', batch:'x' ], [ condition:'A', batch:'y' ], [ condition:'B', batch:'x' ], [ condition:'B', batch:'y' ] ]
+                input[1] = [ 'A', 'B' ]
+                input[2] = [ 'batch' ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == 3 }
+            )
+        }
+
+    }
+
+    test("batch confounded with condition adds nothing") {
+
+        when {
+            function {
+                """
+                input[0] = [ [ condition:'A', batch:'x' ], [ condition:'A', batch:'x' ], [ condition:'B', batch:'y' ], [ condition:'B', batch:'y' ] ]
+                input[1] = [ 'A', 'B' ]
+                input[2] = [ 'batch' ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == 2 }
+            )
+        }
+
+    }
+
+    test("donor nested in batch adds only the donors") {
+
+        when {
+            function {
+                """
+                input[0] = [
+                    [ condition:'A', batch:'x', donor:'d1' ], [ condition:'B', batch:'x', donor:'d1' ],
+                    [ condition:'A', batch:'x', donor:'d2' ], [ condition:'B', batch:'x', donor:'d2' ],
+                    [ condition:'A', batch:'y', donor:'d3' ], [ condition:'B', batch:'y', donor:'d3' ]
+                ]
+                input[1] = [ 'A', 'B' ]
+                input[2] = [ 'batch', 'donor' ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == 4 }
+            )
+        }
+
+    }
+
+}

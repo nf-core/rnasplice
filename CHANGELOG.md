@@ -3,6 +3,93 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v2.1.0 - Fenix Reborn - [TBC]
+
+This release adds ASpli, LeafCutter differential splicing and strandedness inference, uses the contrastsheet `blocking` column in five of the analyses, takes the input type from the samplesheet columns, and adds a Splicing section to the MultiQC report.
+
+### Highlights
+
+- New ASpli analysis (`--aspli`) and LeafCutter differential splicing with `leafcutter-ds`, with settings for both
+- Samplesheet `strandedness` `auto`, inferred with Salmon and checked with RSeQC (`--strand_check`)
+- The contrastsheet `blocking` column is used by DEXSeq, edgeR, LeafCutter, IsoformSwitchAnalyzeR and rMATS, along with the `id`, `variable`, `reference` and `target` columns
+- The input type of each analysis comes from the samplesheet columns, so FASTQ, genome BAM, transcriptome BAM and Salmon inputs can share a samplesheet
+- A Splicing section, RSeQC junction saturation, a SUPPA2 PSI PCA and tool citations with versions in the MultiQC report
+- Local modules are replaced by nf-core ones, the nf-core-utils plugin replaces the vendored utils subworkflows, and the template is nf-core/tools 4.2.2
+
+### Breaking changes
+
+Detailed in the sections below:
+
+- The edgeR results tables, file names and R objects change with edgeR 4, and tximport writes SummarizedExperiment objects (#378)
+- IsoformSwitchAnalyzeR runs once per contrast, with its outputs in `isoformswitchanalyzer/{contrast}/` (#389)
+- rMATS uses the median read length of the genome BAM files when `--rmats_read_len` is not set, which changes its results (#361)
+- `--source` is ignored with a warning, and the samplesheet columns decide the input type (#375)
+- The completion email is skipped on Seqera Platform launches unless `--force_completion_email` is set (#376)
+
+### Added
+
+- #336 - Accept `auto` as a samplesheet `strandedness` value and infer it with Salmon, as in nf-core/rnaseq, and check it against RSeQC infer_experiment.py with `--strand_check`. `--stranded_threshold` (default 0.8) and `--unstranded_threshold` (default 0.1) set the calls. Genome BAM samples are inferred with RSeQC, and transcriptome BAM samples are quantified by Salmon with `--libType A` (by @piplus2)
+- #339 - Add a pipeline level nf-test for strandedness `auto` on reverse stranded reads, checking that the inferred strandedness reaches Salmon, featureCounts, DEXSeq, rMATS and LeafCutter (requested by @erikrikarddaniel, done by @piplus2)
+- #344 - Add ASpli (`--aspli`, off by default) for differential bin and junction usage on the genome BAM files, with the bin and junction signals of each contrast integrated into one report. Uses ASpli 2.16.0, the latest version with a Singularity image, and a 50,000 base maximum intron size as in the ASpli vignette. `--aspli_read_len` sets the minimum read length ASpli counts over an exon-intron boundary, estimated from the BAM files when not set. ASpli is on the DEU line of the metro map. Closes #343 (by @piplus2)
+- #350 - Accept the contrastsheet columns `id`, `variable`, `reference`, `target` and an ignored `blocking`, as in nf-core/differentialabundance. `variable` has to be `condition`. Closes #106 (requested by @adomingues, done by @piplus2)
+- #359 - Add `--leafcutter_max_intron_len`, `--leafcutter_min_cluster_reads` and `--leafcutter_min_cluster_ratio` for the LeafCutter clustering settings, with defaults unchanged (by @pinin4fjords)
+- #369 - Test the LeafCutter clusters for differential splicing with `leafcutter-ds`, once per contrast, with clusters labelled by gene from the GTF. Adds `--leafcutter_ds_min_samples_per_intron`, `--leafcutter_ds_min_samples_per_group` and `--leafcutter_ds_min_coverage`, defaulting to LeafCutter's own 5, 3 and 20. A contrast with fewer samples per condition than these is skipped with a warning. Closes #355 (requested by @pinin4fjords, done by @piplus2)
+- #370 - Report, per unstranded sample, how many LeafCutter junctions and spanning reads were stranded by the `XS` tag, the splice motif or the annotation, and how many were left strandless and dropped by the clustering, in `<aligner>/leafcutter/<sample>.strand_summary.tsv` and a hidden "Reads Strandless" column of the MultiQC General Statistics table. Closes #364 (requested by @pinin4fjords, done by @piplus2)
+- #371 - Publish gene and transcript annotation tables of the GTF (`annotation/`), and write `*.annotated` copies of the DEXSeq, stageR, edgeR and SUPPA results with the gene name and biotype added. Closes #365 (requested by @pinin4fjords, done by @piplus2)
+- #373 - Add `--max_intron_length` for organisms with short introns. It is passed to STAR as `--alignIntronMax` and `--alignMatesGapMax`, and is the intron limit of LeafCutter and ASpli unless `--leafcutter_max_intron_len` or the new `--aspli_max_intron_len` is set. With none of them set the limits are unchanged: STAR's own, 500 kb for LeafCutter and 50 kb for ASpli. Closes #169 (requested by @KTMD-plant, done by @piplus2)
+- #374 - Use the contrastsheet `blocking` column in DEXSeq DEU and DEXSeq DTU, as in nf-core/differentialabundance: the semicolon-separated samplesheet columns enter both DEXSeq models as interactions with exon. The other methods ignore it, with a warning, and the usage docs list which methods adjust for it. Adds the `test_blocking` profile. Part of #362 (by @pinin4fjords)
+- #375 - **Breaking change**: Take the input type of each analysis from the samplesheet columns, as in nf-core/rnaseq: `fastq_1`, `genome_bam`, `transcriptome_bam` and `salmon_results` are optional, and a BAM file or Salmon result given is used instead of making it from the FASTQ files. The `samplesheet_with_bams.csv` of nf-core/rnaseq is accepted with a `condition` column added. Closes #363 and #172 (by @pinin4fjords)
+- #380 - Add a Splicing section to the MultiQC report summarising each analysis per contrast (significant calls, effect sizes, design checks, genes the analyses agree on and p-value distributions), feed rMATS results to the new MultiQC rMATS module, and add SUPPA2 and LeafCutter sections. Closes #379 (by @pinin4fjords)
+- #380 - Add `--stager_alpha` and `--aspli_bin_fdr` for the stageR target OFDR and the ASpli bin FDR cutoff, both 0.05 as before, so that the MultiQC splicing summary counts significant features with the thresholds the tools ran with (by @pinin4fjords)
+- #380 - Run RSeQC junction_saturation.py on the genome BAM files and show its saturation curves in the MultiQC report. This adds one RSeQC run per BAM file, and so some runtime, which `--skip_junction_saturation` skips (by @pinin4fjords)
+- #381 - Cite the tools that ran, with their versions and references, in the Methods Description section of the MultiQC report, using the nf-core-utils plugin with the versions the processes report and the `meta.yml` of their modules (by @pinin4fjords)
+- #384 - Publish a `{contrast}{_paired}.samples.tsv` table with each rMATS contrast, naming the sample, condition, role and BAM file behind each `SAMPLE_1` and `SAMPLE_2` position, and fix the swapped condition labels and mixed strandedness in the paired samplesheet example of the usage docs. Closes #366 (by @piplus2)
+- #387 - Use the contrastsheet `blocking` column in edgeR DEU: the blocking variables are added to the design matrix, `~ 0 + condition + batch`. A contrast with blocking variables is fitted on the samples of its two conditions, so with more than two conditions it is fitted on fewer samples than a contrast without them. Part of #362 (by @pinin4fjords)
+- #388 - Use the contrastsheet `blocking` column in LeafCutter differential splicing, as confounders in the groups file. Part of #362 (by @pinin4fjords)
+- #389 - **Breaking change**: Use the contrastsheet `blocking` column in IsoformSwitchAnalyzeR as covariates of its switch test. IsoformSwitchAnalyzeR now runs once per contrast, so that each contrast has its own covariates, and its outputs are in `isoformswitchanalyzer/{contrast}/` instead of `isoformswitchanalyzer/`; the `common_switch_consequences.pdf` is per contrast. With more than two conditions the results change even without `blocking`, as each run sees only the samples of its contrast, and the ORF, sequence and plot steps run once per contrast. Part of #362 (by @pinin4fjords)
+- #390 - Use the contrastsheet `blocking` column in rMATS for paired designs: a contrast whose blocking variable pairs each treatment sample with one control sample is tested with the paired model, with the samples matched by that variable. Other blocking variables are ignored. Part of #362 (by @pinin4fjords)
+- #398 - Add a PCA of SUPPA2 local event PSI, computed as in psichomics, to the SUPPA2 section of the MultiQC report, one tab per route, coloured by condition. Coordinates, variance and event loadings are published in `<route>/suppa/psi_pca/`; `--psi_pca_min_tpm` and `--psi_pca_missing_fraction` set the filters, and `--skip_psi_pca` turns it off. Closes #397 (by @piplus2)
+- #409 - Add `--skip_poly_g_trimming` to turn off Trim Galore's automatic poly-G trimming (by @FelixKrueger)
+
+### Changed
+
+- #341 - The test profiles and nf-tests use `chrX_subset/` from nf-core/test-datasets, a 3.4 Mb part of chrX with 82 genes and 10,000 read pairs per sample, instead of all of chrX. The STAR index of the tests drops from 1.7 GB to 42 MB, the Salmon index from 0.9 GB to 23 MB and STAR alignment from 4.9 GB to under 1 GB of memory. The LeafCutter reverse stranded subworkflow test runs on reverse stranded alignments (by @piplus2)
+- #348 - Template update to nf-core/tools 4.2.1, with FastQC 0.13.0 and nft-utils 1.2.1. nf-schema stays at 2.7.2, as later versions fail when a parameter is `null` ([nextflow-io/nf-schema#240](https://github.com/nextflow-io/nf-schema/issues/240)) (by @piplus2)
+- #349 - Set `manifest.diagram` to the metro map, which the 4.2.1 template update left out. Nextflow 26.04 warns that the option is unrecognised; Nextflow 26.10 and later accept it (by @piplus2)
+- #352 - Template update to nf-core/tools 4.2.2. nf-schema stays at 2.7.2 for the reason given under #348 (by @piplus2)
+- #353 - Clean up lint warnings and ignored lint tests, and fix the `PIPELINE_INITIALISATION` failure tests on the latest Nextflow (by @piplus2)
+- #371 - The `symbol` column of the ASpli tables holds the gene names of the gene annotation table, where it held the gene IDs, so it follows `--gtf_extra_attributes`. A gene with no name keeps its ID (requested by @pinin4fjords, done by @piplus2)
+- #372 - The gene annotation tables are built from the gffread transcript table tximport uses, which now runs with every run and gains `gene_biotype` and `gene_type` columns (requested by @pinin4fjords, done by @piplus2)
+- #376 - **Breaking change**: Replace the vendored `utils_nextflow_pipeline`, `utils_nfcore_pipeline` and `utils_nfschema_plugin` subworkflows with the `nf-core-utils@0.7.0` plugin, as in nf-core/rnaseq, and remove the unused `custom/dumpsoftwareversions` module. The completion email is skipped on Seqera Platform launches unless `--force_completion_email` is set (by @pinin4fjords)
+- #378 - **Breaking change**: Replace local modules with nf-core ones (tximport, edgeR exon usage, STAR alignment, GTF and FASTA preparation). edgeR 4 changes the edgeR results tables, file names and R objects, tximport writes SummarizedExperiment objects, and DRIMSeq (1.38.0) reads them. A GTF sharing no sequence with the genome FASTA stops the run. See the PR for the full list of output changes (by @pinin4fjords)
+- #386 - Redraw the metro map with nf-metro 3.2.0 from `assets/metro_map.mmd`, adding strandedness inference, the RSeQC strand check, Salmon quantification of the reads and an entry point for each samplesheet input type. The README shows an animated version, and `docs/dev/metro_map.md` describes how to regenerate it (by @pinin4fjords)
+- #387 - A `condition` with a comma or a quote in the samplesheet is rejected, and the contrastsheet `blocking` column must hold semicolon-separated column names without spaces (by @pinin4fjords)
+- #395 - Create the STAR index inputs of the `genomeparamsupgrade` tests in the tests and read the inputs of the `stager` test from nf-core/test-datasets, so that these tests do not store test data in the repository (by @pinin4fjords)
+- #402 - The full-size test profile also runs LeafCutter, ASpli and the RSeQC strand check, with `--leafcutter_ds_min_samples_per_intron 3` for its three samples per condition (by @pinin4fjords)
+- #404 - Update Trim Galore to 2.7.0, whose nf-core module requests the `process_medium` 36 GB of memory instead of 1 GB, and pass its JSON report to MultiQC to restore the trimming section (by @FelixKrueger)
+- #405 - The pipeline nf-tests snapshot the versions file without its `Workflow` key, as nf-core/rnaseq does, so that bumping the pipeline version no longer changes the snapshots (by @pinin4fjords)
+
+### Deprecated
+
+- #350 - The contrastsheet columns `contrast`, `treatment` and `control` still work but print a warning. Use `id`, `target` and `reference` instead (requested by @adomingues, done by @piplus2)
+- #375 - `--source` is ignored with a warning, as the samplesheet columns give the input type. A `--source transcriptome_bam` samplesheet from 2.0 has the `genome_bam` column that 2.0 required but did not use, so it also runs rMATS, DEXSeq exon usage, edgeR, MISO and RSeQC junction saturation, and stops if the genome BAM headers do not match `--fasta`. Remove the `genome_bam` column to run only the transcript-based analyses (by @pinin4fjords)
+
+### Fixed
+
+- #360 - Skip the sashimi plot of a requested gene that is not in the GTF, with a warning, instead of failing the run. Gene IDs match with or without a version suffix. Closes #357 (by @pinin4fjords)
+- #361 - **Breaking change**: When `--rmats_read_len` is not set, rMATS uses the median read length from the samtools stats of the genome BAM files instead of a default of 40. This changes the rMATS results of the test profile, which has 75 bp reads. Closes #358 (by @pinin4fjords)
+- #367 - Pass the workflow summary and methods description to MultiQC once instead of twice (by @pinin4fjords)
+- #368 - Fail at startup when the contrastsheet repeats an `id` (or deprecated `contrast`). Rows with the same id were merged into one rMATS run, which failed with "given 2 times in input", or overwrote each other's DEXSeq results without an error (by @pinin4fjords)
+- #377 - Clear the Nextflow warnings of the test runs, make the outdir pre-commit hook executable, and find the BAM files the pipeline tests snapshot with `getAllFilesFromDir` (by @pinin4fjords)
+- #399 - With transcriptome BAM input and no genome BAM files, publish only the SAMtools statistics of the transcriptome BAM files, not sorted copies of them named as genome alignments. Warn that `--strand_check` is ignored when there are no genome BAM files (by @pinin4fjords)
+- #400 - Report regtools in the software versions and cite it in the MultiQC methods section, by updating the nf-core `regtools/junctionsextract` module, and complete the `meta.yml` components, inputs, outputs and version topics of local subworkflows and modules (by @pinin4fjords)
+- #401 - Run SUPPA2 diffSplice once per pair of conditions, so contrasts that differ only in `blocking` no longer double the SUPPA2 counts of the MultiQC summary. Judge blocking variables on the rank of the design, so nested variables such as donor within batch are accepted, and stop on variables jointly confounded with the condition. Reserve the blocking names `exon` and `sampleID`, and stop when a contrast's `target` or `reference` is not a samplesheet condition. Part of #362 (by @pinin4fjords)
+- #402 - Declare `--aspli`, `--aspli_read_len`, `--aspli_bin_fdr`, `--stager_alpha`, `--skip_junction_saturation`, `--skip_psi_pca`, `--psi_pca_min_tpm`, `--psi_pca_missing_fraction`, `--genome` and `--monochrome_logs` in the `main.nf` params block, so that a value given on the command line has its type: `--aspli false` ran ASpli (by @pinin4fjords)
+- #402 - Load the nf-core-utils plugin in the AWS full-size test, and run the pipeline nf-tests when the `test_aspli`, `test_genome_bam`, `test_rnaseq_bams`, `test_salmon_results` or `test_transcriptome_bam` profile changes (by @pinin4fjords)
+- #403 - Fix the MultiQC splicing summary. MultiQC sample-name cleaning no longer shortens or merges contrast, gene and sample names, and genes sharing a name are told apart by ID. Shared Genes stays a table above 500 rows, and the p-value plots show values above 30%. The rMATS and SUPPA2 notes follow `--rmats_splice_diff_cutoff`, `--diffsplice_gene_correction` and `--diffsplice_method`. The edgeR design check counts the replicates of the whole run unless the contrast has blocking. General Statistics no longer merges sample `S1_1` into paired-end sample `S1` (by @pinin4fjords)
+- #408 - Update the Trim Galore docs and parameter help for 2.x (by @FelixKrueger)
+- #409 - Fix the ignored `--three_prime_clip_r1` and `--three_prime_clip_r2` arguments of `TRIMGALORE` (by @FelixKrueger)
+
 ## v2.0.1 - Fenix Reborn - [2026-11-27]
 
 ### Fixed

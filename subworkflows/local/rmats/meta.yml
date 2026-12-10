@@ -21,8 +21,16 @@ input:
   - ch_contrastsheet:
       type: map
       description: |
-        Channel containing one map per contrast. Ignored when the samplesheet has a single condition
-        Structure: [ contrast: val(contrast), treatment: val(condition), control: val(condition) ]
+        Channel containing one map per contrast. Ignored when the samplesheet has a single condition.
+        A `blocking` column with one variable that pairs each treatment sample with one control sample
+        makes the contrast a paired one
+        Structure: [ contrast: val(contrast), treatment: val(condition), control: val(condition), blocking: val(columns) (when set) ]
+  - ch_design_rows:
+      type: map
+      description: |
+        Value channel with the design row of each sample, with its condition and the blocking
+        variables of the contrasts, as resolved by `PIPELINE_INITIALISATION`
+        Structure: [ sample: [ column: value ] ]
   - ch_bam:
       type: file
       description: |
@@ -39,12 +47,15 @@ input:
   - rmats_read_len:
       type: integer
       description: |
-        Read length given to `--readLength` in both rMATS steps
+        Value channel containing the read length given to `--readLength` in both rMATS steps.
+        A plain integer works too, as Nextflow turns it into a value channel
+        Structure: val(read_length)
   - rmats_paired_stats:
       type: boolean
       description: |
-        Whether treatment and control samples are paired. Every condition of a contrast must then
-        have the same number of samples
+        Whether treatment and control samples are paired by their position. A contrast whose
+        blocking variable pairs its samples is always paired. Every condition of a paired contrast
+        must have the same number of samples
 output:
   - rmats:
       type: file
@@ -72,6 +83,13 @@ output:
         empty in single condition mode
         Structure: [ val(contrast), path(txt) ]
       pattern: "*_bamlist.txt"
+  - samples:
+      type: file
+      description: |
+        Channel containing the table of each contrast that names the sample behind every
+        position of the rMATS `_SAMPLE_1` and `_SAMPLE_2` columns
+        Structure: [ val(contrast), path(tsv) ]
+      pattern: "*.samples.tsv"
   - mats:
       type: file
       description: |

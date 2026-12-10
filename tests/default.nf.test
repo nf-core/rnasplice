@@ -24,23 +24,37 @@ nextflow_pipeline {
             // Sorted BAM files: left out of stable_content by the ignoreFile, as the conda and
             // container builds of samtools write different BAM headers, and snapshotted by the
             // md5 of their alignments instead
-            def sorted_bams = []
-            new File(params.outdir).eachFileRecurse { bam_file -> if (bam_file.name.endsWith('_sorted.bam')) { sorted_bams << bam_file } }
-            sorted_bams = sorted_bams.sort { bam_file -> bam_file.path }.collectEntries { bam_file -> [ bam_file.name, bam(bam_file.path).getSamLinesMD5() ] }
+            def sorted_bams = getAllFilesFromDir(params.outdir, include: ['*_sorted.bam', '**/*_sorted.bam'])
+                .collectEntries { bam_file -> [ bam_file.name, bam(bam_file.toString()).getSamLinesMD5() ] }
 
             // edgeR exon usage tables: left out of stable_content by the ignoreFile, as builds
             // of edgeR differ in the last digits, and snapshotted by their rounded values
             def edger_tables = new File("${params.outdir}/star_salmon/edger").listFiles()
-                .findAll { table -> table.name ==~ /contrast_.*\.usage\..*\.csv/ }
+                .findAll { table -> table.name ==~ /.*\.edger\.diffsplice\.(results|simes|gene)\.tsv/ }
                 .sort { table -> table.name }
-                .collectEntries { table -> [ table.name, RoundedCsv.md5(table) ] }
+                .collectEntries { table -> [ table.name, RoundedCsv.md5(table, 6, '\t') ] }
+
+            def differential_splicing = new File("${params.outdir}/multiqc/multiqc_data/multiqc_differential_splicing_table.txt").readLines().collect { line -> line.split('\t', -1) }
 
             assert workflow.success
 
             assertAll(
+                { assert differential_splicing.drop(1).collect { row -> row[0] } == [ 'GBR-YRI', 'YRI-GBR' ] },
+                { assert differential_splicing[0].toList().containsAll([
+                    'dexseq_deu_genes',
+                    'edger_deu_genes',
+                    'dexseq_dtu_stager_star_genes',
+                    'dexseq_dtu_stager_salmon_genes',
+                    'suppa2_star_events',
+                    'suppa2_salmon_events',
+                    'isoformswitchanalyzer_salmon_genes_with_switches',
+                    'rmats_jc_events',
+                ]) },
+                // Inferred from the 75 bp test reads
+                { assert RmatsReadLength.fromWorkDir("${launchDir}/work") == [ prep: [ '75' ], post: [ '75' ] ] },
                 { assert snapshot(
-                    // Remove Nextflow version to prevent cross-version testing failures
-                    removeNextflowVersion("$outputDir/pipeline_info/nf_core_rnasplice_software_mqc_versions.yml"),
+                    // Remove the Workflow key (Nextflow and pipeline versions) so that releases and Nextflow upgrades do not change the snapshot
+                    removeFromYamlMap("$outputDir/pipeline_info/nf_core_rnasplice_software_mqc_versions.yml", "Workflow"),
 
                     // Snapshot the clean directory structure
                     stable_path,

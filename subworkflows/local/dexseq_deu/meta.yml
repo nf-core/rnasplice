@@ -11,6 +11,7 @@ components:
   - dexseq/prepareannotation
   - dexseq/count
   - dexseq/exon
+  - geneannotation/annotate
 input:
   - gtf:
       type: file
@@ -38,19 +39,34 @@ input:
         Whether to use the annotation supplied through `ch_dexseq_gff`. When false, `gtf` is
         flattened into a DEXSeq annotation with `DEXSEQ_PREPAREANNOTATION` instead
         Structure: [ val(skip_annotation) ]
-  - ch_samplesheet:
+  - ch_design:
       type: file
       description: |
-        The input channel containing the samplesheet, which assigns each sample to a condition
-        Structure: [ path(samplesheet) ]
+        The input channel containing the design file, which assigns each sample to a condition
+        and holds its blocking variables, with the values cleaned by `PIPELINE_INITIALISATION`
+        Structure: [ path(design) ]
       pattern: "*.csv"
   - ch_contrastsheet:
       type: map
       description: |
         The input channel containing the parsed contrastsheet, one row per contrast.
-        `DEXSEQ_EXON` runs once per contrast, with the contrast name as its id
-        Structure: [ contrast: val(contrast), treatment: val(condition), control: val(condition) ]
+        `DEXSEQ_EXON` runs once per contrast, with the contrast name as its id. The optional
+        blocking holds samplesheet columns to adjust for, separated by semicolons
+        Structure: [ contrast: val(contrast), treatment: val(condition), control: val(condition), blocking: val(columns) ]
+  - ch_gene_annotation:
+      type: file
+      description: |
+        The input channel containing the gene annotation table of `GENEANNOTATION_TABLES`,
+        as a value channel, that the annotated copies of the results tables are made from
+        Structure: [ val(meta), path(tsv) ]
+      pattern: "*.gene_annotation.tsv"
 output:
+  - counts:
+      type: file
+      description: |
+        Channel containing the exon bin counts of each sample
+        Structure: [ val(meta), path(txt) ]
+      pattern: "*.txt"
   - dexseq_clean_txt:
       type: file
       description: |
@@ -93,6 +109,13 @@ output:
         Channel containing the DEXSeq plots of the top significant genes, one PDF per contrast
         Structure: [ val(meta), path(pdf) ]
       pattern: "*.dexseq.plots.pdf"
+  - dexseq_annotated_tsv:
+      type: file
+      description: |
+        Channel containing copies of the exon level results and gene level q-values with
+        the gene name and biotype after `groupID`, two per contrast
+        Structure: [ val(meta), path(tsv) ]
+      pattern: "*.dexseq.{results,gene_qvalues}.annotated.tsv"
 authors:
   - "@bensouthgate"
   - "@jma1991"
