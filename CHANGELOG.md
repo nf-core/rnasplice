@@ -49,6 +49,7 @@ Detailed in the sections below:
 - #389 - **Breaking change**: Use the contrastsheet `blocking` column in IsoformSwitchAnalyzeR as covariates of its switch test. IsoformSwitchAnalyzeR now runs once per contrast, so that each contrast has its own covariates, and its outputs are in `isoformswitchanalyzer/{contrast}/` instead of `isoformswitchanalyzer/`; the `common_switch_consequences.pdf` is per contrast. With more than two conditions the results change even without `blocking`, as each run sees only the samples of its contrast, and the ORF, sequence and plot steps run once per contrast. Part of #362 (by @pinin4fjords)
 - #390 - Use the contrastsheet `blocking` column in rMATS for paired designs: a contrast whose blocking variable pairs each treatment sample with one control sample is tested with the paired model, with the samples matched by that variable. Other blocking variables are ignored. Part of #362 (by @pinin4fjords)
 - #398 - Add a PCA of SUPPA2 local event PSI, computed as in psichomics, to the SUPPA2 section of the MultiQC report, one tab per route, coloured by condition. Coordinates, variance and event loadings are published in `<route>/suppa/psi_pca/`; `--psi_pca_min_tpm` and `--psi_pca_missing_fraction` set the filters, and `--skip_psi_pca` turns it off. Closes #397 (by @piplus2)
+- #409 - Add `--skip_poly_g_trimming` to turn off Trim Galore's automatic poly-G trimming (by @FelixKrueger)
 
 ### Changed
 
@@ -87,6 +88,7 @@ Detailed in the sections below:
 - #402 - Load the nf-core-utils plugin in the AWS full-size test, and run the pipeline nf-tests when the `test_aspli`, `test_genome_bam`, `test_rnaseq_bams`, `test_salmon_results` or `test_transcriptome_bam` profile changes (by @pinin4fjords)
 - #403 - Fix the MultiQC splicing summary. MultiQC sample-name cleaning no longer shortens or merges contrast, gene and sample names, and genes sharing a name are told apart by ID. Shared Genes stays a table above 500 rows, and the p-value plots show values above 30%. The rMATS and SUPPA2 notes follow `--rmats_splice_diff_cutoff`, `--diffsplice_gene_correction` and `--diffsplice_method`. The edgeR design check counts the replicates of the whole run unless the contrast has blocking. General Statistics no longer merges sample `S1_1` into paired-end sample `S1` (by @pinin4fjords)
 - #408 - Update the Trim Galore docs and parameter help for 2.x (by @FelixKrueger)
+- #409 - Fix the ignored `--three_prime_clip_r1` and `--three_prime_clip_r2` arguments of `TRIMGALORE` (by @FelixKrueger)
 
 ## v2.0.1 - Fenix Reborn - [2026-11-27]
 
