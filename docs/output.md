@@ -105,7 +105,7 @@ The MultiQC report has a "FastQC (raw)" section for the input reads and a "FastQ
 
 </details>
 
-[Trim Galore](https://github.com/FelixKrueger/TrimGalore) trims adapter sequence and low-quality bases from FastQ files, detecting the adapter automatically, and runs FastQC on the trimmed reads. It also trims 3' poly-G tails from all reads when enough of the first million reads end in a run of Gs. `--clip_r1`, `--clip_r2` and `--trim_nextseq` set its trimming options, `--skip_trimgalore_fastqc` skips its FastQC, and `--skip_trimming` skips trimming altogether.
+[Trim Galore](https://github.com/FelixKrueger/TrimGalore) trims adapter sequence and low-quality bases from FastQ files, detecting the adapter automatically, and runs FastQC on the trimmed reads. It also trims 3' poly-G tails from all reads when enough of the first million reads end in a run of Gs. `--clip_r1`, `--clip_r2`, `--three_prime_clip_r1`, `--three_prime_clip_r2` and `--trim_nextseq` set its trimming options, `--skip_poly_g_trimming` turns off its poly-G trimming, `--skip_trimgalore_fastqc` skips its FastQC, and `--skip_trimming` skips trimming altogether.
 
 :::note
 The pipeline sets Trim Galore's `--cores` to the task's CPUs minus 4 for paired-end data, or minus 3 for single-end data, kept between 1 and 8. At `--cores 1` Trim Galore runs on a single thread. At `--cores N` of 2 or more, trimming runs up to N+4 threads and the bundled FastQC then runs N+4.

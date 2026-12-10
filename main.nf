@@ -39,6 +39,7 @@ params {
     save_trimmed: Boolean
     skip_trimming: Boolean
     skip_trimgalore_fastqc: Boolean
+    skip_poly_g_trimming: Boolean
     min_trimmed_reads: Integer = 10000
 
     // Alignment

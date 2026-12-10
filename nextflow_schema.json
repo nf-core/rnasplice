@@ -344,7 +344,7 @@
                 "three_prime_clip_r2": {
                     "type": "integer",
                     "fa_icon": "fas fa-cut",
-                    "description": "Instructs Trim Galore to remove bp from the 3' end of read 2 AFTER adapter/quality trimming has been performed.",
+                    "description": "Instructs Trim Galore to remove bp from the 3' end of read 2 AFTER adapter/quality trimming has been performed (paired-end reads only).",
                     "minimum": 0
                 },
                 "trim_nextseq": {
@@ -367,6 +367,12 @@
                 "skip_trimgalore_fastqc": {
                     "type": "boolean",
                     "description": "Skip Trim Galore's FastQC.",
+                    "fa_icon": "fas fa-fast-forward"
+                },
+                "skip_poly_g_trimming": {
+                    "type": "boolean",
+                    "description": "Skip Trim Galore's automatic poly-G trimming.",
+                    "help_text": "Trim Galore trims 3' poly-G tails from all reads when enough of the first million reads end in a run of Gs. This passes `--no_poly_g` to turn that off. `--trim_nextseq` still trims trailing Gs as part of its quality cutoff.",
                     "fa_icon": "fas fa-fast-forward"
                 },
                 "min_trimmed_reads": {
