@@ -80,6 +80,9 @@
                 "LEAFCUTTER_GTFTOEXONS": {
                     "leafcutter": "2.0.3"
                 },
+                "LEAFCUTTER_RENAMECHROMS": {
+                    "gawk": "5.3.1"
+                },
                 "MAKE_TRANSCRIPTS_FASTA": {
                     "rsem": "1.3.1",
                     "star": "2.7.10a"
@@ -965,8 +968,8 @@
                 "ERR188428.junc:md5,68c72ba1614d479511b41d81de714364",
                 "ERR188454.junc:md5,ea437eaa94b2876673d9703a9aeda341",
                 "ERR204916.junc:md5,a607fcb5e68adfa1be9c2262c380fcab",
-                "lc_pooled:md5,21dec5398f8d1289daa282b4638c12bf",
-                "lc_refined:md5,db3d36def298c7fae6e7a843ce52c2ce",
+                "lc_pooled:md5,1d33ac250a8f30fc4513aba5927f1dad",
+                "lc_refined:md5,604878d366dd689b78ffb276a489191c",
                 "lc_sortedlibs:md5,de8c5c512e43f549f32762dd9faa6c5b",
                 "ERR188383.SJ.out.tab:md5,eac5cb7bb66519ca4193c9d4559f955b",
                 "ERR188428.SJ.out.tab:md5,66d4c5e629b2901756fec2d5fe06a5b9",
@@ -1068,10 +1071,10 @@
                 "ERR204916_sorted.bam": "1f2abfcbb9697c56744ffb5fcfeb9f17"
             }
         ],
-        "timestamp": "2026-12-07T13:55:41.899243106",
+        "timestamp": "2026-12-14T12:47:44.67606815",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "26.04.0"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.4"
         }
     }
 }
