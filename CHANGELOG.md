@@ -3,7 +3,7 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v2.1.0 - Fenix Reborn - [TBC]
+## v2.1.0 - Fenix Reborn - [2026-12-14]
 
 This release adds ASpli, LeafCutter differential splicing and strandedness inference, uses the contrastsheet `blocking` column in five of the analyses, takes the input type from the samplesheet columns, and adds a Splicing section to the MultiQC report.
 
