@@ -36,7 +36,7 @@ output:
             e.g. `[ id:'genome' ]`
       - "*.exons.txt.gz":
           type: file
-          description: Gzipped tab-separated table of exons, with the columns chr, start, end, strand and gene_name. Chromosome names are all prefixed with chr if the first one does not contain chr, as leafcutter-ds does.
+          description: Gzipped tab-separated table of exons, with the columns chr, start, end, strand and gene_name. Chromosome names are renamed as LEAFCUTTER_RENAMECHROMS renames those of the junctions, with every `:` replaced by `_` and `chr` prefixed to the names that do not contain it.
           pattern: "*.exons.txt.gz"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV

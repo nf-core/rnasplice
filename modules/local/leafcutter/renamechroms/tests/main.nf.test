@@ -1,0 +1,67 @@
+// nf-core modules test leafcutter/renamechroms
+nextflow_process {
+
+    name "Test Process LEAFCUTTER_RENAMECHROMS"
+    script "../main.nf"
+    process "LEAFCUTTER_RENAMECHROMS"
+
+    tag "modules"
+    tag "modules_local"
+    tag "leafcutter"
+    tag "leafcutter/renamechroms"
+
+    // One junction for each kind of name: Ensembl, UCSC/GENCODE, a GENCODE scaffold, an HLA
+    // contig of a GRCh38 analysis set, and a name that contains `chr` without starting with it
+    test("mixed chromosome names") {
+
+        when {
+            process {
+                """
+                def junc = file("\${workDir}/sample1.junc")
+                junc.text = [ '1', 'chr1', 'GL000009.2', 'HLA-A*01:01:01:01', 'Gm_chr01' ]
+                    .collect { chrom -> [ chrom, '100', '300', '.', '5', '+', '100', '300', '255,0,0', '2', '50,50', '0,150' ].join('\\t') }
+                    .join('\\n') + '\\n'
+                input[0] = [ [ id:'sample1' ], junc ]
+                """
+            }
+        }
+
+        then {
+            def junc = path(process.out.junc[0][1])
+            assertAll(
+                { assert process.success },
+                // leafcutter-cluster takes the sample name from the file name
+                { assert junc.fileName.toString() == 'sample1.junc' },
+                { assert junc.readLines().collect { line -> line.split('\t')[0] } == [ 'chr1', 'chr1', 'chrGL000009.2', 'chrHLA-A*01_01_01_01', 'Gm_chr01' ] },
+                // Only the chromosome names change
+                { assert junc.readLines().every { line -> line.split('\t').drop(1).join('\t') == '100\t300\t.\t5\t+\t100\t300\t255,0,0\t2\t50,50\t0,150' } },
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
+    test("mixed chromosome names - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                def junc = file("\${workDir}/sample1.junc")
+                junc.text = 'chr1\\t100\\t300\\t.\\t5\\t+\\t100\\t300\\t255,0,0\\t2\\t50,50\\t0,150\\n'
+                input[0] = [ [ id:'sample1' ], junc ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
+}

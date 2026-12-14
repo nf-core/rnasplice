@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: "leafcutter_renamechroms"
+description: Rename the chromosomes of a regtools junction file so that LeafCutter can cluster them and match them to the exon table of LEAFCUTTER_GTFTOEXONS
+keywords:
+  - alternative splicing
+  - junctions
+  - chromosome names
+tools:
+  - "gawk":
+      description: "GNU awk"
+      homepage: "https://www.gnu.org/software/gawk/"
+      documentation: "https://www.gnu.org/software/gawk/manual/"
+      tool_dev_url: "https://git.savannah.gnu.org/cgit/gawk.git"
+      licence: ["GPL v3"]
+      identifier: ""
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - junc:
+        type: file
+        description: Junction file from regtools junctions extract, in BED12 format
+        pattern: "*.junc"
+        ontologies:
+          - edam: http://edamontology.org/format_3586 # BED12
+output:
+  junc:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "renamed/*.junc":
+          type: file
+          description: The junction file under the same name, with every `:` in the chromosome names replaced by `_`, and `chr` prefixed to the names that do not contain it
+          pattern: "renamed/*.junc"
+          ontologies:
+            - edam: http://edamontology.org/format_3586 # BED12
+  versions_gawk:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - gawk:
+          type: string
+          description: The name of the tool
+      - awk -Wversion | sed '1!d; s/.*Awk //; s/,.*//':
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - gawk:
+          type: string
+          description: The name of the tool
+      - awk -Wversion | sed '1!d; s/.*Awk //; s/,.*//':
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@piplus2"
+maintainers:
+  - "@piplus2"
