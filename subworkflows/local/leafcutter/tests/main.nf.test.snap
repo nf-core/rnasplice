@@ -117,7 +117,7 @@
                     {
                         "id": "genome"
                     },
-                    "genome.exons.txt.gz:md5,8c60d34e6cc1d0384e4a692e38ded115"
+                    "genome.exons.txt.gz:md5,9d5114789579049623b489bb8bba4c45"
                 ]
             ],
             [
@@ -155,10 +155,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-12-02T10:03:45.127766697",
+        "timestamp": "2026-12-14T10:34:49.25300532",
         "meta": {
-            "nf-test": "0.9.4",
-            "nextflow": "26.10.6"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.4"
         }
     },
     "human chrX - reverse stranded": {
@@ -248,7 +248,7 @@
                     {
                         "id": "genome"
                     },
-                    "genome.exons.txt.gz:md5,8c60d34e6cc1d0384e4a692e38ded115"
+                    "genome.exons.txt.gz:md5,9d5114789579049623b489bb8bba4c45"
                 ]
             ],
             [
@@ -280,10 +280,10 @@
                 ]
             ]
         ],
-        "timestamp": "2026-11-20T16:26:23.657475874",
+        "timestamp": "2026-12-14T10:35:18.98071082",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.3"
+            "nextflow": "26.04.4"
         }
     },
     "human chrX - stub": {

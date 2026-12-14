@@ -28,6 +28,9 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert lines[0] == "chr\tstart\tend\tstrand\tgene_name" },
+                // The GTF names the chromosome X, which gets the `chr` prefix leafcutter-ds needs
+                // (https://github.com/leafcutter2/leafcutter-ds/issues/5)
+                { assert lines.drop(1).every { it.startsWith("chrX\t") } },
                 { assert snapshot(
                     process.out,
                     process.out.findAll { key, val -> key.startsWith('versions') }

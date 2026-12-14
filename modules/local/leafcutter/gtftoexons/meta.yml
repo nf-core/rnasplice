@@ -36,7 +36,7 @@ output:
             e.g. `[ id:'genome' ]`
       - "*.exons.txt.gz":
           type: file
-          description: Gzipped tab-separated table of exons, with the columns chr, start, end, strand and gene_name
+          description: Gzipped tab-separated table of exons, with the columns chr, start, end, strand and gene_name. Chromosome names are prefixed with chr if they do not have it.
           pattern: "*.exons.txt.gz"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
