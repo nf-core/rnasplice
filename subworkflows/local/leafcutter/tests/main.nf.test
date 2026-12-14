@@ -303,7 +303,7 @@ nextflow_workflow {
                 { assert regtools.size() == 2 },
                 { assert regtools.every { script -> script.contains('-a 8 -m 50 -M 100000') } },
                 { assert cluster.size() == 1 },
-                { assert cluster[0].contains('-l 100000 -m 10 -p 0.001') },
+                { assert cluster[0].contains('-l 100000 -m 10 -p 0.001 --nochromcheck True') },
                 { assert ds.size() == 0 },
                 { assert workflow.out.cluster_significance.size() == 0 },
                 { assert file("${outputDir}/../meta/nextflow.log").text.contains("LeafCutter contrast 'GBR-YRI' is not tested for differential splicing") }
