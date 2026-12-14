@@ -1,0 +1,67 @@
+nextflow_pipeline {
+
+    name "Test pipeline with transcriptome BAM input and no genome BAM files"
+    script "../main.nf"
+    profile "test_transcriptome_bam"
+    tag "pipeline"
+
+    test("-profile test_transcriptome_bam - transcriptome BAM files only") {
+
+        setup {
+            // `params` is not populated yet in a setup block, so the base path of
+            // `tests/nextflow.config` is spelled out here
+            def samplesheet = 'https://raw.githubusercontent.com/nf-core/test-datasets/rnasplice/chrX_subset/samplesheet/samplesheet_bam_transcriptome.csv'
+            def rows = URI.create(samplesheet).toURL().text.readLines().findAll { line -> line }.collect { line -> line.split(',', -1) as List }
+            def genome_bam = rows[0].indexOf('genome_bam')
+            new File("${launchDir}/samplesheet_transcriptome_bam_only.csv").text = rows
+                .collect { row -> (row.take(genome_bam) + row.drop(genome_bam + 1)).join(',') }
+                .join('\n') + '\n'
+        }
+
+        when {
+            params {
+                input = "${launchDir}/samplesheet_transcriptome_bam_only.csv"
+                outdir = "$outputDir"
+            }
+        }
+
+        then {
+            // stable_path: All files + folders in ${params.outdir}/ with a stable path
+            def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+
+            // stable_content: All files in ${params.outdir}/ with stable content
+            def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
+
+            def bam_files = getAllFilesFromDir(params.outdir, include: ['*.{bam,bai,csi}', '**/*.{bam,bai,csi}'])
+            def samtools_stats = getAllFilesFromDir(params.outdir, relative: true, include: ['star_salmon/samtools_stats/*'])
+
+            assert workflow.success
+
+            assertAll(
+                { assert bam_files.isEmpty() },
+                { assert samtools_stats.size() == 12 },
+                { assert snapshot(
+                    // Remove the Workflow key (Nextflow and pipeline versions) so that releases and Nextflow upgrades do not change the snapshot
+                    removeFromYamlMap("$outputDir/pipeline_info/nf_core_rnasplice_software_mqc_versions.yml", "Workflow"),
+
+                    // Snapshot the clean directory structure
+                    stable_path,
+
+                    // Snapshot the deterministic data file contents
+                    stable_content
+                ).match() }
+            )
+        }
+
+        cleanup {
+            // Only prune/delete on CI - keeping local VM state intact prevents
+            // cross-test launchDir wipes that break nf-test snapshot walks.
+            if (System.getenv("CI") == "true") {
+                if (System.getenv("NFT_PROFILE")?.contains("docker")) {
+                    "docker system prune -a -f --volumes".execute()
+                }
+                new File("${launchDir}").deleteDir()
+            }
+        }
+    }
+}

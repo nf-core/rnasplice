@@ -7,19 +7,19 @@ process ISOFORMSWITCHANALYZER {
         : 'community.wave.seqera.io/library/bioconductor-isoformswitchanalyzer_r-mass:93f7b7863f699086'}"
 
     input:
+    tuple val(meta), val(reference), val(target) // meta: [ id: contrast, blocking: semicolon separated samplesheet columns (when set) ]
+    path samplesheet            // path: /path/to/design.csv, the condition and blocking variables of each sample
     path salmon_output          // path: one Salmon quant directory per sample
     path gtf                    // path: /path/to/genes.gtf
     path transcript_sequences   // path: /path/to/transcripts.fa (isoform nucleotide sequences)
-    path samplesheet            // path: /path/to/samplesheet.csv
-    path contrastsheet          // path: /path/to/contrastsheet.csv
     val  alpha                  // val:  FDR cutoff for the isoform switch test
     val  dIF                    // val:  minimum absolute difference in isoform fraction
 
     output:
-    path "isoformswitchanalyzer_summary.csv"        , emit: isoformswitchanalyzer_summary
-    path "isoformswitchanalyzer_isoformfeatures.csv", emit: isoformswitchanalyzer_isoformFeatures
-    path "switchlist.rds"                           , emit: switchlist_rds
-    path "results"                                  , emit: results
+    tuple val(meta), path("isoformswitchanalyzer_summary.csv")        , emit: isoformswitchanalyzer_summary
+    tuple val(meta), path("isoformswitchanalyzer_isoformfeatures.csv"), emit: isoformswitchanalyzer_isoformFeatures
+    tuple val(meta), path("switchlist.rds")                           , emit: switchlist_rds
+    tuple val(meta), path("results")                                  , emit: results
     path "versions.yml"                             , topic: versions, emit: versions_isoformswitchanalyzer
 
     when:

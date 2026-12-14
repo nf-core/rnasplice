@@ -13,10 +13,19 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = channel.of([
-                    [ id:'test' ],
-                    file("\${projectDir}/modules/local/genomeparamsupgrade/tests/legacy_index", checkIfExists: true)
-                ])
+                def index = file("${outputDir}/legacy_index")
+                index.mkdirs()
+                file("\${index}/Genome").text = 'legacy Genome\\n'
+                file("\${index}/SA").text = 'legacy SA\\n'
+                file("\${index}/chrNameLength.txt").text = 'chr1\\t1000\\n'
+                file("\${index}/genomeParameters.txt").text = [
+                    'versionGenome\\t20201',
+                    'genomeFastaFiles\\tgenome.fa',
+                    'genomeSAindexNbases\\t14',
+                    'sjdbGTFfile\\tgenes.gtf',
+                    'sjdbOverhang\\t100'
+                ].join('\\n') + '\\n'
+                input[0] = channel.of([ [ id:'test' ], index ])
                 """
             }
         }
@@ -51,17 +60,28 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = channel.of([
-                    [ id:'test' ],
-                    file("\${projectDir}/modules/local/genomeparamsupgrade/tests/modern_index", checkIfExists: true)
-                ])
+                def index = file("${outputDir}/modern_index")
+                index.mkdirs()
+                file("\${index}/Genome").text = 'modern Genome\\n'
+                file("\${index}/SA").text = 'modern SA\\n'
+                file("\${index}/chrNameLength.txt").text = 'chr1\\t1000\\n'
+                file("\${index}/genomeParameters.txt").text = [
+                    'versionGenome\\t2.7.4a',
+                    'genomeType\\tFull',
+                    'genomeFastaFiles\\tgenome.fa',
+                    'genomeSAindexNbases\\t14',
+                    'genomeTransformType\\tNone',
+                    'genomeTransformVCF\\t-',
+                    'sjdbOverhang\\t100'
+                ].join('\\n') + '\\n'
+                input[0] = channel.of([ [ id:'test' ], index ])
                 """
             }
         }
 
         then {
             def params_file = file("${process.out.index[0][1]}/genomeParameters.txt")
-            def original = file("${projectDir}/modules/local/genomeparamsupgrade/tests/modern_index/genomeParameters.txt")
+            def original = file("${outputDir}/modern_index/genomeParameters.txt")
             assertAll(
                 { assert process.success },
                 { assert params_file.text == original.text },
@@ -78,10 +98,10 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = channel.of([
-                    [ id:'test' ],
-                    file("\${projectDir}/modules/local/genomeparamsupgrade/tests/legacy_index", checkIfExists: true)
-                ])
+                def index = file("${outputDir}/legacy_index")
+                index.mkdirs()
+                [ 'Genome', 'SA', 'chrNameLength.txt', 'genomeParameters.txt' ].each { name -> file("\${index}/\${name}").text = '' }
+                input[0] = channel.of([ [ id:'test' ], index ])
                 """
             }
         }

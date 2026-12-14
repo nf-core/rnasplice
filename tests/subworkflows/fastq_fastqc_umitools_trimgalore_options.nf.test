@@ -1,0 +1,124 @@
+nextflow_workflow {
+
+    name "Test the Trim Galore options of conf/modules.config"
+    script "../../subworkflows/nf-core/fastq_fastqc_umitools_trimgalore/main.nf"
+    workflow "FASTQ_FASTQC_UMITOOLS_TRIMGALORE"
+
+    tag "subworkflows"
+    tag "subworkflows/fastq_fastqc_umitools_trimgalore"
+    tag "trimgalore"
+
+    // The TRIMGALORE arguments come from conf/modules.config
+    test("sarscov2 - paired_end - three_prime_clip and skip_poly_g_trimming") {
+
+        when {
+            params {
+                skip_trimgalore_fastqc = true
+                three_prime_clip_r1    = 5
+                three_prime_clip_r2    = 3
+                skip_poly_g_trimming   = true
+            }
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1] = true  // skip_fastqc
+                input[2] = false // with_umi
+                input[3] = true  // skip_umi_extract
+                input[4] = false // skip_trimming
+                input[5] = 0     // umi_discard_read
+                input[6] = 0     // min_trimmed_reads
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            def report = TrimGaloreReport.readR1(workflow.out.trim_json)
+            assertAll(
+                { assert report.parameters.three_prime_clip_r1 == 5 },
+                { assert report.parameters.three_prime_clip_r2 == 3 },
+                { assert report.command_line.contains('--three_prime_clip_R1 5') },
+                { assert report.command_line.contains('--three_prime_clip_R2 3') },
+                { assert report.command_line.contains('--no_poly_g') }
+            )
+        }
+    }
+
+    test("sarscov2 - single_end - three_prime_clip_r2 is dropped") {
+
+        when {
+            params {
+                skip_trimgalore_fastqc = true
+                three_prime_clip_r1    = 5
+                three_prime_clip_r2    = 3
+            }
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:true ],
+                    [ file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true) ]
+                ])
+                input[1] = true  // skip_fastqc
+                input[2] = false // with_umi
+                input[3] = true  // skip_umi_extract
+                input[4] = false // skip_trimming
+                input[5] = 0     // umi_discard_read
+                input[6] = 0     // min_trimmed_reads
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            def report = TrimGaloreReport.readR1(workflow.out.trim_json)
+            assertAll(
+                { assert report.parameters.three_prime_clip_r1 == 5 },
+                { assert report.parameters.containsKey('three_prime_clip_r2') },
+                { assert report.parameters.three_prime_clip_r2 == null },
+                { assert !report.command_line.contains('three_prime_clip_R2') },
+                { assert !report.command_line.contains('--no_poly_g') }
+            )
+        }
+    }
+
+    test("sarscov2 - paired_end - defaults") {
+
+        when {
+            params {
+                skip_trimgalore_fastqc = true
+            }
+            workflow {
+                """
+                input[0] = channel.of([
+                    [ id:'test', single_end:false ],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ]
+                ])
+                input[1] = true  // skip_fastqc
+                input[2] = false // with_umi
+                input[3] = true  // skip_umi_extract
+                input[4] = false // skip_trimming
+                input[5] = 0     // umi_discard_read
+                input[6] = 0     // min_trimmed_reads
+                """
+            }
+        }
+
+        then {
+            assert workflow.success
+            def report = TrimGaloreReport.readR1(workflow.out.trim_json)
+            assertAll(
+                { assert !report.command_line.contains('three_prime_clip') },
+                { assert !report.command_line.contains('--no_poly_g') }
+            )
+        }
+    }
+}

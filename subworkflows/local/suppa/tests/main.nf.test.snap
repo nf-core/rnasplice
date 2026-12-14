@@ -23,8 +23,8 @@
                         "id": "suppa_tpm"
                     },
                     "suppa_tpm.psi",
-                    3920,
-                    "496252abbc7d667cf68f9a4e7dc9ff6c"
+                    339,
+                    "a71f5060ee49d45e982d9852fb40e528"
                 ]
             ],
             [
@@ -32,7 +32,7 @@
                     {
                         "id": "suppa_tpm"
                     },
-                    "suppa_tpm.psi_isoform.psi:md5,dac34ee93e6a196a474eb2be0979992a"
+                    "suppa_tpm.psi_isoform.psi:md5,a683502af002245232c9d32617ec1547"
                 ]
             ],
             [
@@ -41,14 +41,14 @@
                         "id": "suppa_tpm_GBR",
                         "condition": "GBR"
                     },
-                    "suppa_tpm_GBR.tpm:md5,38e5251565ac51e5e1a6f23ab83b6119"
+                    "suppa_tpm_GBR.tpm:md5,f00cd84a6caa69c6b8598c32fd23bfc7"
                 ],
                 [
                     {
                         "id": "suppa_tpm_YRI",
                         "condition": "YRI"
                     },
-                    "suppa_tpm_YRI.tpm:md5,abc32179e414a300d0bf80f9d3248a4a"
+                    "suppa_tpm_YRI.tpm:md5,c4ca9bc1155aacbdf46849d52416981f"
                 ]
             ],
             [
@@ -59,8 +59,8 @@
                         "condition": "GBR"
                     },
                     "local_GBR.psi",
-                    3920,
-                    "9c9f4370c1d0c7c2418ee768e03b91fb"
+                    339,
+                    "1a5a4add3d7671ddf0dfcc40486e3bdf"
                 ],
                 [
                     {
@@ -69,8 +69,8 @@
                         "condition": "YRI"
                     },
                     "local_YRI.psi",
-                    3920,
-                    "0b66b0e2e3649ff7492215968da9a908"
+                    339,
+                    "6cb548bde3788629fa74db0399d0bef5"
                 ]
             ],
             [
@@ -80,7 +80,7 @@
                         "level": "transcript",
                         "condition": "GBR"
                     },
-                    "transcript_GBR.psi:md5,f225eaf62e04ed5e247a8ed2751417c6"
+                    "transcript_GBR.psi:md5,899dec3e01e3e1803857033638756592"
                 ],
                 [
                     {
@@ -88,7 +88,7 @@
                         "level": "transcript",
                         "condition": "YRI"
                     },
-                    "transcript_YRI.psi:md5,77d4353e8f75245f2369302d22f9dd3e"
+                    "transcript_YRI.psi:md5,d3347f69b9325ce6b170b0244b73a03f"
                 ]
             ],
             [
@@ -248,9 +248,57 @@
                     },
                     "transcript_YRI-GBR.clustvec"
                 ]
+            ],
+            [
+                [
+                    {
+                        "id": "local_GBR-YRI",
+                        "level": "local",
+                        "treatment": "GBR",
+                        "control": "YRI"
+                    },
+                    "local_GBR-YRI.annotated.tsv",
+                    "event_id\tgene_name\tgene_biotype\tlocal_YRI-local_GBR_dPSI\tlocal_YRI-local_GBR_p-val",
+                    339
+                ],
+                [
+                    {
+                        "id": "local_YRI-GBR",
+                        "level": "local",
+                        "treatment": "YRI",
+                        "control": "GBR"
+                    },
+                    "local_YRI-GBR.annotated.tsv",
+                    "event_id\tgene_name\tgene_biotype\tlocal_GBR-local_YRI_dPSI\tlocal_GBR-local_YRI_p-val",
+                    339
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "transcript_GBR-YRI",
+                        "level": "transcript",
+                        "treatment": "GBR",
+                        "control": "YRI"
+                    },
+                    "transcript_GBR-YRI.annotated.tsv",
+                    "event_id\tgene_name\tgene_biotype\ttranscript_YRI-transcript_GBR_dPSI\ttranscript_YRI-transcript_GBR_p-val",
+                    274
+                ],
+                [
+                    {
+                        "id": "transcript_YRI-GBR",
+                        "level": "transcript",
+                        "treatment": "YRI",
+                        "control": "GBR"
+                    },
+                    "transcript_YRI-GBR.annotated.tsv",
+                    "event_id\tgene_name\tgene_biotype\ttranscript_GBR-transcript_YRI_dPSI\ttranscript_GBR-transcript_YRI_p-val",
+                    274
+                ]
             ]
         ],
-        "timestamp": "2026-10-08T13:52:30.849354552",
+        "timestamp": "2026-11-23T08:47:12.867990886",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.3"
@@ -266,8 +314,8 @@
                         "condition": "GBR"
                     },
                     "local_GBR.psi",
-                    3920,
-                    "9c9f4370c1d0c7c2418ee768e03b91fb"
+                    339,
+                    "1a5a4add3d7671ddf0dfcc40486e3bdf"
                 ],
                 [
                     {
@@ -276,8 +324,8 @@
                         "condition": "YRI"
                     },
                     "local_YRI.psi",
-                    3920,
-                    "0b66b0e2e3649ff7492215968da9a908"
+                    339,
+                    "6cb548bde3788629fa74db0399d0bef5"
                 ]
             ],
             [
@@ -321,7 +369,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-10-08T13:52:43.720011328",
+        "timestamp": "2026-10-23T11:31:16.42106393",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.3"
@@ -570,9 +618,49 @@
                     },
                     "transcript_YRI-GBR.clustvec:md5,d41d8cd98f00b204e9800998ecf8427e"
                 ]
+            ],
+            [
+                [
+                    {
+                        "id": "local_GBR-YRI",
+                        "level": "local",
+                        "treatment": "GBR",
+                        "control": "YRI"
+                    },
+                    "local_GBR-YRI.annotated.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                [
+                    {
+                        "id": "local_YRI-GBR",
+                        "level": "local",
+                        "treatment": "YRI",
+                        "control": "GBR"
+                    },
+                    "local_YRI-GBR.annotated.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "transcript_GBR-YRI",
+                        "level": "transcript",
+                        "treatment": "GBR",
+                        "control": "YRI"
+                    },
+                    "transcript_GBR-YRI.annotated.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                [
+                    {
+                        "id": "transcript_YRI-GBR",
+                        "level": "transcript",
+                        "treatment": "YRI",
+                        "control": "GBR"
+                    },
+                    "transcript_YRI-GBR.annotated.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
             ]
         ],
-        "timestamp": "2026-10-08T13:52:55.696071038",
+        "timestamp": "2026-11-23T08:48:06.31187233",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.3"

@@ -14,7 +14,7 @@ nextflow_pipeline {
         setup {
             // `params` is not populated yet in a setup block, so the base path of
             // `tests/nextflow.config` is spelled out here
-            def testdata = 'https://raw.githubusercontent.com/nf-core/test-datasets/rnasplice/testdata/'
+            def testdata = 'https://raw.githubusercontent.com/nf-core/test-datasets/rnasplice/chrX_subset/testdata/'
             def runs = [ 'GBR_SAMPLE': [ 'ERR188383', 'ERR188428' ], 'YRI_SAMPLE': [ 'ERR188454', 'ERR204916' ] ]
 
             def samplesheet = new File("${launchDir}/samplesheet_multiple_runs.csv")
@@ -49,8 +49,8 @@ nextflow_pipeline {
             assertAll(
                 { assert workflow.success },
 
-                // Remove Nextflow version to prevent cross-version testing failures
-                { assert snapshot(removeNextflowVersion("$outputDir/pipeline_info/nf_core_rnasplice_software_mqc_versions.yml")).match() },
+                // Remove the Workflow key (Nextflow and pipeline versions) so that releases and Nextflow upgrades do not change the snapshot
+                { assert snapshot(removeFromYamlMap("$outputDir/pipeline_info/nf_core_rnasplice_software_mqc_versions.yml", "Workflow")).match() },
 
                 // The runs of each sample were concatenated into one pair of reads
                 { assert published.contains('fastq/GBR_SAMPLE_1.merged.fastq.gz') },

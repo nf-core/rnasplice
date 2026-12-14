@@ -1,6 +1,6 @@
 nextflow_pipeline {
 
-    name "Test pipeline with --source salmon_results"
+    name "Test pipeline with Salmon results input"
     script "../main.nf"
     profile "test_salmon_results"
     tag "pipeline"
@@ -21,18 +21,26 @@ nextflow_pipeline {
             // stable_content: All files in ${params.outdir}/ with stable content
             def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
 
+            // tximport tables: left out of stable_content by the ignoreFile, so snapshotted here
+            // by their rounded values
+            def tximport_tables = ['salmon.merged.transcript_counts_dtu_scaled.tsv', 'tximport.tx2gene.tsv']
+                .collectEntries { name -> [ name, RoundedCsv.md5(new File("${params.outdir}/salmon/tximport/${name}"), 6, '\t') ] }
+
             assert workflow.success
 
             assertAll(
                 { assert snapshot(
-                    // Remove Nextflow version to prevent cross-version testing failures
-                    removeNextflowVersion("$outputDir/pipeline_info/nf_core_rnasplice_software_mqc_versions.yml"),
+                    // Remove the Workflow key (Nextflow and pipeline versions) so that releases and Nextflow upgrades do not change the snapshot
+                    removeFromYamlMap("$outputDir/pipeline_info/nf_core_rnasplice_software_mqc_versions.yml", "Workflow"),
 
                     // Snapshot the clean directory structure
                     stable_path,
 
                     // Snapshot the deterministic data file contents
-                    stable_content
+                    stable_content,
+
+                    // Snapshot the tximport tables rounded to 6 significant digits
+                    tximport_tables
                 ).match() }
             )
         }

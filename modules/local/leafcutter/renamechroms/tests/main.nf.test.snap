@@ -1,0 +1,84 @@
+{
+    "mixed chromosome names": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.junc:md5,1b203a37c5b1b9ccc6f7546c779f2860"
+                    ]
+                ],
+                "1": [
+                    [
+                        "LEAFCUTTER_RENAMECHROMS",
+                        "gawk",
+                        "5.3.1"
+                    ]
+                ],
+                "junc": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.junc:md5,1b203a37c5b1b9ccc6f7546c779f2860"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "LEAFCUTTER_RENAMECHROMS",
+                        "gawk",
+                        "5.3.1"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-14T12:09:33.208153839",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.4"
+        }
+    },
+    "mixed chromosome names - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.junc:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "1": [
+                    [
+                        "LEAFCUTTER_RENAMECHROMS",
+                        "gawk",
+                        "5.3.1"
+                    ]
+                ],
+                "junc": [
+                    [
+                        {
+                            "id": "sample1"
+                        },
+                        "sample1.junc:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_gawk": [
+                    [
+                        "LEAFCUTTER_RENAMECHROMS",
+                        "gawk",
+                        "5.3.1"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-14T12:09:38.474913928",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.4"
+        }
+    }
+}

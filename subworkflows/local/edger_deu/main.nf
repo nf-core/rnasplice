@@ -2,16 +2,19 @@
 // edgeR DEU subworkflow
 //
 
-include { SUBREAD_FLATTENGTF } from '../../../modules/local/subread/flattengtf'
-include { SUBREAD_FEATURECOUNTS } from '../../../modules/nf-core/subread/featurecounts'
-include { EDGER_EXON } from '../../../modules/local/edger/exon'
+include { SUBREAD_FLATTENGTF      } from '../../../modules/local/subread/flattengtf'
+include { SUBREAD_FEATURECOUNTS   } from '../../../modules/nf-core/subread/featurecounts'
+include { CSVTK_JOIN              } from '../../../modules/nf-core/csvtk/join'
+include { EDGER_DIFFSPLICE        } from '../../../modules/nf-core/edger/diffsplice'
+include { GENEANNOTATION_ANNOTATE } from '../../../modules/local/geneannotation/annotate'
 
 workflow EDGER_DEU {
     take:
-    gtf // path: gtf
-    ch_genome_bam // channel: [ val(meta), path(bams) ]
-    ch_samplesheet // channel.fromPath(params.input)
-    ch_contrastsheet // channel.fromPath(params.contrasts)
+    gtf                // channel: path(gtf)
+    ch_genome_bam      // channel: [ val(meta), path(bam) ]
+    ch_contrastsheet   // channel: [ contrast:, treatment:, control:, blocking: (when set) ], the parsed contrasts
+    ch_design          // channel: path(design.csv), the condition and blocking variables of each sample
+    ch_gene_annotation // channel: [ val(meta), path(tsv) ], the gene annotation table, as a value channel
 
     main:
 
@@ -25,31 +28,84 @@ workflow EDGER_DEU {
     // MODULE: SUBREAD_FEATURECOUNTS
     //
 
+    // Counted one sample at a time, so that each sample is counted with its own
+    // strandedness and pairing
     ch_feature_counts = ch_genome_bam.combine(SUBREAD_FLATTENGTF.out.saf.map { _meta, saf -> saf })
 
     SUBREAD_FEATURECOUNTS(ch_feature_counts)
 
     //
-    // MODULE: EDGER_EXON
+    // MODULE: CSVTK_JOIN
     //
 
-    ch_feature_counts_collected = SUBREAD_FEATURECOUNTS.out.counts
-        .map { _meta, counts -> counts }
-        .collect()
-        .map { counts -> [[id: 'edger_exon'], counts] }
+    CSVTK_JOIN(
+        SUBREAD_FEATURECOUNTS.out.counts
+            .map { _meta, counts -> counts }
+            .toSortedList { a, b -> a.name <=> b.name }
+            .map { counts -> [[id: 'edger_exon'], counts] }
+    )
 
-    EDGER_EXON(
-        ch_feature_counts_collected,
-        ch_samplesheet.map { samplesheet -> [[id: samplesheet.baseName], samplesheet] },
-        ch_contrastsheet.map { contrastsheet -> [[id: contrastsheet.baseName], contrastsheet] },
+    // featureCounts names each count column after its BAM file, `<id><suffix>`. EDGER_DIFFSPLICE
+    // removes that suffix (`--count_col_suffix`, taken from its meta map), so the sample sheet
+    // and the edgeR objects use the sample ids
+    ch_count_col_suffix = ch_genome_bam
+        .map { meta, bam ->
+            if (!bam.name.startsWith(meta.id)) {
+                error("The BAM file ${bam.name} of sample '${meta.id}' does not start with the sample id, so the edgeR count columns cannot be matched to the samples.")
+            }
+            return bam.name.substring(meta.id.length())
+        }
+        .unique()
+        .toList()
+        .map { suffixes ->
+            if (suffixes.size() != 1) {
+                error("The BAM files have different name endings (${suffixes.join(', ')}), so the edgeR count columns cannot be matched to the samples.")
+            }
+            return suffixes[0]
+        }
+
+    ch_edger_design = ch_design
+        .map { design -> [[id: 'edger_exon'], design] }
+
+    //
+    // MODULE: EDGER_DIFFSPLICE
+    //
+
+    ch_diffsplice_input = ch_contrastsheet
+        .combine(ch_edger_design.join(CSVTK_JOIN.out.out_file))
+        .combine(ch_count_col_suffix)
+        .multiMap { row, _meta, design, counts, count_col_suffix ->
+            def meta = row.blocking ? [id: row.contrast, count_col_suffix: count_col_suffix, blocking: row.blocking] : [id: row.contrast, count_col_suffix: count_col_suffix]
+            contrast: [meta, 'condition', row.control, row.treatment, '', '']
+            counts: [meta, design, counts]
+        }
+
+    EDGER_DIFFSPLICE(
+        ch_diffsplice_input.contrast,
+        ch_diffsplice_input.counts,
+    )
+
+    //
+    // MODULE: Copies of the edgeR tables with the gene names
+    //
+
+    GENEANNOTATION_ANNOTATE(
+        EDGER_DIFFSPLICE.out.expression.mix(EDGER_DIFFSPLICE.out.results, EDGER_DIFFSPLICE.out.simes, EDGER_DIFFSPLICE.out.gene),
+        ch_gene_annotation,
+        'Geneid',
     )
 
     emit:
-    featureCounts_counts = SUBREAD_FEATURECOUNTS.out.counts // channel: [ val(meta), path(counts) ]
-    featureCounts_summary = SUBREAD_FEATURECOUNTS.out.summary // channel: [ val(meta), path(summary) ]
-    edger_exon_dge = EDGER_EXON.out.edger_exon_dge // channel: [ val(meta), path(rds) ]
-    edger_exon_glm = EDGER_EXON.out.edger_exon_glm // channel: [ val(meta), path(rds) ]
-    edger_exon_lrt = EDGER_EXON.out.edger_exon_lrt // channel: [ val(meta), path(rds) ]
-    edger_exon_csv = EDGER_EXON.out.edger_exon_csv // channel: [ val(meta), path(csv) ]
-    edger_exon_pdf = EDGER_EXON.out.edger_exon_pdf // channel: [ val(meta), path(pdf) ]
+    featureCounts_counts  = SUBREAD_FEATURECOUNTS.out.counts   // channel: [ val(meta), path(counts) ]
+    featureCounts_summary = SUBREAD_FEATURECOUNTS.out.summary  // channel: [ val(meta), path(summary) ]
+    counts                = CSVTK_JOIN.out.out_file            // channel: [ val(meta), path(tsv) ], the counts of all samples
+    expression            = EDGER_DIFFSPLICE.out.expression    // channel: [ val(meta), path(tsv) ], feature-level differential expression per contrast
+    results               = EDGER_DIFFSPLICE.out.results       // channel: [ val(meta), path(tsv) ], feature-level results per contrast
+    simes                 = EDGER_DIFFSPLICE.out.simes         // channel: [ val(meta), path(tsv) ], gene-level Simes results per contrast
+    gene                  = EDGER_DIFFSPLICE.out.gene          // channel: [ val(meta), path(tsv) ], gene-level test results per contrast
+    plots                 = EDGER_DIFFSPLICE.out.plots         // channel: [ val(meta), path(pdf) ]
+    bcv_plot              = EDGER_DIFFSPLICE.out.bcv_plot      // channel: [ val(meta), path(png) ]
+    rdata                 = EDGER_DIFFSPLICE.out.rdata         // channel: [ val(meta), path(rds) ], the DGEGLM object
+    lrt                   = EDGER_DIFFSPLICE.out.lrt           // channel: [ val(meta), path(rds) ], the DGELRT object of diffSpliceDGE
+    annotated             = GENEANNOTATION_ANNOTATE.out.annotated // channel: [ val(meta), path(tsv) ], one table per item
 }

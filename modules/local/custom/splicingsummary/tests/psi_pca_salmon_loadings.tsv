@@ -1,0 +1,3 @@
+Rank	Event ID	Gene	Event type	PC1 loading	PC2 loading	Contribution to PC1 (%)	Contribution to PC2 (%)	Contribution to PC1 and PC2 (%)
+1	G5;A3:chr2:500-600:500-700:+	G5	A3	0.3	0.9	40	98	54.5
+2	G4;RI:chr2:100:200-300:400:-	G4	RI	0.7	0.1	60	2	45.5
