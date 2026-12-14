@@ -90,6 +90,7 @@ Detailed in the sections below:
 - #408 - Update the Trim Galore docs and parameter help for 2.x (by @FelixKrueger)
 - #409 - Fix the ignored `--three_prime_clip_r1` and `--three_prime_clip_r2` arguments of `TRIMGALORE` (by @FelixKrueger)
 - #410 - Fix `leafcutter-ds` failing on a large annotation with chromosome names without `chr`, such as GRCh37 in the AWS full-size test, by adding the prefix in the exon table. This works around [leafcutter2/leafcutter-ds#5](https://github.com/leafcutter2/leafcutter-ds/issues/5) until a fixed LeafCutter is released (by @piplus2)
+- #411 - Keep the LeafCutter junctions of every chromosome. `leafcutter-cluster` dropped the junctions of chromosomes not named 1-22, X or Y, so of non-human genomes, chrM and contigs. The junctions and the exon table are now clustered and annotated under names LeafCutter can handle: each `:` becomes `_` (it crashed the clustering, e.g. for the HLA contigs of GRCh38 analysis sets), and `chr` is prefixed to each name that does not contain it, so that a genome mixing both, such as GENCODE with its scaffolds, keeps its gene names. The LeafCutter counts and results use these names (by @piplus2)
 
 ## v2.0.1 - Fenix Reborn - [2026-11-27]
 

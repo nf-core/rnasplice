@@ -11,6 +11,7 @@ components:
   - regtools/junctionsextract
   - leafcutter/clusterregtools
   - leafcutter/gtftoexons
+  - leafcutter/renamechroms
   - leafcutter/differentialsplicing
   - strandjunctions
 input:

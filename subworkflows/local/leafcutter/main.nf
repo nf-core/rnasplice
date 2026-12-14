@@ -8,6 +8,7 @@ include { REGTOOLS_JUNCTIONSEXTRACT as REGTOOLS_JUNCTIONSEXTRACT_XS } from '../.
 include { LEAFCUTTER_CLUSTERREGTOOLS } from '../../../modules/nf-core/leafcutter/clusterregtools/main'
 include { LEAFCUTTER_DIFFERENTIALSPLICING } from '../../../modules/nf-core/leafcutter/differentialsplicing/main'
 include { LEAFCUTTER_GTFTOEXONS } from '../../../modules/local/leafcutter/gtftoexons/main'
+include { LEAFCUTTER_RENAMECHROMS } from '../../../modules/local/leafcutter/renamechroms/main'
 include { STRANDJUNCTIONS } from '../../../modules/local/strandjunctions/main'
 
 workflow LEAFCUTTER {
@@ -56,13 +57,23 @@ workflow LEAFCUTTER {
         .mix(STRANDJUNCTIONS.out.junc)
 
     //
+    // MODULE: LEAFCUTTER_RENAMECHROMS
+    //
+
+    // LeafCutter cannot cluster a chromosome with `:` in its name, and leafcutter-ds names the
+    // introns and the exons by different rules unless every name contains `chr`, so the
+    // junctions are clustered under the names LEAFCUTTER_GTFTOEXONS gives the exons. The
+    // junctions are published under their own names
+    LEAFCUTTER_RENAMECHROMS(ch_junc)
+
+    //
     // MODULE: LEAFCUTTER_CLUSTERREGTOOLS
     //
 
     // The order the junction files are collected in does not reach the results:
     // `LEAFCUTTER_CLUSTERREGTOOLS` sorts the file list itself before handing it to
     // `leafcutter-cluster`, so no sorting is needed here
-    ch_juncs = ch_junc
+    ch_juncs = LEAFCUTTER_RENAMECHROMS.out.junc
         .map { _meta, junc -> junc }
         .collect()
         .map { junc_files -> [[id: 'lc'], junc_files] }

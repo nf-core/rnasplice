@@ -20,17 +20,18 @@ process LEAFCUTTER_GTFTOEXONS {
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    // leafcutter-ds prefixes `chr` to the chromosome names unless the first one has it, and
-    // that fails on a large table with numeric names (e.g. GRCh37), which pandas reads with
+    // The chromosome names are renamed as LEAFCUTTER_RENAMECHROMS renames those of the
+    // junctions: each `:` becomes `_`, and `chr` is prefixed to each name without it. Every
+    // name then contains `chr`, so leafcutter-ds does not prefix it again. That prefixing
+    // also fails on a large table with numeric names (e.g. GRCh37), which pandas reads with
     // mixed int and str types: https://github.com/leafcutter2/leafcutter-ds/issues/5
-    // Adding the prefix here makes leafcutter-ds skip it. Remove once a fixed leafcutter is released.
     """
     leafcutter-gtf-to-exons \\
         ${gtf} \\
         exons.tmp.txt.gz
 
     gzip -cd exons.tmp.txt.gz \\
-        | awk 'BEGIN { FS = OFS = "\\t" } NR > 1 && \$1 !~ /^chr/ { \$1 = "chr" \$1 } 1' \\
+        | awk 'BEGIN { FS = OFS = "\\t" } NR > 1 { gsub(/:/, "_", \$1); if (\$1 !~ /chr/) \$1 = "chr" \$1 } 1' \\
         | gzip > ${prefix}.exons.txt.gz
     rm exons.tmp.txt.gz
     """

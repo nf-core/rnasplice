@@ -40,6 +40,61 @@ nextflow_process {
 
     }
 
+    // A name that contains `chr` without starting with it (e.g. soybean `Gm_chr01`) is left
+    // as it is, as leafcutter-ds leaves it
+    test("human chrX - gtf - chr inside the name") {
+
+        when {
+            process {
+                """
+                input[0] = channel.fromPath(params.pipelines_testdata_base_path + 'reference/genes_chrX.gtf', checkIfExists: true)
+                    .map { gtf ->
+                        def renamed = file("\${workDir}/genes_Gm_chrX.gtf")
+                        renamed.text = gtf.text.replaceAll(/(?m)^X\\t/, 'Gm_chrX\\t')
+                        [ [ id:'genes_Gm_chrX' ], renamed ]
+                    }
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.exons[0][1]).linesGzip
+            assertAll(
+                { assert process.success },
+                { assert lines.size() > 1 },
+                { assert lines.drop(1).every { it.startsWith("Gm_chrX\t") } }
+            )
+        }
+
+    }
+
+    // A `:` would split the name in LeafCutter, so it becomes `_`
+    test("human chrX - gtf - colon in the name") {
+
+        when {
+            process {
+                """
+                input[0] = channel.fromPath(params.pipelines_testdata_base_path + 'reference/genes_chrX.gtf', checkIfExists: true)
+                    .map { gtf ->
+                        def renamed = file("\${workDir}/genes_HLA.gtf")
+                        renamed.text = gtf.text.replaceAll(/(?m)^X\\t/, 'HLA-A*01:01\\t')
+                        [ [ id:'genes_HLA' ], renamed ]
+                    }
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.exons[0][1]).linesGzip
+            assertAll(
+                { assert process.success },
+                { assert lines.size() > 1 },
+                { assert lines.drop(1).every { it.startsWith("chrHLA-A*01_01\t") } }
+            )
+        }
+
+    }
+
     test("human chrX - gtf - stub") {
 
         options "-stub"

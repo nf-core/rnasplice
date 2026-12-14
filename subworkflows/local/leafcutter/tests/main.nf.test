@@ -13,6 +13,7 @@ nextflow_workflow {
     tag "leafcutter/clusterregtools"
     tag "leafcutter/differentialsplicing"
     tag "leafcutter/gtftoexons"
+    tag "leafcutter/renamechroms"
     tag "strandjunctions"
     tag "gunzip"
     tag "samtools"
@@ -105,6 +106,88 @@ nextflow_workflow {
                     workflow.out.cluster_significance.collect { meta, txt -> [ meta, LeafcutterDsTable.stable(txt) ] },
                     workflow.out.effect_sizes.collect { meta, txt -> [ meta, LeafcutterDsTable.stable(txt) ] }
                 ).match() }
+            )
+        }
+
+    }
+
+    // GENCODE-style names: the annotation names the chromosome `chrX` and lists a scaffold
+    // without `chr` first, while the BAM files name it `X`. Junctions and exons have to end
+    // up with the same names for the cluster to get its gene
+    test("human chrX - mixed chromosome names") {
+
+        setup {
+            run("GUNZIP") {
+                script "../../../../modules/nf-core/gunzip/main.nf"
+                process {
+                    """
+                    input[0] = channel.of([
+                        [ id:'genome' ],
+                        file(params.pipelines_testdata_base_path + 'reference/X.fa.gz', checkIfExists: true)
+                    ])
+                    """
+                }
+            }
+
+            run("SAMTOOLS_FAIDX") {
+                script "../../../../modules/nf-core/samtools/faidx/main.nf"
+                process {
+                    """
+                    input[0] = GUNZIP.out.gunzip.map { meta, fasta -> [ meta, fasta, [] ] }
+                    input[1] = false
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                // Thresholds lowered for the two samples per condition, see conf/test_blocking.config
+                leafcutter_ds_min_samples_per_intron = 2
+                leafcutter_ds_min_samples_per_group = 2
+                leafcutter_ds_min_coverage = 1
+            }
+            workflow {
+                """
+                input[0] = channel.of(
+                    [ [ id:'ERR188383', strandedness:'unstranded', condition:'GBR' ], file(params.pipelines_testdata_base_path + 'testdata/ERR188383.Aligned.out.bam', checkIfExists: true) ],
+                    [ [ id:'ERR188428', strandedness:'unstranded', condition:'GBR' ], file(params.pipelines_testdata_base_path + 'testdata/ERR188428.Aligned.out.bam', checkIfExists: true) ],
+                    [ [ id:'ERR188454', strandedness:'unstranded', condition:'YRI' ], file(params.pipelines_testdata_base_path + 'testdata/ERR188454.Aligned.out.bam', checkIfExists: true) ],
+                    [ [ id:'ERR204916', strandedness:'unstranded', condition:'YRI' ], file(params.pipelines_testdata_base_path + 'testdata/ERR204916.Aligned.out.bam', checkIfExists: true) ],
+                )
+                input[1] = channel.of(
+                    [ [ id:'ERR188383', strandedness:'unstranded', condition:'GBR' ], file(params.pipelines_testdata_base_path + 'testdata/ERR188383.Aligned.out.bam.bai', checkIfExists: true) ],
+                    [ [ id:'ERR188428', strandedness:'unstranded', condition:'GBR' ], file(params.pipelines_testdata_base_path + 'testdata/ERR188428.Aligned.out.bam.bai', checkIfExists: true) ],
+                    [ [ id:'ERR188454', strandedness:'unstranded', condition:'YRI' ], file(params.pipelines_testdata_base_path + 'testdata/ERR188454.Aligned.out.bam.bai', checkIfExists: true) ],
+                    [ [ id:'ERR204916', strandedness:'unstranded', condition:'YRI' ], file(params.pipelines_testdata_base_path + 'testdata/ERR204916.Aligned.out.bam.bai', checkIfExists: true) ],
+                )
+                input[2] = GUNZIP.out.gunzip.join(SAMTOOLS_FAIDX.out.fai).first()
+                input[3] = channel.fromPath(params.pipelines_testdata_base_path + 'reference/genes_chrX.gtf', checkIfExists: true)
+                    .map { gtf ->
+                        def mixed = file("\${workDir}/genes_mixed.gtf")
+                        mixed.text = 'GL000009.2\\tsrc\\texon\\t100\\t200\\t.\\t+\\t.\\tgene_id "SCAF1"; transcript_id "SCAF1.1"; gene_name "SCAF1";\\n' +
+                            gtf.text.replaceAll(/(?m)^X\\t/, 'chrX\\t')
+                        [ [ id:'genome' ], mixed ]
+                    }
+                    .first()
+                input[4] = channel.of([ contrast:'GBR-YRI', treatment:'GBR', control:'YRI' ])
+                input[5] = channel.value([:])
+                input[6] = 2
+                """
+            }
+        }
+
+        then {
+            def exons = path(workflow.out.exons[0][1]).linesGzip.drop(1)
+            def clusters = LeafcutterDsTable.stable(workflow.out.cluster_significance[0][1])
+            def counts = workflow.out.counts[0][1].find { file -> file.toString().endsWith('_perind.counts.gz') }
+            assertAll(
+                { assert workflow.success },
+                { assert exons[0].startsWith('chrGL000009.2\t') },
+                { assert exons.drop(1).every { exon -> exon.startsWith('chrX\t') } },
+                { assert path(counts).linesGzip.drop(1).every { intron -> intron.startsWith('chrX:') } },
+                // The same cluster and gene as the test with the original names
+                { assert clusters == [ 'cluster\tstatus\tdf\tgenes', 'chrX:clu_1_-\tSuccess\t2\tFLNA' ] }
             )
         }
 
@@ -303,7 +386,7 @@ nextflow_workflow {
                 { assert regtools.size() == 2 },
                 { assert regtools.every { script -> script.contains('-a 8 -m 50 -M 100000') } },
                 { assert cluster.size() == 1 },
-                { assert cluster[0].contains('-l 100000 -m 10 -p 0.001') },
+                { assert cluster[0].contains('-l 100000 -m 10 -p 0.001 --nochromcheck True') },
                 { assert ds.size() == 0 },
                 { assert workflow.out.cluster_significance.size() == 0 },
                 { assert file("${outputDir}/../meta/nextflow.log").text.contains("LeafCutter contrast 'GBR-YRI' is not tested for differential splicing") }
