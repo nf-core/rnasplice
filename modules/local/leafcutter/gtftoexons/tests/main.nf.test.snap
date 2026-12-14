@@ -7,7 +7,7 @@
                         {
                             "id": "genes_chrX"
                         },
-                        "genes_chrX.exons.txt.gz:md5,8c60d34e6cc1d0384e4a692e38ded115"
+                        "genes_chrX.exons.txt.gz:md5,9d5114789579049623b489bb8bba4c45"
                     ]
                 ],
                 "1": [
@@ -22,7 +22,7 @@
                         {
                             "id": "genes_chrX"
                         },
-                        "genes_chrX.exons.txt.gz:md5,8c60d34e6cc1d0384e4a692e38ded115"
+                        "genes_chrX.exons.txt.gz:md5,9d5114789579049623b489bb8bba4c45"
                     ]
                 ],
                 "versions_leafcutter": [
@@ -43,10 +43,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-11-20T09:58:56.416283799",
+        "timestamp": "2026-12-14T10:34:26.10000371",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.3"
+            "nextflow": "26.04.4"
         }
     },
     "human chrX - gtf - stub": {

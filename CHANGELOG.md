@@ -89,6 +89,7 @@ Detailed in the sections below:
 - #403 - Fix the MultiQC splicing summary. MultiQC sample-name cleaning no longer shortens or merges contrast, gene and sample names, and genes sharing a name are told apart by ID. Shared Genes stays a table above 500 rows, and the p-value plots show values above 30%. The rMATS and SUPPA2 notes follow `--rmats_splice_diff_cutoff`, `--diffsplice_gene_correction` and `--diffsplice_method`. The edgeR design check counts the replicates of the whole run unless the contrast has blocking. General Statistics no longer merges sample `S1_1` into paired-end sample `S1` (by @pinin4fjords)
 - #408 - Update the Trim Galore docs and parameter help for 2.x (by @FelixKrueger)
 - #409 - Fix the ignored `--three_prime_clip_r1` and `--three_prime_clip_r2` arguments of `TRIMGALORE` (by @FelixKrueger)
+- #XXX - Fix `leafcutter-ds` failing on a large annotation with chromosome names without `chr`, such as GRCh37 in the AWS full-size test, by adding the prefix in the exon table. This works around [leafcutter2/leafcutter-ds#5](https://github.com/leafcutter2/leafcutter-ds/issues/5) until a fixed LeafCutter is released (by @piplus2)
 
 ## v2.0.1 - Fenix Reborn - [2026-11-27]
 
