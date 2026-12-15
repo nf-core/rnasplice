@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+# # TODO nf-core: Add a description of the module and list keywords
+name: "filterjunctions"
+description: Merge the splice junctions found by the first pass of STAR in every
+  sample into one filtered file, for the second pass in multi-sample two-pass mode
+keywords:
+  - star
+  - splice junctions
+  - two-pass alignment
+  - alternative splicing
+  - genomics
+tools:
+  ## TODO nf-core: Add a description and other details for the software below
+  - "python":
+      description: "Python programming language. The module uses it to run the
+        pipeline script `filter_star_junctions.py`, which merges the SJ.out.tab files
+        and removes annotated, excluded and weakly supported junctions."
+      homepage: "https://www.python.org/"
+      documentation: "https://docs.python.org/3/"
+      tool_dev_url: "https://github.com/python/cpython"
+      licence: ["PSF-2.0"]
+      identifier: ""
+
+input:
+  ### TODO nf-core: Add a description of all of the variables used as input
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing information about the whole batch of samples
+          e.g. `[ id:'all' ]`
+    - junctions:
+        type: file
+        description: The SJ.out.tab files from the first pass of STAR, one per sample
+        pattern: "*.SJ.out.tab"
+        ontologies:
+          - edam: "http://edamontology.org/format_3475" # TSV
+
+output:
+  ### TODO nf-core: Add a description of all of the variables used as output
+  junctions:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing information about the whole batch of samples
+            e.g. `[ id:'all' ]`
+      - ${prefix}.SJ.out.tab:
+          type: file
+          description: The merged and filtered junctions, in the columns of the STAR
+            script `sjCollapseSamples.awk`, for the STAR option `--sjdbFileChrStartEnd`
+          pattern: "*.SJ.out.tab"
+          ontologies:
+            - edam: "http://edamontology.org/format_3475" # TSV
+  versions_python:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - python3 -c "import platform; print(platform.python_version())":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - python:
+          type: string
+          description: The name of the tool
+      - python3 -c "import platform; print(platform.python_version())":
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@pfpetrowski"
+maintainers:
+  - "@pfpetrowski"
