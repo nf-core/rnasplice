@@ -210,7 +210,8 @@ def test_write_junctions_with_no_junctions(tmp_path):
     written = write_junctions(output, {}, min_samples=1)
 
     assert written == 0
-    assert output.read_text() == ""
+    assert output.is_file()          # file is written
+    assert output.read_text() == ""  # but empty
 
 
 # The whole script, run as a separate program
