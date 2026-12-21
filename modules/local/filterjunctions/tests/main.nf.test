@@ -1,4 +1,5 @@
-// nf-core modules test filterjunctions
+// Run from the root of the pipeline:
+// nf-test test modules/local/filterjunctions/tests/main.nf.test --profile +docker
 nextflow_process {
 
     name "Test Process FILTERJUNCTIONS"
@@ -50,7 +51,8 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert file(process.out.junctions[0][1]).name == 'all.SJ.out.tab' },
-                // The reads are summed over both samples, and the last column counts supporting samples
+                // The reads are summed over both samples. The last column counts the samples the
+                // junction was found in, whether or not they had enough unique reads to support it
                 { assert path(process.out.junctions[0][1]).readLines() == [
                     [ 'chr10', 100, 200, 1, 1, 0, 9, 3, 40, 2 ].join('\t'),
                     [ 'chr2',  100, 200, 1, 1, 0, 2, 0, 25, 2 ].join('\t'),

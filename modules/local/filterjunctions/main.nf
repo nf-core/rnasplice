@@ -61,7 +61,6 @@ process FILTERJUNCTIONS {
     // TODO nf-core: Please replace the example samtools command below with your module's command
     // TODO nf-core: Please indent the command appropriately (4 spaces!!) to help with readability ;)
     """
-    python --version
     filter_star_junctions.py \\
         --junctions ${junctions} \\
         --output ${prefix}.SJ.out.tab \\
