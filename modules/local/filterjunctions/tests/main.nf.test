@@ -18,9 +18,9 @@ nextflow_process {
     setup {
         file("${outputDir}/a.SJ.out.tab").text = [
             [ 'chr10', 100, 200, 1, 1, 0, 5, 1, 30 ],  // also in sample b
-            [ 'chr2',  100, 200, 1, 1, 0, 1, 0, 20 ],  // also in sample b, 1 unique read
+            [ 'chr2',  100, 200, 1, 1, 0, 1, 0, 20 ],  // also in sample b, only 1 unique read
             [ 'chr2',  300, 400, 2, 2, 1, 9, 0, 20 ],  // annotated
-            [ 'chrM',    1,  50, 1, 1, 0, 9, 0, 20 ],  // excluded chromosome by default
+            [ 'chrM',    1,  50, 1, 1, 0, 9, 0, 20 ],  // chrM excluded chromosome by default
             [ 'chr2',  500, 600, 0, 0, 0, 9, 0, 20 ],  // non-canonical motif
             [ 'chr2',  700, 800, 1, 1, 0, 0, 7, 20 ],  // multi-mapping reads only
         ].collect { row -> row.join('\t') }.join('\n') + '\n'
