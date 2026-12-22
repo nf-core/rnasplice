@@ -183,7 +183,7 @@ def test_write_junctions_drops_junctions_with_too_few_samples(tmp_path):
         CHR10_KEY: make_junction(unique_reads=9, supporting_samples=2),
         CHR2_KEY: make_junction(unique_reads=2, supporting_samples=1),
     }
-    output = tmp_path / "all.SJ.out.tab"
+    output = tmp_path / "all.sjdb.tsv"
 
     written = write_junctions(output, junctions, min_samples=2)
 
@@ -194,7 +194,7 @@ def test_write_junctions_drops_junctions_with_too_few_samples(tmp_path):
 def test_write_junctions_writes_detected_and_supporting_samples(tmp_path):
     # Found in 2 samples, but only 1 of them has enough unique reads to support it
     junctions = {CHR10_KEY: make_junction(unique_reads=9, supporting_samples=1)}
-    output = tmp_path / "all.SJ.out.tab"
+    output = tmp_path / "all.sjdb.tsv"
 
     write_junctions(output, junctions, min_samples=1)
 
@@ -209,7 +209,7 @@ def test_write_junctions_sorts_positions_as_numbers(tmp_path):
         ("chr2", 1000, 2000, "1", "1"): make_junction(unique_reads=5, supporting_samples=1),
         ("chr2", 300, 400, "1", "1"): make_junction(unique_reads=5, supporting_samples=1),
     }
-    output = tmp_path / "all.SJ.out.tab"
+    output = tmp_path / "all.sjdb.tsv"
 
     write_junctions(output, junctions, min_samples=1)
 
@@ -218,7 +218,7 @@ def test_write_junctions_sorts_positions_as_numbers(tmp_path):
 
 
 def test_write_junctions_with_no_junctions(tmp_path):
-    output = tmp_path / "all.SJ.out.tab"
+    output = tmp_path / "all.sjdb.tsv"
 
     written = write_junctions(output, {}, min_samples=1)
 
@@ -232,7 +232,7 @@ def test_write_junctions_with_no_junctions(tmp_path):
 
 def test_script_with_defaults(tmp_path):
     sample_a, sample_b = make_samples(tmp_path)
-    output = tmp_path / "all.SJ.out.tab"
+    output = tmp_path / "all.sjdb.tsv"
 
     result = run_script([sample_a, sample_b], output)
 
@@ -263,7 +263,7 @@ def test_script_input_order_does_not_change_output(tmp_path):
 )
 def test_script_rejects_bad_option_values(tmp_path, extra_args, message):
     sample_a, sample_b = make_samples(tmp_path)
-    output = tmp_path / "all.SJ.out.tab"
+    output = tmp_path / "all.sjdb.tsv"
 
     result = run_script([sample_a, sample_b], output, extra_args)
 

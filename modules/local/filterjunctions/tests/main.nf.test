@@ -50,7 +50,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert file(process.out.junctions[0][1]).name == 'all.SJ.out.tab' },
+                { assert file(process.out.junctions[0][1]).name == 'all.sjdb.tsv' },
                 // The reads are summed over both samples. The last two columns count the samples
                 // the junction was found in, and those with enough unique reads to support it
                 { assert path(process.out.junctions[0][1]).readLines() == [
@@ -119,7 +119,7 @@ nextflow_process {
                 { assert process.success },
                 // The file is still written and emitted, without any rows
                 { assert process.out.junctions.size() == 1 },
-                { assert file(process.out.junctions[0][1]).name == 'all.SJ.out.tab' },
+                { assert file(process.out.junctions[0][1]).name == 'all.sjdb.tsv' },
                 { assert path(process.out.junctions[0][1]).readLines() == [] },
                 { assert snapshot(sanitizeOutput(process.out)).match() }
             )

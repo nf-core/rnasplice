@@ -37,7 +37,7 @@ process FILTERJUNCTIONS {
 
     output:
     // TODO nf-core: Named file extensions MUST be emitted for ALL output channels
-    tuple val(meta), path("${prefix}.SJ.out.tab"), emit: junctions
+    tuple val(meta), path("${prefix}.sjdb.tsv"), emit: junctions
     // TODO nf-core: List additional required output channels/values here
     // TODO nf-core: Update the command here to obtain the version number of the software used in this module
     // TODO nf-core: If multiple software packages are used in this module, all MUST be added here
@@ -63,7 +63,7 @@ process FILTERJUNCTIONS {
     """
     filter_star_junctions.py \\
         --junctions ${junctions} \\
-        --output ${prefix}.SJ.out.tab \\
+        --output ${prefix}.sjdb.tsv \\
         ${args}
     """
 
@@ -80,6 +80,6 @@ process FILTERJUNCTIONS {
     """
     echo ${args}
 
-    touch ${prefix}.SJ.out.tab
+    touch ${prefix}.sjdb.tsv
     """
 }
