@@ -1,5 +1,4 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-# # TODO nf-core: Add a description of the module and list keywords
 name: "filterjunctions"
 description: Merge the splice junctions found by the first pass of STAR in every
   sample into one filtered file, for the second pass in multi-sample two-pass mode
@@ -10,7 +9,6 @@ keywords:
   - alternative splicing
   - genomics
 tools:
-  ## TODO nf-core: Add a description and other details for the software below
   - "python":
       description: "Python programming language. The module uses it to run the
         pipeline script `filter_star_junctions.py`, which merges the SJ.out.tab files
@@ -22,7 +20,6 @@ tools:
       identifier: ""
 
 input:
-  ### TODO nf-core: Add a description of all of the variables used as input
   - - meta:
         type: map
         description: |
@@ -36,7 +33,6 @@ input:
           - edam: "http://edamontology.org/format_3475" # TSV
 
 output:
-  ### TODO nf-core: Add a description of all of the variables used as output
   junctions:
     - - meta:
           type: map
