@@ -12,13 +12,17 @@ A junction is kept if all of these are true:
   - its intron motif is allowed
   - at least MIN_SAMPLES samples each have at least MIN_UNIQUE_READS uniquely mapping reads
 
-The output is a single unified junctions file with no header. Its columns are those of the 
-STAR script sjCollapseSamples.awk:
+The output is a single unified junctions file with no header. Columns 1 to 10 are those of
+the STAR script sjCollapseSamples.awk, and column 11 is added:
   1-6  same as in SJ.out.tab
   7    total number of uniquely mapping reads, over all samples
   8    total number of multi-mapping reads, over all samples
   9    maximum spliced alignment overhang
   10   number of samples in which the junction was detected
+  11   number of samples with at least MIN_UNIQUE_READS uniquely mapping reads (supporting samples)
+
+Columns 7 to 10 include the samples with fewer than MIN_UNIQUE_READS uniquely mapping
+reads. Column 11 is the number that MIN_SAMPLES is compared with.
 """
 
 import argparse             #standard lib
@@ -117,6 +121,7 @@ def write_junctions(path, junctions, min_samples):
                 junction["multimapping_reads"],
                 junction["max_overhang"],
                 junction["detected_samples"],
+                junction["supporting_samples"],
             ]
             handle.write("\t".join(str(value) for value in row) + "\n")
             written += 1

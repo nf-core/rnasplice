@@ -45,8 +45,10 @@ output:
             e.g. `[ id:'all' ]`
       - ${prefix}.SJ.out.tab:
           type: file
-          description: The merged and filtered junctions, in the columns of the STAR
-            script `sjCollapseSamples.awk`, for the STAR option `--sjdbFileChrStartEnd`
+          description: The merged and filtered junctions, for the STAR option
+            `--sjdbFileChrStartEnd`. Columns 1 to 10 are those of the STAR script
+            `sjCollapseSamples.awk`, and column 11 is the number of samples with
+            enough uniquely mapping reads to support the junction
           pattern: "*.SJ.out.tab"
           ontologies:
             - edam: "http://edamontology.org/format_3475" # TSV

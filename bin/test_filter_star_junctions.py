@@ -40,9 +40,10 @@ SAMPLE_B_ROWS = [
 CHR10_KEY = ("chr10", 100, 200, "1", "1")
 CHR2_KEY = ("chr2", 100, 200, "1", "1")
 
-# Output rows have one more column: the number of samples with the junction
-CHR10_MERGED = "chr10\t100\t200\t1\t1\t0\t9\t3\t40\t2"
-CHR2_MERGED = "chr2\t100\t200\t1\t1\t0\t2\t0\t25\t2"
+# Output rows have two more columns: the number of samples with the junction, and the
+# number of those with enough unique reads to support it
+CHR10_MERGED = "chr10\t100\t200\t1\t1\t0\t9\t3\t40\t2\t2"
+CHR2_MERGED = "chr2\t100\t200\t1\t1\t0\t2\t0\t25\t2\t2"
 
 
 def write_sj_file(path, rows):
@@ -187,7 +188,19 @@ def test_write_junctions_drops_junctions_with_too_few_samples(tmp_path):
     written = write_junctions(output, junctions, min_samples=2)
 
     assert written == 1
-    assert output.read_text().splitlines() == ["chr10\t100\t200\t1\t1\t0\t9\t0\t20\t2"]
+    assert output.read_text().splitlines() == ["chr10\t100\t200\t1\t1\t0\t9\t0\t20\t2\t2"]
+
+
+def test_write_junctions_writes_detected_and_supporting_samples(tmp_path):
+    # Found in 2 samples, but only 1 of them has enough unique reads to support it
+    junctions = {CHR10_KEY: make_junction(unique_reads=9, supporting_samples=1)}
+    output = tmp_path / "all.SJ.out.tab"
+
+    write_junctions(output, junctions, min_samples=1)
+
+    columns = output.read_text().splitlines()[0].split("\t")
+    assert len(columns) == 11
+    assert columns[9:] == ["2", "1"]
 
 
 def test_write_junctions_sorts_positions_as_numbers(tmp_path):
