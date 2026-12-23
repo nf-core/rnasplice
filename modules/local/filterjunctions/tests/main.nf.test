@@ -1,0 +1,182 @@
+// Run from the root of the pipeline:
+// nf-test test modules/local/filterjunctions/tests/main.nf.test --profile +docker
+nextflow_process {
+
+    name "Test Process FILTERJUNCTIONS"
+    script "../main.nf"
+    process "FILTERJUNCTIONS"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_local"
+    tag "filterjunctions"
+
+    // The first pass junctions of two samples, in the columns of SJ.out.tab: chromosome,
+    // intron start and end, strand, motif, annotated, unique reads, multi-mapping reads
+    // and maximum overhang. These are the rows of bin/test_filter_star_junctions.py, which
+    // tests the filters themselves. The tests here are of the module around the script
+    setup {
+        file("${outputDir}/a.SJ.out.tab").text = [
+            [ 'chr10', 100, 200, 1, 1, 0, 5, 1, 30 ],  // also in sample b
+            [ 'chr2',  100, 200, 1, 1, 0, 1, 0, 20 ],  // also in sample b, only 1 unique read
+            [ 'chr2',  300, 400, 2, 2, 1, 9, 0, 20 ],  // annotated
+            [ 'chrM',    1,  50, 1, 1, 0, 9, 0, 20 ],  // chrM excluded chromosome by default
+            [ 'chr2',  500, 600, 0, 0, 0, 9, 0, 20 ],  // non-canonical motif
+            [ 'chr2',  700, 800, 1, 1, 0, 0, 7, 20 ],  // multi-mapping reads only
+        ].collect { row -> row.join('\t') }.join('\n') + '\n'
+
+        file("${outputDir}/b.SJ.out.tab").text = [
+            [ 'chr10', 100, 200, 1, 1, 0, 4, 2, 40 ],
+            [ 'chr2',  100, 200, 1, 1, 0, 1, 0, 25 ],
+        ].collect { row -> row.join('\t') }.join('\n') + '\n'
+    }
+
+    test("two samples - default filters") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'all' ],
+                    [
+                        file("${outputDir}/a.SJ.out.tab", checkIfExists: true),
+                        file("${outputDir}/b.SJ.out.tab", checkIfExists: true)
+                    ]
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert file(process.out.junctions[0][1]).name == 'all.sjdb.tsv' },
+                // The reads are summed over both samples. The last two columns count the samples
+                // the junction was found in, and those with enough unique reads to support it
+                { assert path(process.out.junctions[0][1]).readLines() == [
+                    [ 'chr10', 100, 200, 1, 1, 0, 9, 3, 40, 2, 2 ].join('\t'),
+                    [ 'chr2',  100, 200, 1, 1, 0, 2, 0, 25, 2, 2 ].join('\t'),
+                ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("two samples - filters from ext.args") {
+
+        when {
+            params {
+                filterjunctions_args = '--min-unique-reads 2 --min-samples 2'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'all' ],
+                    [
+                        file("${outputDir}/a.SJ.out.tab", checkIfExists: true),
+                        file("${outputDir}/b.SJ.out.tab", checkIfExists: true)
+                    ]
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                // The chr2 junction has only 1 unique read in each sample
+                { assert path(process.out.junctions[0][1]).readLines() == [
+                    [ 'chr10', 100, 200, 1, 1, 0, 9, 3, 40, 2, 2 ].join('\t'),
+                ] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("two samples - no junction passes") {
+
+        when {
+            params {
+                filterjunctions_args = '--min-unique-reads 10 --min-samples 2'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'all' ],
+                    [
+                        file("${outputDir}/a.SJ.out.tab", checkIfExists: true),
+                        file("${outputDir}/b.SJ.out.tab", checkIfExists: true)
+                    ]
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                // The file is still written and emitted, without any rows
+                { assert process.out.junctions.size() == 1 },
+                { assert file(process.out.junctions[0][1]).name == 'all.sjdb.tsv' },
+                { assert path(process.out.junctions[0][1]).readLines() == [] },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+    test("one sample - more supporting samples required than given") {
+
+        when {
+            params {
+                filterjunctions_args = '--min-samples 2'
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'all' ],
+                    [ file("${outputDir}/a.SJ.out.tab", checkIfExists: true) ]
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert (process.stdout + process.stderr).any { line -> line.contains('--min-samples is 2, but there are only 1 junction files') } }
+            )
+        }
+
+    }
+
+    test("two samples - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'all' ],
+                    [
+                        file("${outputDir}/a.SJ.out.tab", checkIfExists: true),
+                        file("${outputDir}/b.SJ.out.tab", checkIfExists: true)
+                    ]
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+
+    }
+
+}

@@ -1,0 +1,106 @@
+{
+    "two samples - no junction passes": {
+        "content": [
+            {
+                "junctions": [
+                    [
+                        {
+                            "id": "all"
+                        },
+                        "all.sjdb.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_python": [
+                    [
+                        "FILTERJUNCTIONS",
+                        "python",
+                        "3.14.6"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-21T23:22:54.048809",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.8"
+        }
+    },
+    "two samples - default filters": {
+        "content": [
+            {
+                "junctions": [
+                    [
+                        {
+                            "id": "all"
+                        },
+                        "all.sjdb.tsv:md5,09d1ab5485dc86dda9169b517934921e"
+                    ]
+                ],
+                "versions_python": [
+                    [
+                        "FILTERJUNCTIONS",
+                        "python",
+                        "3.14.6"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-21T23:22:43.74891",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.8"
+        }
+    },
+    "two samples - filters from ext.args": {
+        "content": [
+            {
+                "junctions": [
+                    [
+                        {
+                            "id": "all"
+                        },
+                        "all.sjdb.tsv:md5,9069de2b0df4ab4aecc70430b4858369"
+                    ]
+                ],
+                "versions_python": [
+                    [
+                        "FILTERJUNCTIONS",
+                        "python",
+                        "3.14.6"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-21T23:22:48.878831",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.8"
+        }
+    },
+    "two samples - stub": {
+        "content": [
+            {
+                "junctions": [
+                    [
+                        {
+                            "id": "all"
+                        },
+                        "all.sjdb.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_python": [
+                    [
+                        "FILTERJUNCTIONS",
+                        "python",
+                        "3.14.6"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-21T23:23:03.442518",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.8"
+        }
+    }
+}
